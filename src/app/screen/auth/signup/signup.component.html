@@ -1,0 +1,28 @@
+<div class="login-page d-flex align-items-center justify-content-center min-vh-100">
+  <div class="login-card">
+
+    <!-- Signup form step -->
+    <app-signup-form
+      *ngIf="!isOtp"
+      [isSubmitting]="isSubmitting"
+      [currentLang]="current_lang"
+      [currentLangIcon]="current_lang_icon"
+      (submitSignup)="toOtp($event)"
+      (back)="toLogin()"
+      (languageChange)="changeLanguage($event)"
+    ></app-signup-form>
+
+    <!-- OTP step -->
+    <app-otp-form
+      *ngIf="isOtp"
+      [email]="email"
+      [phoneNumber]="phoneNumber"
+      [isSubmitting]="isSubmitting"
+      [startTimer]="otpTimerTrigger"
+      (submitOtp)="onOtpSubmit($event)"
+      (resendOtp)="onResendOtp($event)"
+      (back)="returnToSignup()"
+    ></app-otp-form>
+
+  </div>
+</div>

@@ -1,0 +1,157 @@
+// ─── Variables (tuỳ chỉnh theo design system của bạn) ──────────────────────
+$border-color: #d1d5db;
+$border-color-focus: #4f46e5;
+$border-color-error: #ef4444;
+$border-radius: 8px;
+$bg: #ffffff;
+$bg-disabled: #f3f4f6;
+$text-color: #111827;
+$placeholder-color: #9ca3af;
+$label-color: #374151;
+$error-color: #ef4444;
+$icon-color: #6b7280;
+$icon-color-active: #4f46e5;
+$transition: 0.2s ease;
+
+// ─── Wrapper ────────────────────────────────────────────────────────────────
+.input-date-wrapper {
+	display: inline-flex;
+	flex-direction: column;
+	gap: 4px;
+	position: relative;
+
+	&.full-width {
+		width: 100%;
+	}
+
+	// Trạng thái disabled
+	&.is-disabled {
+		opacity: 0.6;
+		pointer-events: none;
+
+		.input-date-field {
+			background: $bg-disabled;
+			cursor: not-allowed;
+		}
+	}
+
+	// Trạng thái invalid
+	&.is-invalid .input-date-field {
+		border-color: $border-color-error;
+
+		&:hover {
+			border-color: darken($border-color-error, 10%);
+		}
+	}
+}
+
+// ─── Label ──────────────────────────────────────────────────────────────────
+.input-date-label {
+	font-size: 13px;
+	font-weight: 500;
+	color: $label-color;
+	margin-bottom: 2px;
+	user-select: none;
+}
+
+// ─── Field container ────────────────────────────────────────────────────────
+.input-date-field {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+
+}
+
+// ─── Calendar icon ──────────────────────────────────────────────────────────
+.icon-calendar {
+	display: flex;
+	align-items: center;
+	color: $icon-color;
+	flex-shrink: 0;
+	transition: color $transition;
+  cursor: pointer;
+}
+
+// ─── Native input (hidden behind our custom field) ──────────────────────────
+.input-date-native {
+	flex: 1;
+	border: none;
+	outline: none;
+	background: transparent;
+	font-size: 14px;
+	color: $text-color;
+	cursor: pointer;
+	min-width: 0;
+
+	&::placeholder {
+		color: $placeholder-color;
+	}
+
+	// Ẩn hoàn toàn mat-form-field wrapper mặc định
+	// (vì ta không dùng mat-form-field wrapper ngoài)
+	&.mat-input-element {
+		padding: 0;
+		margin: 0;
+	}
+}
+
+// ─── Clear button ───────────────────────────────────────────────────────────
+.btn-clear {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: none;
+	border: none;
+	padding: 4px;
+	border-radius: 50%;
+	cursor: pointer;
+	color: $icon-color;
+	flex-shrink: 0;
+	transition: background $transition, color $transition;
+
+	&:hover {
+		background: #f3f4f6;
+		color: $error-color;
+	}
+}
+
+// ─── Chevron icon ───────────────────────────────────────────────────────────
+.icon-chevron {
+	display: flex;
+	align-items: center;
+	color: $icon-color;
+	flex-shrink: 0;
+	transition: transform $transition, color $transition;
+
+	&.open {
+		transform: rotate(180deg);
+		color: $icon-color-active;
+	}
+}
+
+// ─── Error messages ─────────────────────────────────────────────────────────
+.input-date-errors {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.error-message {
+	font-size: 12px;
+	color: $error-color;
+	line-height: 1.4;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// Global styles cho mat-datepicker panel (đặt trong styles.scss hoặc ::ng-deep)
+// Prefix class: app-datepicker-panel (truyền qua [panelClass])
+// ═══════════════════════════════════════════════════════════════════════════
+
+// Nếu bạn muốn override trong component (dùng :host ::ng-deep sẽ bị deprecated,
+// khuyến nghị đặt trong styles.scss global):
+//
+// .app-datepicker-panel {
+//   .mat-calendar-header { ... }
+//   .mat-calendar-body-selected { background: #4f46e5; }
+//   ...
+// }

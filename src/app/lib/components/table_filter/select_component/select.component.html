@@ -1,0 +1,55 @@
+<div 
+  #searchMultiInputWrapper 
+  (click)="toggle()"
+  class="multi-input-wrapper" 
+  cdkOverlayOrigin
+  #trigger="cdkOverlayOrigin" 
+  [ngClass]="{
+    'active': isOverlayOpen || isInteractingWithOverlay,
+    'invalid-form': invalid,
+    'disabled-form': isFormDisabled
+  }" 
+  (mouseenter)="isInteractingWithOverlay = true" 
+  (mouseleave)="isInteractingWithOverlay = false"
+>
+  <div 
+    class="label"
+    [ngClass]="{'placeholder': selectedLabel === ''}"
+  >
+    <span>{{ (selectedLabel !== '' ? selectedLabel : placeholder) | translate }}</span>
+  </div>
+
+  <div class="icon_arrow" 
+    [ngClass]="{
+      'open':isOverlayOpen
+    }"
+  >
+    <img [src]="icon_arrow_down_black" />
+  </div>
+</div>
+<ng-template 
+  cdkConnectedOverlay 
+  [cdkConnectedOverlayOpen]="isOverlayOpen" 
+  [cdkConnectedOverlayOrigin]="trigger"
+  [cdkConnectedOverlayWidth]="autoCompleteWidth" 
+  (mousedown)="$event.preventDefault()"
+>
+  <div 
+    #autoCompleteRef 
+    *ngIf="options.length > 0" 
+    class="auto-complete"
+    (mouseenter)="isInteractingWithOverlay = true" 
+    (mouseleave)="isInteractingWithOverlay = false"
+    FadeCloseOnScrollNbOverlay
+    (fadeClose)="fadeCloseOnScroll()"
+  >
+    <div
+      class="option"
+      *ngFor="let option of options;let i = index" 
+      [ngClass]="{'suggestSelected': i === suggestSelection}"
+      (click)="onSelect(i)"
+    >
+      {{ option.label | translate }}
+    </div>
+  </div>
+</ng-template>

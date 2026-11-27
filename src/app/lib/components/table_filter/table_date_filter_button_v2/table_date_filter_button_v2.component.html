@@ -1,0 +1,67 @@
+<div 
+    class="icon_filter" 
+    [ngClass]="{ 'filtering': isFiltering }"
+    (click)="onToggle()"
+    cdkOverlayOrigin 
+    #trigger="cdkOverlayOrigin"
+>
+    <svg width="12" height="10" viewBox="0 0 15 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5.83333 10V8.33333H9.16667V10H5.83333ZM2.5 5.83333V4.16667H12.5V5.83333H2.5ZM0 1.66667V0H15V1.66667H0Z" fill="#475569"/>
+    </svg>
+</div>
+
+<ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="trigger"
+    [cdkConnectedOverlayOpen]="isOpen"
+    (detach)="isOpen = false"
+>
+    <div class="filter_container">
+        <div class="header">
+            <div class="title">
+                {{ title | translate}}
+            </div>
+
+            <div class="close_image">
+                <img [src]="icon_close_modal" (click)="isOpen = false"/>
+            </div>
+        </div>
+        
+        <form class="content" *ngIf="formData" [formGroup]="formData">
+            <div class="category range-time">
+                <div class="category-name">
+                    {{ 'devices.time_range' | translate }}
+                </div>
+                <div class="time-inputs">
+                    <div class="time-input">
+                        <div class="time-label">
+                            {{ 'devices.from_date' | translate }}
+                        </div>
+                        <input_select_date_component 
+                            [selectedDate]="formData.get('startDate')?.value ?? ''"
+                            (selectedDateChange)="onSelectedDateChange($event, 'start')"
+                        ></input_select_date_component>
+                    </div>
+                    <div class="time-input">
+                        <div class="time-label">
+                            {{ 'devices.to_date' | translate }}
+                        </div>
+                        <input_select_date_component 
+                            [selectedDate]="formData.get('endDate')?.value ?? ''"
+                            (selectedDateChange)="onSelectedDateChange($event, 'end')"
+                        ></input_select_date_component>
+                    </div>
+                </div>
+            </div>
+        </form>
+        
+        <div class="footer_box">
+            <button class="btn reset_btn" (click)="onReset()">
+                {{"common.remove_filter" | translate}}
+            </button>
+            <button class="btn apply_btn" (click)="onApply()">
+                {{"common.apply" | translate}}
+            </button>
+        </div>
+    </div>
+</ng-template>

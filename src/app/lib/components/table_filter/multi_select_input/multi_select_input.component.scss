@@ -1,0 +1,185 @@
+$backgroundColor-tag: rgba(245, 245, 245, 1);
+$textColor: #222b45;
+$backgroundColorHoverSelected: #598bff;
+$textHoverSelected: #fff;
+$backgroundColorSelected: #3366ff;
+$textSelected: #fff;
+
+.multi-input-wrapper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background-color: white;
+    width: 100% !important;
+    border: 1px solid #e4e9f2;
+    border-radius: 5px;
+    padding: 5px 0;
+
+    &:active,
+    &:focus-within {
+        border-color: #40a9ff;
+    }
+
+    .tags {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 0 15px;
+        max-height: 200px;
+        overflow-y: scroll;
+
+        .tag {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 24px;
+            font-size: 14px;
+            font-weight: 400;
+            color: $textColor;
+            background-color: $backgroundColor-tag;
+            border-radius: 5px;
+            box-sizing: border-box;
+            padding: 4px 5px;
+
+            &.selected {
+                border: 1px solid #40a9ff;
+            }
+
+            span {
+                padding-left: 4px;
+            }
+
+            .image_close {
+                display: flex;
+                align-items: center;
+                justify-content: end;
+                width: 18px;
+
+                img {
+                    color: $textColor;
+                    width: 12px;
+                    height: 12px;
+                    position: relative;
+                    z-index: 99;
+                }
+            }
+        }
+    }
+
+    .no-tag-input {
+        width: 100%;
+        overflow: hidden;
+    }
+
+    input {
+        border: 1px solid transparent;
+        background-color: transparent;
+        font-size: 14px;
+        font-weight: 400;
+        height: 24px;
+        min-height: 10px;
+        min-width: 50px;
+        width: 100% !important;
+        padding: 0;
+        outline: none;
+        border: none;
+
+        &::placeholder {
+            color: #8f9bb3;
+            font-weight: 400;
+            font-size: 14px;
+        }
+
+        &:hover,
+        &:focus,
+        &:active {
+            background-color: transparent !important;
+            border-color: transparent !important;
+        }
+    }
+
+    input:hover,
+    input:focus {
+        border-color: transparent !important;
+    }
+
+    &.disabled-form {
+        background-color: #f7f9fc !important;
+        border: 1px solid rgb(228, 233, 242);
+
+        .tag {
+            color: #222b45 !important;
+            background-color: rgb(236, 236, 236) !important;
+
+            span {
+                padding-right: 4px;
+            }
+        }
+
+        input {
+            background-color: #f7f9fc !important;
+        }
+    }
+}
+
+.multi-input-wrapper:hover {
+    border-color: #40a9ff;
+    transition-duration: 0.15s;
+    transition-property: border, background-color, color, box-shadow;
+    transition-timing-function: ease-in;
+}
+
+.auto-complete {
+    margin-top: 5px;
+    left: 0;
+    width: 100%;
+    height: fit-content;
+    max-height: 165px;
+    overflow-y: scroll;
+    display: flex;
+    flex-direction: column;
+    background-color: white;
+    border: 1px solid $backgroundColor-tag;
+    border-radius: 5px;
+    box-sizing: border-box;
+    z-index: 100;
+    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+    margin: 10px 0;
+}
+
+::-webkit-scrollbar {
+    height: 4px !important;
+    width: 4px !important;
+}
+
+.nb-checkbox{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    height: 33px;
+    width: 100%;
+    padding: 0 15px;
+    display: flex;
+    align-items: center;
+    transition-duration: .15s;
+    transition-property: background-color, color;
+    transition-timing-function: ease-in;
+
+    label {
+        width: 100% !important;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        white-space: nowrap;
+    }
+
+    &:hover {
+        background-color: $backgroundColor-tag;
+        color: $textColor;
+    }
+    &.suggestSelected {
+        background-color: #edeff3 !important;
+    }
+}

@@ -1,0 +1,132 @@
+.signup-header {
+  display: flex;
+  align-items: center;
+  position: relative;
+  justify-content: space-between;
+
+  img {
+    cursor: pointer;
+  }
+}
+
+
+.logo-img {
+  width: 48px;
+  height: auto;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+}
+
+.app-title {
+  color: #1967b2;
+  font-weight: 650;
+  font-size: 22px;
+}
+
+.saved-account-banner {
+  font-size: 14px;
+  color: #595959;
+  background: #f0f5ff;
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+
+.btn-login {
+  background-color: #1890ff;
+  border-color: #1890ff;
+  font-weight: 500;
+  padding: 10px;
+
+  &:hover:not(:disabled) {
+    background-color: #096dd9;
+    border-color: #096dd9;
+  }
+
+  &:disabled {
+    opacity: 0.65;
+  }
+}
+
+.forgot-link {
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: none;
+  color: #1890ff;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.link-sign-up {
+  color: #1890ff;
+}
+
+.password-container {
+  position: relative;
+}
+
+.eye-icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  width: 20px;
+  height: 20px;
+  user-select: none;
+}
+
+// Language switcher
+.btn-lang {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  padding: 4px 10px;
+  color: #000000;
+  border: 1px solid transparent;
+  background: transparent;
+  width: 100%;
+  justify-content: end;
+
+  &:hover:not(.active) {
+    background: #f5f5f5;
+  }
+
+  &:active {
+    border-color: #f5f5f5;
+  }
+}
+
+.flag-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+
+.store-icon {
+  height: 32px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+
+  &:hover {
+    opacity: 0.8;
+  }
+}
+
+::ng-deep app-dropdown {
+  .dropdown-menu {
+    min-width: unset;
+  }
+}
+
+.lang-container {
+  display: flex;
+  justify-content: end;
+}

@@ -1,0 +1,120 @@
+$backgroundColor-tag: rgba(245, 245, 245, 1);
+$textColor: #222b45;
+$backgroundColorHoverSelected: #598bff;
+$textHoverSelected: #fff;
+$backgroundColorSelected: #3366ff;
+$textSelected: #fff;
+
+.multi-input-wrapper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background-color: white;
+    width: 100%;
+    border: 1px solid #e4e9f2;
+    border-radius: 5px;
+    padding: 0px 16px;
+    height: 36px;
+
+    &.active {
+        border-color: #40a9ff;
+    }
+
+    .label {
+        color: #222b45;
+        font-size: 14px;
+        font-weight: 400;
+    }
+
+    .placeholder {
+        color: #8f9bb3;
+        font-weight: 400;
+        font-size: 14px;
+    }
+
+    &.disabled-form {
+        background-color: #f7f9fc !important;
+        border: 1px solid rgb(228, 233, 242);
+
+        .tag {
+            color: #222b45 !important;
+            background-color: rgb(236, 236, 236) !important;
+
+            span {
+                padding-right: 4px;
+            }
+        }
+
+    }
+
+    .icon_arrow {
+        position: absolute;
+        top: 50%;
+        right: 0px;
+        opacity: 0.5;
+        transform: translateY(-50%);
+        transition: all 0.2s ease-out;
+
+        &.open {
+            transform: translateY(-50%) rotate(180deg);
+        }
+    }
+}
+
+.multi-input-wrapper:hover {
+    border-color: #40a9ff;
+    transition-duration: 0.15s;
+    transition-property: border, background-color, color, box-shadow;
+    transition-timing-function: ease-in;
+}
+
+.auto-complete {
+    margin-top: 5px;
+    left: 0;
+    width: 100%;
+    height: fit-content;
+    max-height: 165px;
+    overflow-y: scroll;
+    display: flex;
+    flex-direction: column;
+    background-color: white;
+    border: 1px solid $backgroundColor-tag;
+    border-radius: 5px;
+    box-sizing: border-box;
+    z-index: 100;
+    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+
+    .option {
+        flex-shrink: 0;
+        height: 33px;
+        width: 100%;
+        padding: 0 15px;
+        display: flex;
+        align-items: center;
+        transition-duration: .15s;
+        transition-property: background-color, color;
+        transition-timing-function: ease-in;
+        cursor: default;
+        
+        &:hover {
+            background-color: $backgroundColor-tag;
+            color: $textColor;
+        }
+    }
+}
+
+::-webkit-scrollbar {
+    height: 4px !important;
+    width: 4px !important;
+}
+
+.option {
+    padding: 0 15px;
+    display: flex;
+    align-items: center;
+}
+
+.option.suggestSelected {
+    background-color: #edeff3 !important;
+}

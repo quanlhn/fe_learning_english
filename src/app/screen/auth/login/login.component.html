@@ -1,0 +1,40 @@
+<div class="row">
+  <div class="col-md-7 mx-auto auth-container">
+    <div class="card p-3 mb-0">
+      <div class="card-body">
+        <!-- Login form step -->
+        <app-login-form
+          *ngIf="!isOtp"
+          [isRememberLogin]="isRememberLogin"
+          [savedUsername]="savedUsername"
+          [isSubmitting]="isLoginSubmitting"
+          [currentLang]="currentLang"
+          [currentLangIcon]="currentLangIcon"
+          (submitLogin)="onLoginSubmit($event)"
+          (forgotPassword)="toForgotPassword()"
+          (register)="toRegister()"
+          (loginAnotherAccount)="onLoginAnotherAccount()"
+          (languageChange)="changeLanguage($event)"
+        ></app-login-form>
+        
+        <!-- OTP step -->
+        <app-otp-form
+          *ngIf="isOtp"
+          [phoneNumber]="savedUsername"
+          [isSubmitting]="isOtpSubmitting"
+          [startTimer]="otpTimerTrigger"
+          (submitOtp)="onOtpSubmit($event)"
+          (resendOtp)="onResendOtp($event)"
+          (back)="onBackToLogin()"
+        ></app-otp-form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- <div class="login-page d-flex align-items-center justify-content-center min-vh-100">
+  <div class="login-card">
+
+
+  </div>
+</div> -->

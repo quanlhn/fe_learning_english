@@ -1,0 +1,49 @@
+.notification-menu {
+  padding: 8px 0;
+  height: 509px;
+  max-height: 509px;
+  width: 420px;
+}
+
+.noti-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem;
+
+  p {
+    font-size: 1rem;
+    font-weight: 500 !important;
+    margin: 0;
+  }
+}
+
+.list-actions img {
+  cursor: pointer;
+  width: 30px;
+  height: 30px;
+  padding: 5px;
+}
+
+.noti-tab {
+  display: flex;
+  gap: 1.5rem;
+  color: rgba(0, 0, 0, 0.85);
+  padding: 0 1rem;
+
+  p {
+    font-weight: 500 !important;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  p:hover {
+    color: rgba(24, 144, 255, 1);
+    border-bottom: 2px solid rgb(24, 144, 255);
+  }
+}
+
+.noti-tab-selected {
+  color: rgba(24, 144, 255, 1);
+  border-bottom: 2px solid rgb(24, 144, 255);
+}

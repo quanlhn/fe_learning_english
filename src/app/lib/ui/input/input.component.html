@@ -1,0 +1,17 @@
+<div class="input-container">
+  <input
+    class="form-control"
+    [type]="type"
+    [placeholder]="placeholder | translate"
+    [ngClass]="{ 'invalid-form': isInvalid }"
+    [value]="value"
+    (input)="onInput($event)"
+    (blur)="onBlur($event)"
+  />
+
+  <ng-container *ngIf="isInvalid">
+    <small class="text-error" *ngFor="let error of activeErrors">
+      {{ error.message | translate }}
+    </small>
+  </ng-container>
+</div>

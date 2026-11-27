@@ -1,0 +1,27 @@
+<div class="notification-menu">
+  <div class="noti-header">
+    <p>{{ "layout.notify" | translate }}</p>
+    <div class="list-actions">
+      <img (click)="markAllAsRead()" src="{{ icon_check_all }}" alt="" />
+      <img src="{{ icon_setting }}" alt="" />
+    </div>
+  </div>
+
+  <div class="noti-tab mt-3 ml-3">
+    <p [ngClass]="{ 'noti-tab-selected': notiTab == NotiTab.ALL }" (click)="setNotiTab(NotiTab.ALL)">
+      {{ "layout.all" | translate }}
+    </p>
+    <p [ngClass]="{ 'noti-tab-selected': notiTab == NotiTab.NEWS }" (click)="setNotiTab(NotiTab.NEWS)">
+      {{ "layout.news" | translate }}
+    </p>
+  </div>
+
+  <div class="noti-contents">
+    <div class="text-center">
+      <div>
+        <img src="{{icon_empty}}" width="60">
+      </div>
+      <span>{{ "layout.no_notice" | translate }}</span>
+    </div>
+  </div>
+</div>

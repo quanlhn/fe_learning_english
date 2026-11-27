@@ -1,0 +1,305 @@
+// @import "../../styles/themes";
+@import "bootstrap/scss/mixins/breakpoints";
+
+// @include nb-install-component() {
+//   .menu-sidebar ::ng-deep .scrollable {
+//     padding-top: nb-theme(layout-padding-top);
+//   }
+// }
+
+app-header {
+    width: 100%;
+}
+
+.form-expired {
+  position: relative;
+  width: 100% !important;
+  max-width: 1440px;
+  min-width: 960px;
+  margin: 0 auto;
+  border-radius: 8px;
+  height: 70px;
+  padding: 0 1.5rem;
+  background: rgba(255, 231, 186, 1);
+}
+
+.form-expired .ic-close {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  cursor: pointer;
+}
+
+.form-expired .ic-w {
+  width: 35px;
+}
+
+
+.box-text-expired {
+  display: grid;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  align-content: space-between;
+  margin: auto;
+  margin-left: 1rem;
+  height: 45px;
+}
+
+.box-text-expired .title-expired {
+  font-weight: 600;
+  color: rgba(212, 107, 8, 1);
+  font-size: 16px;
+}
+
+.box-text-expired .des-expired {
+  color: rgba(212, 107, 8, 1);
+  font-size: 14px;
+}
+
+nb-layout-header {
+  box-shadow: 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12),
+    0 2px 4px -1px rgba(0, 0, 0, 0.2) !important;
+}
+
+nb-sidebar {
+  filter: drop-shadow(0px 1px 1px rgba(0, 0, 0, 0.337254902));
+  position: relative;
+  height: calc(100vh - var(--header-height));
+}
+
+nb-layout-column {
+  height: calc(100vh - var(--header-height));
+  overflow-y: auto;
+}
+
+::ng-deep nb-menu ul.menu-items {
+  overflow-y: scroll !important;
+  max-height: calc(100vh - 120px);
+
+  li ul.menu-items {
+    overflow: hidden !important;
+  }
+}
+
+::ng-deep nb-menu .menu-item a .menu-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+::ng-deep nb-menu .menu-item a.active {
+  background-color: #E6F7FF;
+  color: #1890FF;
+}
+
+::ng-deep nb-menu .menu-item a.active .menu-icon {
+  color: #1890FF !important;
+}
+
+// ::ng-deep nb-menu .menu-item a.active .menu-icon * {
+//   stroke: #1890FF;
+//   fill: none;
+
+//   &.icon_firewall,
+//   &.dot_icon,
+//   &.vpn_icon {
+//     path {
+//       stroke-width: 0;
+//       fill: #1890FF;
+//     }
+//   }
+// }
+
+::ng-deep nb-menu .menu-item a:not(.active) .menu-icon * {
+
+  &.icon_dasb,
+  &.icon_reports,
+  &.icon_network,
+  &.icon_firewall,
+  &.icon_vpn,
+  &.icon_system,
+  &.icon_tool,
+  &.log_icon,
+  &.icon_admin,
+  &.settings_icon,
+  &.device_icon,
+  &.icon_app_internet,
+  &.icon_user_management,
+  &.icon_network_appliances,
+  &.icon_descentralization,
+  &.icon_quality_promote {
+    &.active {
+      display: none;
+    }
+  }
+}
+
+::ng-deep nb-menu .menu-item a.active .menu-icon * {
+
+  &.icon_dasb,
+  &.icon_reports,
+  &.icon_network,
+  &.icon_firewall,
+  &.icon_vpn,
+  &.icon_system,
+  &.icon_tool,
+  &.log_icon,
+  &.icon_admin,
+  &.settings_icon,
+  &.device_icon,
+  &.icon_app_internet,
+  &.icon_user_management,
+  &.icon_network_appliances,
+  &.icon_descentralization,
+  &.icon_quality_promote {
+    &.inactive {
+      display: none;
+    }
+  }
+}
+
+nb-menu .menu-item>.menu-items>.menu-item a.active {
+  color: #1890FF !important;
+}
+
+::ng-deep {
+  .cdk-overlay-pane {
+    nb-option-list {
+      box-shadow: 0 3px 6px 0 rgba(0, 0, 0, 0.2), 0 4px 16px 0 rgba(0, 0, 0, 0.19) !important;
+    }
+  }
+}
+
+@media only screen and (max-width: 1921px) {
+  .sidebar-toggle {
+    margin-bottom: 0.7rem !important;
+  }
+
+  ::ng-deep nb-layout .layout .layout-container nb-sidebar .main-container-fixed {
+    top: 0 !important;
+    height: calc(100vh - var(--header-height) + 5px);
+  }
+}
+
+@media only screen and (min-width: 1920px) {
+  .sidebar-toggle {
+    margin-bottom: 0 !important;
+  }
+
+  ::ng-deep nb-layout .layout .layout-container nb-sidebar .main-container-fixed {
+    top: 0 !important;
+    height: 100% !important;
+  }
+}
+
+.sidebar-toggle {
+  position: absolute;
+  bottom: 0px;
+  width: 100%;
+  padding: 16px 12px !important;
+}
+
+.safari .sidebar-toggle {
+  bottom: 40px !important;
+}
+
+.sidebar-toggle:hover {
+  cursor: pointer;
+}
+
+.sidebar-toggle:hover .collapse-text {
+  // color: var(--menu-item-hover-text-color);
+  color: #1890FF;
+}
+
+.collapse-text {
+  font-weight: 400 !important;
+  font-size: 14px !important;
+}
+
+mat-icon {
+  color: var(--menu-item-icon-color);
+}
+
+.nb-menu {
+  height: 80vh;
+}
+
+.sidebar-toggle {
+  max-height: 5vh;
+}
+
+.menu-sidebar {
+  position: relative;
+  z-index: 1010;
+  overflow: unset !important;
+}
+
+::ng-deep nb-sidebar .scrollable {
+  overflow: unset !important;
+}
+
+.transform-sidebar {
+  background-color: aqua;
+  position: fixed;
+  right: 0;
+  bottom: 50%;
+  transform: translateX(50%);
+  z-index: 10000000000000 !important;
+}
+
+@supports (-webkit-touch-callout: none) {
+  ::ng-deep .main-container-fixed {
+    margin-top: 45px !important;
+  }
+
+  ::ng-deep nb-layout .layout .layout-container nb-sidebar .main-container-fixed {
+    top: 0 !important;
+    height: calc(100vh - 34px);
+  }
+}
+
+.safari ::ng-deep .main-container-fixed {
+  margin-top: 45px !important;
+}
+
+.safari ::ng-deep .main-container-fixed {
+  top: 0 !important;
+  height: calc(100vh - 34px) !important;
+}
+
+.safari .sidebar-toggle {
+  bottom: 40px !important;
+}
+
+::ng-deep nb-menu {
+  a {
+
+    // đổi icon expand thành mũi tên lên xuống
+    &[aria-expanded="false"] nb-icon.expand-state {
+      transition: transform 0.2s ease;
+
+      svg path {
+        d: path("M12 15.5a1 1 0 0 1-.71-.29l-4-4a1 1 0 1 1 1.42-1.42L12 13.1l3.3-3.18a1 1 0 1 1 1.38 1.44l-4 3.86a1 1 0 0 1-.68.28z");
+      }
+    }
+
+    &[aria-expanded="true"] nb-icon.expand-state {
+      transform: rotate(180deg);
+      transition: transform 0.2s ease;
+    }
+
+    // làm mỏng thanh màu xanh ở cuối menu item active
+
+    &.active {
+
+      &::before,
+      &::after {
+        width: 3px !important;
+      }
+    }
+  }
+
+
+}

@@ -1,0 +1,97 @@
+<div class="signup-header mb-4 d-flex">
+  <img src="{{icon_back}}" alt="" (click)="back.emit()">
+  <h5 class="otp-title mb-0">{{ 'auth.sign_up' | translate }}</h5>
+  <div style="width: 16px; height: 16px;"></div>
+</div>
+
+<form [formGroup]="signupForm" (ngSubmit)="onSubmit()">
+  <div class="mb-3">
+    <label class="form-label">Email</label>
+    <input #emailInput type="text" class="form-control" formControlName="email" appTrimOnBlur
+      placeholder="{{ 'placeholder.enter_account' | translate }}"
+      [class.is-invalid]="signupForm.get('email')?.invalid && signupForm.get('email')?.touched" />
+    <div class="invalid-feedback">
+      <span *ngIf="signupForm.get('email')?.hasError(FormValidate.REQUIRED)">
+        {{ 'validators.email_required' | translate }}
+      </span>
+      <span *ngIf="signupForm.get('email')?.hasError(FormValidate.INVALID_EMAIL)">
+        {{ 'validators.email_informal' | translate }}
+      </span>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">
+      {{ 'auth.password' | translate }}
+    </label>
+    <div class="password-container">
+      <app-input-password
+        [formGroup]="signupForm"
+        formControlName="password"
+        [placeholder]="'placeholder.enter_new_password' | translate"
+        [fullWidth]="true"
+        [errors]="newPasswordErrors"
+        [isFormSubmitted]="isFormSubmitted"
+        style="width: 100%"
+      ></app-input-password>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">
+      {{ 'auth.confirm_password' | translate }}
+    </label>
+    <div class="password-container">
+      <app-input-password
+        [formGroup]="signupForm"
+        formControlName="confirmPassword"
+        [placeholder]="'placeholder.enter_confirm_password' | translate"
+        [fullWidth]="true"
+        [errors]="confirmPasswordErrors"
+        [isFormSubmitted]="isFormSubmitted"
+        style="width: 100%"
+      ></app-input-password>
+    </div>
+  </div>
+
+  <div class="terms-of-use mb-3">
+    <input type="checkbox" class="form-check-input" id="terms-of-use" name="terms-of-use"
+      [(checked)]="termsChecked" (change)="termsChecked = !termsChecked">
+    <label for="terms-of-use" style="margin-left: 4px;">
+      <span>
+        {{'auth.agree_to' | translate}}
+      </span>
+      <a [href]="termsLink" target="_blank">
+        {{'auth.terms_of_use' | translate}}
+      </a>
+    </label>
+  </div>
+
+  <button type="submit" class="btn btn-primary w-100 btn-login mb-3" [disabled]="isSubmitting || !termsChecked">
+    <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
+    {{ 'auth.sign_up' | translate }}
+  </button>
+
+  <div class="lang-container">
+    <app-dropdown [placement]="'bottom-end'" [trigger$]="triggerLanguage$">
+      <div dropdownsToggle>
+        <button type="button" class="btn btn-lang" style="width: fit-content;">
+          <img [src]="currentLang === 'vi' ? icon_lang_vn : icon_lang_en" class="flag-icon" />
+          <span *ngIf="currentLang === 'vi'">Tiếng Việt</span>
+          <span *ngIf="currentLang === 'en'">English</span>
+        </button>
+      </div>
+  
+      <div dropdownsObject class="d-flex flex-column justify-content-start align-items-end gap-1" style="width: 100px;">
+        <button type="button" class="btn btn-lang" (click)="changeLanguage('vi')">
+          <span>Tiếng Việt</span>
+        </button>
+        <button type="button" class="btn btn-lang" (click)="changeLanguage('en')">
+          <span>English</span>
+        </button>
+      </div>
+    </app-dropdown>
+
+  </div>
+
+</form>

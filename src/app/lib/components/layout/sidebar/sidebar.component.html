@@ -1,0 +1,125 @@
+<!-- Left Sidebar Start -->
+<div class="app-sidebar-menu">
+  <ngx-simplebar class="h-100">
+    <!--- Sidemenu -->
+    <div id="sidebar-menu">
+      <div class="bar-content">
+        <ul id="side-menu">
+          @for (item of menuItems; track $index) {
+          @if (item.isTitle) {
+          <li class="menu-title">{{ item.label | translate}}</li>
+          } @else {
+          @if (hasSubmenu(item)) {
+          <ng-container *ngTemplateOutlet="
+                        MenuItemWithChildren;
+                        context: {
+                          menu: item,
+                          linkClassName: 'nav-link-ref tp-link',
+                          subMenuClassNames: 'nav-second-level',
+                        }
+                      ">
+          </ng-container>
+          } @else {
+          <ng-container *ngTemplateOutlet="
+                        MenuItem;
+                        context: {
+                          menu: item,
+                          linkClassName: 'nav-link-ref tp-link ',
+                        }
+                      ">
+          </ng-container>
+          }
+          }
+          }
+        </ul>
+
+        <div class="toggle-menu-container">
+          <div (click)="onToggleSidebar()">
+            <img src="{{ compacted_menu }}" class="mr-2 collapse-icon"/>
+            <div *ngIf="isSidebarVisible" style="padding-top: 2px; padding-left: 6px;">
+              <span class="collapse-text col-lg-10 m-0 pl-0">{{ 'common.collapse' | translate}}</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="clearfix"></div>
+  </ngx-simplebar>
+</div>
+
+<ng-template #MenuItemLink let-menu="menu" let-className="className">
+  <a [class]="className" [routerLink]="menu.canNavigate ? menu.url : null" 
+    [ngClass]="{
+      active: activeMenuItems.includes(menu.key),
+      disabled: menu.isDisabled,
+    }" [attr.aria-controls]="menu.key"
+    (click)="toggleMenuItem(menu)"
+    >
+    @if (menu.iconConfig || menu.icon) {
+    <app-menu-icon 
+        [iconConfig]="menu.iconConfig" 
+        [featherIcon]="menu.icon">
+    </app-menu-icon>
+    <span> {{ menu.label | translate }} </span>
+    } @else {
+    {{ menu.label | translate }}
+    }
+  </a>
+</ng-template>
+
+<ng-template #MenuItem let-itemClassName="itemClassName" let-menu="menu" let-linkClassName="linkClassName">
+  <li [class]="itemClassName" [ngClass]="{ 'menuitem-active': activeMenuItems.includes(menu.key) }">
+    <ng-container *ngTemplateOutlet="
+        MenuItemLink;
+        context: { menu: menu, className: linkClassName }
+      ">
+    </ng-container>
+  </li>
+</ng-template>
+
+<ng-template #MenuItemWithChildren let-menu="menu" let-linkClassName="linkClassName"
+  let-subMenuClassNames="subMenuClassNames">
+  <li [ngClass]="{ 'menuitem-active': activeMenuItems.includes(menu.key) }">
+    <a [class]="linkClassName" [routerLink]="menu.url" (click)="toggleMenuItem(menu)" role="button"
+      [attr.aria-expanded]="!menu.collapsed" aria-controls="sidebarDashboards" [attr.aria-controls]="menu.key">
+      @if (menu.iconConfig || menu.icon) {
+      <app-menu-icon 
+        [iconConfig]="menu.iconConfig" 
+        [featherIcon]="menu.icon">
+      </app-menu-icon>
+      <span> {{ menu.label | translate }} </span>
+      } @else {
+      {{ menu.label | translate }}
+      }
+      <span class="menu-arrow"></span>
+    </a>
+    <div #collapse="ngbCollapse" [(ngbCollapse)]="menu.collapsed" class="collapse" id="sidebarDashboards">
+      <ul [class]="subMenuClassNames">
+        @for (child of menu.children; track child.label) {
+        @if (hasSubmenu(child)) {
+        <ng-container *ngTemplateOutlet="
+                MenuItemWithChildren;
+                context: {
+                  menu: child,
+                  subMenuClassNames: 'nav-second-level',
+                  linkClassName: 'nav-link-ref  tp-link',
+                }
+              ">
+        </ng-container>
+        } @else {
+        <ng-container *ngTemplateOutlet="
+                MenuItem;
+                context: {
+                  menu: child,
+                  linkClassName: 'nav-link-ref tp-link',
+                }
+              ">
+        </ng-container>
+        }
+        }
+      </ul>
+    </div>
+  </li>
+</ng-template>

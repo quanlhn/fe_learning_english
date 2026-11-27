@@ -1,0 +1,140 @@
+<div 
+    class="icon_filter" 
+    (click)="onToggle()"
+    cdkOverlayOrigin 
+    #trigger="cdkOverlayOrigin"
+>
+    <svg width="15" height="10" viewBox="0 0 15 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5.83333 10V8.33333H9.16667V10H5.83333ZM2.5 5.83333V4.16667H12.5V5.83333H2.5ZM0 1.66667V0H15V1.66667H0Z" fill="#475569"/>
+    </svg>
+</div>
+
+<ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="trigger"
+    [cdkConnectedOverlayOpen]="isOpen"
+    (detach)="isOpen = false"
+>
+    <div class="filter_container">
+        <div class="header">
+            <div class="title">
+                <div 
+                    class="arrow_back_btn" 
+                    (click)="changeMonth(-1)"
+                    [ngClass]="{'disabled': isMonthNavDisabled(-1)}"
+                >
+                    <svg width="14" height="17" viewBox="0 0 14 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M8.5 13L4 8.5L8.5 4L9.55 5.05L6.1 8.5L9.55 11.95L8.5 13Z" fill="#0F172A"/>
+                    </svg>
+                </div>
+                <div class="month_year">
+                    {{ currentMonth }}, {{ currentYear }}
+                </div>
+                <div 
+                    class="arrow_next_btn"
+                    (click)="changeMonth(1)"
+                    [ngClass]="{'disabled': isMonthNavDisabled(1)}"
+                >
+                    <svg width="14" height="17" viewBox="0 0 14 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M7.45 8.5L4 5.05L5.05 4L9.55 8.5L5.05 13L4 11.95L7.45 8.5Z" fill="#0F172A"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="ctn">
+                <div class="from">
+                    <span class="from_date">
+                        Từ ngày
+                    </span>
+                    <span class="date">
+                        {{ startDate !== null ? (startDate | date:'dd/MM/yyyy') : '&mdash;' }}
+                    </span>
+                </div>
+                <div class="to">
+                    <span class="to_date">
+                        Đến ngày
+                    </span>
+                    <span class="date">
+                        {{ endDate !== null ? (endDate | date:'dd/MM/yyyy') : '&mdash;' }}
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="content">
+            <ng-container *ngTemplateOutlet="date_select"></ng-container>
+        </div>
+        <div class="quick_select_zone">
+            <div class="title">
+                Chọn nhanh
+            </div>
+            <div class="quick_select_btns">
+                <div 
+                    class="quick_select_btn"
+                    [ngClass]="{ 'active': quickSelectedDays === 7 }"
+                    (click)="onSelectQuickDays(7)"
+                >
+                    7 ngày
+                </div>
+                <div 
+                    class="quick_select_btn"
+                    [ngClass]="{ 'active': quickSelectedDays === 15 }"
+                    (click)="onSelectQuickDays(15)"
+                >
+                   15 ngày
+                </div>
+                <div
+                    class="quick_select_btn"
+                    [ngClass]="{ 'active': quickSelectedDays === 30 }"
+                    (click)="onSelectQuickDays(30)"
+                >
+                    30 ngày
+                </div>
+            </div>
+        </div>
+        <div class="footer_box">
+            <button class="btn reset_btn" (click)="onReset()">
+                Reset
+            </button>
+            <button class="btn apply_btn" (click)="onApply()">
+                Áp dụng
+            </button>
+        </div>
+    </div>
+</ng-template>
+
+<ng-template #date_select>
+<div class="inner-wrapper">
+    <div class="calendars-wrapper">
+        <!-- Current Month -->
+        <div class="calendar-month">
+            <div class="calendar-days">
+                <div class="day-header">T2</div>
+                <div class="day-header">T3</div>
+                <div class="day-header">T4</div>
+                <div class="day-header">T5</div>
+                <div class="day-header">T6</div>
+                <div class="day-header">T7</div>
+                <div class="day-header">CN</div>
+            </div>
+            <div class="calendar-days">
+                <div *ngFor="let item of calendarDays; let i = index" class="day-container" [ngClass]="{
+                        'range': isDayInRange(item.day, item.isCurrentMonth),
+                        'range-start': isRangeStart(item.day, item.isCurrentMonth),
+                        'range-end': isRangeEnd(item.day, item.isCurrentMonth),
+                        'range-circle': isRangeEndStartWeek(item.day, item.isCurrentMonth)
+                    }" (mouseenter)="hoverDay(item.day, item.isCurrentMonth)" (mouseleave)="clearHover()">
+                    <div class="day" [ngClass]="{
+                            'empty': !item.day,
+                            'isToday': isToday(item.day, item.isCurrentMonth),
+                            'selected': isSelected(item.day, item.isCurrentMonth),
+                            'non-current-month': !item.isCurrentMonth,
+                            'disabled': isAfterMaxDate(item.day, item.isCurrentMonth)
+                        }" (click)="selectDay(item.day, item.isCurrentMonth);$event.stopPropagation()">
+                        {{ item.day ? item.day : '' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</ng-template>

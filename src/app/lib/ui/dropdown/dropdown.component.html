@@ -1,0 +1,20 @@
+<div class="dropdown-wrapper" 
+    ngbDropdown
+    [placement]="placement"
+    [container]="container"
+    [display]="display"
+    [ngClass]="{ 'disabled': disabled }"
+    #dropdown="ngbDropdown"
+    (openChange)="openChange.emit($event)"
+  >
+  <div class="dropdown-select" 
+      [ngClass]="{'hide-arrow-icon': hideArrowIcon}" 
+      ngbDropdownToggle
+  >
+    <ng-content select="[dropdownsToggle]"></ng-content>
+  </div>
+  <div class="dropdown-object" ngbDropdownMenu >
+    <ng-content select="[dropdownsObject]"></ng-content>
+  </div>
+
+</div>

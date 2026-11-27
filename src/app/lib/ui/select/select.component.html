@@ -1,0 +1,30 @@
+<div class="select-container">
+<app-dropdown [trigger$]="triggerDropdown$" (openChange)="onDropdownOpenChange($event)" >
+  <div dropdownsToggle class="select-value form-control" [class.is-invalid]="isInvalid">
+    <span *ngIf="!selectedOption" class="select-placeholder">{{ placeholder }}</span>
+    <span *ngIf="selectedOption" class="selected-label">
+      {{ displayLabel | translate}}
+    </span>
+
+    <img class="dropdown-icon" src="{{ icon_drop_down }}" [ngClass]="{'rotate': isDropdownOpen}" />
+  </div>
+
+  <div dropdownsObject class="list-option" #dropdownsObject>
+    <div *ngFor="let option of options" class="select-option" [class.selected]="isSelected(option)"
+      (click)="selectOption(option)">
+      {{ option.label | translate}}
+    </div>
+
+    <div *ngIf="options.length === 0" class="select-empty">
+      No options available
+    </div>
+  </div>
+
+</app-dropdown>
+
+  <div *ngIf="isInvalid && activeErrors.length" class="error-messages">
+    <small *ngFor="let err of activeErrors" class="error-text">
+      {{ err.message | translate}}
+    </small>
+  </div>
+</div>

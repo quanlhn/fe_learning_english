@@ -1,0 +1,81 @@
+<!-- Header -->
+<div class="otp-header mb-4 ">
+  <img src="{{icon_back}}" alt="" (click)="back.emit()">
+  <h5 class="otp-title mb-0">{{ 'auth.verify_otp' | translate }}</h5>
+  <div style="width: 16px; height: 16px;"></div>
+</div>
+
+<!-- Sent-to description -->
+<p class="otp-sent-note">
+  <ng-container *ngIf="email !== '' && phoneNumber === ''">
+    {{ 'auth.otp_email' | translate }}
+    <strong>{{ email | HideEmailPipe }}</strong>
+  </ng-container>
+  <ng-container *ngIf="email === ''">
+    {{ 'auth.otp_phone' | translate }}
+    <strong>{{ phoneNumber }}</strong>
+  </ng-container>
+</p>
+
+<!-- OTP input -->
+<form [formGroup]="otpForm" (ngSubmit)="onSubmit()">
+  <div class="mb-2">
+    <input
+      type="text"
+      class="form-control otp-input"
+      formControlName="otp"
+      numbersOnly
+      autocomplete="off"
+      placeholder="{{ 'placeholder.enter_otp' | translate }}"
+      [class.is-invalid]="otpForm.get('otp')?.invalid && otpForm.get('otp')?.touched"
+      (keydown.enter)="onSubmit()"
+    />
+    <div class="invalid-feedback">
+      <span *ngIf="otpForm.get('otp')?.hasError('required')">
+        {{ 'validators.otp_required' | translate }}
+      </span>
+      <span *ngIf="otpForm.get('otp')?.hasError('pattern')">
+        {{ 'validators.otp_invalid' | translate }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Countdown -->
+  <div class="text-center mt-2 mb-1">
+    <small class="otp-countdown" *ngIf="otpTime >= 0">
+      {{ 'auth.otp_login_countdown' | translate }}
+      <span class="text-danger fw-medium">
+        {{ (otpTime | CountdownTimerPipe).minute }}:{{ (otpTime | CountdownTimerPipe).second }}
+      </span>
+    </small>
+
+    <div *ngIf="otpTime < 0">
+      <small class="otp-countdown">
+        {{ 'auth.otp_expire' | translate }}
+        <a class="resend-link" (click)="onResend(hasResend ? VerifyType.EMAIL : VerifyType.DEFAULT)">
+          {{ (hasResend && hasPhoneNumber ? 'auth.resend_by_email' : 'auth.resend_otp') | translate }}
+        </a>
+      </small>
+
+      <br *ngIf="hasPhoneNumber" />
+      <small class="otp-countdown" *ngIf="hasPhoneNumber">
+        {{ 'common.or' | translate }}
+        <a class="resend-link" (click)="onResend(hasResend ? VerifyType.PHONE : VerifyType.EMAIL)">
+          {{ (hasResend ? 'auth.resend_by_sms' : 'auth.resend_by_email') | translate }}
+        </a>
+      </small>
+    </div>
+  </div>
+
+  <!-- Confirm button -->
+  <div class="d-grid mt-4">
+    <button
+      type="submit"
+      class="btn btn-primary btn-confirm"
+      [disabled]="isSubmitting || otpTime < 0"
+    >
+      <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
+      {{ 'common.confirm' | translate }}
+    </button>
+  </div>
+</form>

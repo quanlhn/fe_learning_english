@@ -1,0 +1,102 @@
+:host ::ng-deep app-dropdown {
+  .dropdown-wrapper {
+    width: 100% !important;
+    .dropdown-toggle {
+      width: 100% !important;
+    }
+    .dropdown-object {
+      width: 100% !important;
+      padding: 0 !important;
+      border-radius: 5px !important;
+      border: none !important;
+      box-shadow: 0 3px 6px 0 rgba(0, 0, 0, 0.2),
+        0 4px 16px 0 rgba(0, 0, 0, 0.19) !important;
+    }
+  }
+}
+
+.select-container {
+  width: 100%;
+
+  .select-value {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    padding: 0 !important;
+
+    &.is-invalid {
+      border-color: #dc3545;
+    }
+
+    .search-input {
+      height: 34px;
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      padding: 0.375rem 2rem 0.375rem 0.75rem;
+      width: 100%;
+      font-size: inherit;
+      color: inherit;
+
+      &::placeholder {
+        color: #9aa3b0;
+      }
+    }
+
+    .dropdown-icon {
+      position: absolute;
+      right: 10px;
+      top: 9px;
+      width: 15px;
+      transition: transform 0.3s ease;
+      pointer-events: none;
+
+      &.rotate {
+        transform: rotate(180deg);
+      }
+    }
+  }
+
+  .list-option {
+    width: 100%;
+    border-radius: 5px;
+  }
+
+  .select-option {
+    width: 100%;
+    padding: 0.35rem 0.5rem;
+    cursor: pointer;
+
+    &:hover {
+      background-color: #edeff3;
+    }
+
+    &.selected {
+      background-color: #3366ff !important;
+      color: #fff;
+
+      &:hover {
+        background-color: #598bff !important;
+      }
+    }
+  }
+
+  .select-empty {
+    padding: 0.35rem 0.5rem;
+    color: #9aa3b0;
+    font-style: italic;
+  }
+
+  .error-messages {
+    margin-top: 4px;
+
+    .error-text {
+      display: block;
+      color: #dc3545;
+      font-size: 0.8rem;
+    }
+  }
+}

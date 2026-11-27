@@ -1,0 +1,70 @@
+:host ::ng-deep app-dropdown {
+  .dropdown-wrapper {
+    .dropdown-object {
+      padding: 4px 0 !important;
+      border-radius: 6px !important;
+      border: none !important;
+      box-shadow: 0 3px 6px 0 rgba(0, 0, 0, 0.2),
+        0 4px 16px 0 rgba(0, 0, 0, 0.19) !important;
+      min-width: 160px !important;
+    }
+  }
+}
+
+.zone-wrapper {
+  min-height: 30px;
+}
+
+.zone-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+.tab {
+  padding: 6px 16px;
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  transition: all 0.2s linear;
+  cursor: pointer;
+  color: #64748B;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+
+  &:hover {
+    background-color: #f1f5f9;
+  }
+
+  &.tab-select {
+    background-color: rgba(37, 106, 244, 0.1019607843);
+    border-color: rgba(37, 106, 244, 0.2);
+    color: #256AF4;
+  }
+
+}
+
+.more-dropdown-list {
+  min-width: 160px;
+}
+
+.more-dropdown-item {
+  position: relative;
+  padding: 6px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  white-space: nowrap;
+  color: #475569;
+
+  &:hover {
+    background-color: #f1f5f9;
+  }
+
+  &.tab-select {
+    background-color: #e8f0fe;
+    color: #3366ff;
+    font-weight: 500;
+  }
+}

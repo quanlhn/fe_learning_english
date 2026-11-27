@@ -1,0 +1,74 @@
+<div 
+    cdkOverlayOrigin 
+    #trigger="cdkOverlayOrigin"
+    (mouseover)="isInteracting = true"
+    (mouseleave)="isInteracting = false"
+>
+    <input 
+        #dateInput
+        [(ngModel)]="inputDateValue"
+        (ngModelChange)="onDateChange($event)"
+        (focus)="onFocus()"
+        (blur)="onBlur()"
+        (click)="$event.stopPropagation()"
+        CustomDateInputDirective
+        placeholder="dd/mm/yyyy"
+        maxlength="10"
+    />
+</div>
+
+<ng-template cdkConnectedOverlay 
+    [cdkConnectedOverlayOrigin]="trigger"
+    [cdkConnectedOverlayOpen]="isOpen"
+    (detach)="isOpen = false"
+>
+    <div 
+        class="filter_container"
+        (mouseover)="isInteracting = true"
+        (mouseleave)="isInteracting = false"
+    >
+        <div class="header">
+            <div class="title">
+                <div class="arrow_back_btn" (click)="$event.stopPropagation();changeMonth(-1)" > 
+                    <svg width="14" height="17" viewBox="0 0 14 17" fill="none" xmlns="http://www.w3.org/2000/svg"> <path d="M8.5 13L4 8.5L8.5 4L9.55 5.05L6.1 8.5L9.55 11.95L8.5 13Z" fill="#0F172A"/> 
+                    </svg> 
+                </div>
+                <div class="month_year">
+                    {{ currentMonth | GetMonthCalendarString: currentLang }}, {{ currentYear }}
+                </div>
+                <div class="arrow_next_btn" (click)="$event.stopPropagation();changeMonth(1)" > 
+                    <svg width="14" height="17" viewBox="0 0 14 17" fill="none" xmlns="http://www.w3.org/2000/svg"> <path d="M7.45 8.5L4 5.05L5.05 4L9.55 8.5L5.05 13L4 11.95L7.45 8.5Z" fill="#0F172A"/> 
+                    </svg> 
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="calendar-month">
+                <div class="calendar-days calender-header">
+                    <div class="day-header">T2</div>
+                    <div class="day-header">T3</div>
+                    <div class="day-header">T4</div>
+                    <div class="day-header">T5</div>
+                    <div class="day-header">T6</div>
+                    <div class="day-header">T7</div>
+                    <div class="day-header">CN</div>
+                </div>
+                <div class="calendar-days">
+                    <div *ngFor="let item of calendarDays" 
+                         class="day-container"
+                         (click)="selectDay(item.day, item.isCurrentMonth)">
+                        <div class="day"
+                             [ngClass]="{
+                                'isToday': isToday(item.day, item.isCurrentMonth),
+                                'selected': isSelected(item.day, item.isCurrentMonth),
+                                'non-current-month': !item.isCurrentMonth,
+                             }">
+                            {{ item.day || '' }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-template>

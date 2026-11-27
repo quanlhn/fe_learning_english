@@ -1,0 +1,15 @@
+.dropdown-wrapper,
+.dropdown-select,
+.dropdown-object {
+  width: fit-content;
+}
+
+.dropdown-select.hide-arrow-icon {
+  &.dropdown-toggle::after {
+    display: none;
+  }
+}
+
+.dropdown-wrapper.disabled {
+  pointer-events: none;
+}

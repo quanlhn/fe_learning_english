@@ -1,0 +1,76 @@
+<div 
+  #searchMultiInputWrapper 
+  class="multi-input-wrapper" 
+  (click)="onFocusInput()" 
+  cdkOverlayOrigin
+  #trigger="cdkOverlayOrigin" 
+  [ngClass]="{
+    'invalid-form': invalid,
+    'disabled-form': isFormDisabled
+  }" 
+  (mouseenter)="isInteractingWithOverlay = true" 
+  (mouseleave)="isInteractingWithOverlay = false"
+>
+  <div class="tags">
+    <div 
+      class="tag" 
+      *ngFor="let label of selectedLabels; index as index"
+      [ngClass]="{'selected': lastGroupTagSelected && index === selectedLabels.length - 1}"
+    >
+      <span>{{label}}</span>
+      <div class="image_close" *ngIf="!isFormDisabled" (click)="onRemoveOption($event, label, index)">
+        <img [src]="icon_close_gray"/>
+      </div>
+    </div>
+    <div 
+      *ngIf="!isFormDisabled || selectedValues.length === 0"
+      [ngClass]="{'no-tag-input': selectedValues.length === 0}"
+    >
+      <input 
+        #inputRef 
+        type="text" 
+        [(ngModel)]="input" 
+        (ngModelChange)="onChangeInput()"
+        [disabled]="isFormDisabled" 
+        [style.width.ch]="calculateWidth()" 
+        [placeholder]="selectedValues.length === 0 && !isFormDisabled ? placeholder : ''" (blur)="onBlurInput()"
+        (keydown)="onKeyDown($event)" 
+      />
+    </div>
+  </div>
+</div>
+<ng-template 
+  cdkConnectedOverlay 
+  [cdkConnectedOverlayOpen]="isOverlayOpen" 
+  [cdkConnectedOverlayOrigin]="trigger"
+  [cdkConnectedOverlayWidth]="autoCompleteWidth" 
+  [cdkConnectedOverlayPositions]="positions"
+  (mousedown)="$event.preventDefault()"
+>
+  <div 
+    #autoCompleteRef 
+    *ngIf="allOptions.length > 0" 
+    class="auto-complete {{isGroupBottom ? 'bottom' : 'top'}}"
+    (mouseenter)="isInteractingWithOverlay = true" 
+    (mouseleave)="isInteractingWithOverlay = false"
+    FadeCloseOnScrollNbOverlay
+    (fadeClose)="fadeCloseOnScroll()"
+  >
+    <div
+      class="nb-checkbox"
+      (click)="onToggleOption($event, option, i)" 
+      *ngFor="let option of allOptions;let i = index" 
+      [ngClass]="{'suggestSelected': i === suggestSelection}"
+    >
+      <input 
+        type="checkbox" 
+        id="{{option.value}}" 
+        [value]="option.value"
+        [checked]="selectedValues.includes(option.value)"
+      >
+      <label class="select-label" for="{{option.value}}">
+        {{option.label}}
+      </label>
+    </div>
+  </div>
+</ng-template>

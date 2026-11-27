@@ -1,0 +1,15 @@
+<label
+  class="toggle-switch"
+  [class.checked]="checked"
+  [class.disabled]="disabled"
+  (click)="onToggle($event)"
+>
+  <input
+    type="checkbox"
+    [checked]="checked"
+    [disabled]="disabled"
+    (click)="$event.stopPropagation()"
+    readonly
+  />
+  <span class="slider"></span>
+</label>

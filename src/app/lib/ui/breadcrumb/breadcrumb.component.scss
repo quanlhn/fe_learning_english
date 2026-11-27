@@ -1,0 +1,11 @@
+.breadcrumb-item {
+    > a {
+        color: #4a5a6b;
+    }
+    +.breadcrumb-item {
+        &::before {
+            font-family: "Material Design Icons";
+        }
+    }
+}
+  

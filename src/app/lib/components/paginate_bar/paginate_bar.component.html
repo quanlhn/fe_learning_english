@@ -1,0 +1,34 @@
+<div 
+    class="pagination"
+    *ngIf="pagingOption.totalPage > 1"
+>
+    <button 
+        class="arrow" 
+        (click)="onPrev()" 
+        [disabled]="pagingOption.numPage === 1"
+    >
+        <img [src]="icon_arrow_left" />
+    </button>
+
+    <ng-container *ngFor="let p of pages">
+        <button
+            *ngIf="p !== '...'; else dots"
+            (click)="goTo(p)"
+            [class.active]="p === pagingOption.numPage"
+        >
+            {{ p }}
+        </button>
+
+        <ng-template #dots>
+            <span class="dots">...</span>
+        </ng-template>
+    </ng-container>
+
+    <button
+        class="arrow"
+        (click)="onNext()"
+        [disabled]="pagingOption.numPage === pagingOption.totalPage"
+    >
+        <img [src]="icon_arrow_right" />
+    </button>
+</div>

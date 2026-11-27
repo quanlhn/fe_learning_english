@@ -1,0 +1,10 @@
+<div class="toast-container">
+    <div *ngFor="let toast of toasts" class="toast" [ngClass]="toast.type">
+      <div class="d-flex align-items-start">
+        <img class="me-2" *ngIf="toast.type === RESULT.ERROR" [src]="toast_error_icon" alt="Error Icon">
+        <img class="me-2" *ngIf="toast.type === RESULT.SUCCESS" [src]="toast_success_icon" alt="Success Icon">
+        <span> {{ toast.message }} </span>
+      </div>
+      <button (click)="removeToast(toast)">×</button>
+    </div>
+  </div>

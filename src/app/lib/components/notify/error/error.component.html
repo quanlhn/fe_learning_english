@@ -1,0 +1,33 @@
+<div class="">
+  <div class="model-full ">
+    <div class="d-flex justify-content-between align-items-start">
+      <div class="d-flex justify-content-start align-items-start head">
+        <div class="me-3">
+          <img src="{{popup_error_icon}}">
+        </div>
+        <div class="d-grid main-content">
+          <div class="mb-1 title-section d-flex justify-content-between align-items-start">
+            <span class="title">{{ title | translate}}</span>
+            <div class="close-icon">
+              <img src="{{close_icon}}" alt="" (click)="close()">
+            </div>
+          </div>
+          <div>
+            <span class="content" [innerHTML]="content"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="button-footer">
+      <ng-container *ngIf="canRetry; else notRetry">
+        <button nbButton class="close-btn" (click)="close()"> {{ cancelText | translate }} </button>
+        <button nbButton class="btn-tryagain" (click)="tryAgain()"> {{ "common.try_again" | translate }} </button>
+      </ng-container>
+      <ng-template #notRetry>
+        <button nbButton class="btn-tryagain" (click)="close()">
+          {{ cancelText | translate }}
+        </button>
+      </ng-template>
+    </div>
+  </div>
+</div>

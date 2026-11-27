@@ -1,0 +1,123 @@
+<div class="text-center mb-4">
+  <div class="logo-container justify-content-center">
+    <img src="{{ icon_logo }}" alt="Logo" class="logo-img mb-2" />
+    <div>
+      <div class="app-title">SAFEGATE CRM</div>
+      <p>Hệ thống quản lý khách hàng</p>
+    </div>
+  </div>
+
+  <!-- <div class="text-welcome mt-3">
+    <div class="welcome text-dark fw-medium mb-1">{{ 'auth.welcome' | translate }}</div>
+    <div class="signin-to-continue">{{ 'auth.sign_in_to_continue' | translate }}</div>
+  </div> -->
+</div>
+
+<form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+  <!-- Remember login: show saved account info -->
+  <div *ngIf="isRememberLogin" class="mb-3 saved-account-banner">
+    <span>{{ 'auth.login_with_account' | translate }}</span>
+    <strong class="ms-1">{{ loginForm.get('username')?.value }}</strong>
+  </div>
+
+  <!-- Email field -->
+  <div *ngIf="!isRememberLogin" class="mb-3">
+    <label class="form-label">{{'auth.phone_number' | translate}}</label>
+    <input #emailInput type="text" class="form-control" formControlName="username" appTrimOnBlur
+      placeholder="{{ 'placeholder.enter_account' | translate }}"
+      [class.is-invalid]="loginForm.get('username')?.invalid && loginForm.get('username')?.touched" />
+    <div class="invalid-feedback">
+      <span *ngIf="loginForm.get('username')?.hasError(FormValidate.REQUIRED)">
+        {{ 'validators.phone_required' | translate }}
+      </span>
+      <span *ngIf="loginForm.get('username')?.hasError(FormValidate.INVALID_Phone)">
+        {{ 'validators.phone_informal' | translate }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Password field -->
+  <div class="mb-3">
+    <label *ngIf="!isRememberLogin" class="form-label">
+      {{ 'auth.password' | translate }}
+    </label>
+    <div class="password-container">
+      <input #passwordInput [type]="isPasswordVisible ? 'text' : 'password'" class="form-control"
+        formControlName="password" placeholder="{{ 'placeholder.enter_password' | translate }}"
+        [class.is-invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched" />
+       <img *ngIf="loginForm.get('password')?.value !== ''"
+          (click)="togglePasswordVisibility()" class="eye-icon"
+          [src]="isPasswordVisible ? icon_hide_eye : icon_eye" 
+          alt="Toggle password visibility" />
+      <div class="invalid-feedback">
+        <span *ngIf="loginForm.get('password')?.hasError(FormValidate.REQUIRED)">
+          {{ 'validators.password_required' | translate }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Remember device + forgot password row -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div *ngIf="!isRememberLogin" class="form-check">
+      <input type="checkbox" class="form-check-input" id="rememberDevice" formControlName="rememberDevice" />
+      <label class="form-check-label" for="rememberDevice">
+        {{ 'auth.remember_device' | translate }}
+      </label>
+    </div>
+    <div *ngIf="isRememberLogin"></div>
+  </div>
+
+  <!-- Submit button -->
+  <button type="submit" class="btn btn-primary w-100 btn-login" [disabled]="isSubmitting">
+    <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
+    {{ 'auth.login' | translate }}
+  </button>
+
+  <!-- Language selector -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+
+    <a class="forgot-link" (mousedown)="forgotPassword.emit()">
+      {{ 'auth.forgot_password' | translate }}?
+    </a>
+
+    <app-dropdown [placement]="'bottom-end'" [trigger$]="triggerLanguage$" >
+      <div dropdownsToggle>
+        <button type="button" class="btn btn-lang" >
+          <img [src]="currentLang === 'vi' ? icon_lang_vn : icon_lang_en" class="flag-icon" />
+          <span *ngIf="currentLang === 'vi'">Tiếng Việt</span>
+          <span *ngIf="currentLang === 'en'">English</span>
+        </button>
+      </div>
+
+      <div dropdownsObject class="d-flex flex-column justify-content-start align-items-end gap-1" style="width: 100px;">
+        <button type="button" class="btn btn-lang"
+          (click)="changeLanguage('vi')">
+          <span>Tiếng Việt</span>
+        </button>
+        <button type="button" class="btn btn-lang"
+          (click)="changeLanguage('en')">
+          <span>English</span>
+        </button>
+      </div>
+    </app-dropdown>
+
+  </div>
+
+  <!-- Sign up / another account -->
+  <div class="text-center mt-3">
+    <p *ngIf="!isRememberLogin" class="mb-0">
+      {{ 'auth.no_account' | translate }}
+      <a class="fw-medium ms-1 link-sign-up" style="cursor:pointer" (mousedown)="register.emit()">
+        {{ 'auth.sign_up' | translate }}
+      </a>
+    </p>
+    <p *ngIf="isRememberLogin" class="mb-0">
+      <a class="link-sign-up" style="cursor:pointer" (click)="loginAnotherAccount.emit()">
+        {{ 'auth.login_with_another_account' | translate }}
+      </a>
+    </p>
+  </div>
+
+</form>

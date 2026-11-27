@@ -1,0 +1,37 @@
+<div class="zone-wrapper">
+  <div class="zone-tabs">
+
+    <div
+      *ngFor="let tab of visibleMain"
+      class="tab"
+      [class.tab-select]="activeId === tab.id"
+      (click)="changeTab(tab.id)"
+    >
+      {{ tab.label }}
+    </div>
+
+    <div *ngIf="hasMore()">
+      <app-dropdown
+        [trigger$]="triggerMoreDropdown$"
+        (openChange)="onMoreDropdownOpenChange($event)"
+      >
+        <div dropdownsToggle class="tab tab-more" [class.tab-select]="isMoreDropdownOpen">
+          {{ 'common.more' | translate }}
+          <!-- <img src="" alt=""> -->
+        </div>
+
+        <div dropdownsObject class="more-dropdown-list">
+          <div
+            *ngFor="let tab of visibleMore; let i = index"
+            class="more-dropdown-item"
+            [class.tab-select]="activeId === tab.id"
+            (click)="swapTab(i)"
+          >
+            {{ tab.label }}
+          </div>
+        </div>
+      </app-dropdown>
+    </div>
+
+  </div>
+</div>
