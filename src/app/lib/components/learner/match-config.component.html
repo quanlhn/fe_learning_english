@@ -1,0 +1,21 @@
+<fieldset [disabled]="disabled" class="question-fields">
+<div class="form-grid">
+<app-field label="Kỹ năng" inputId="match-area">
+<select id="match-area" class="form-select" [(ngModel)]="config.area" (ngModelChange)="changed()">@for (a of areas; track a.value) { <option [value]="a.value">{{ a.label }}</option>
+}</select>
+</app-field>
+<app-field label="Cấp độ" inputId="match-level">
+<select id="match-level" class="form-select" [(ngModel)]="config.level" (ngModelChange)="changed()">@for (l of levels; track l) { <option [value]="l">{{ l }}</option>
+}</select>
+</app-field>
+<app-field label="Số câu (1–20)" inputId="match-count">
+<input id="match-count" class="form-control" type="number" [(ngModel)]="config.questionCount" (ngModelChange)="changed()" min="1" max="20" step="1" required />
+</app-field>
+<app-field label="Giây mỗi câu (5–120)" inputId="match-seconds">
+<input id="match-seconds" class="form-control" type="number" [(ngModel)]="config.secondsPerQuestion" (ngModelChange)="changed()" min="5" max="120" step="1" required />
+</app-field>
+<app-field label="Số người tối đa (2–8)" inputId="match-players">
+<input id="match-players" class="form-control" type="number" [(ngModel)]="config.maxPlayers" (ngModelChange)="changed()" min="2" max="8" step="1" required />
+</app-field>
+</div>
+</fieldset>

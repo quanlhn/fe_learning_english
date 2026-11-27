@@ -1,0 +1,24 @@
+<app-page-header [title]="title || (review ? 'Lượt ôn' : 'Bài học')" subtitle="Từng câu một, từng bước vững hơn.">
+<a [routerLink]="review ? '/review' : '/learn'" class="btn btn-outline-primary">Lưu tiến độ & quay lại</a>
+</app-page-header>
+<div class="surface mb-4">
+<div class="progress-caption">
+<span>Tiến độ đã lưu</span>
+<span>{{ answered }}/{{ total }} câu</span>
+</div>
+<progress [value]="answered" [max]="total || 1">
+</progress>
+</div>
+<app-page-state [loading]="loading" [error]="error" [retryable]="!pending.pending" (retry)="load()" />
+@if (question && !loading) {
+  <app-question [question]="question" [feedback]="feedback" [disabled]="!!response" [busy]="busy" [retryPending]="pending.pending" (answerSubmit)="submit($event)">
+    @if (review && hintAvailable && !response) { <button class="btn btn-outline-primary" [disabled]="busy || hintUsed || pending.pending" (click)="requestHint()">{{ hintUsed ? 'Đã dùng gợi ý' : 'Xem gợi ý' }}</button>
+}
+  </app-question>
+  @if (hint) { <p class="surface mt-3" role="status">Gợi ý: {{ hint }}</p>
+}
+  @if (response) { <app-feedback [answer]="response.answer" [correct]="response.correct" [feedback]="feedback" [prompt]="question.prompt" [nextDueAt]="nextDueAt" />@if (evidenceWrong) { <p class="field-error">Câu làm bằng chứng chưa đúng.</p>
+}@if (segmentWrong) { <p class="field-error">Phần chọn để sửa chưa đúng.</p>
+}<button class="btn btn-primary" [disabled]="busy || loading" (click)="next()">{{ complete ? 'Xem kết quả →' : 'Câu tiếp theo →' }}</button>
+}
+}

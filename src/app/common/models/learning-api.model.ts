@@ -1,0 +1,334 @@
+/** Browser contracts from be_learning_english/docs/swagger.json. IDs are server-owned. */
+export type Level = 'B1' | 'B2' | 'C1' | 'C2';
+export type Area = 'VOCABULARY' | 'GRAMMAR' | 'PRONUNCIATION' | 'READING' | 'LISTENING';
+export type QuestionType = 'WORD_ASSEMBLY' | 'SINGLE_CHOICE' | 'TEXT_INPUT' | 'SENTENCE_ORDER' | 'ERROR_CORRECTION' | 'READING_EVIDENCE' | 'SELF_RECORDING';
+export interface Account {
+    id: string;
+    email: string;
+    defaultLevel: Level | null;
+    areaLevels: Partial<Record<Area, Level>>;
+    effectiveLevels: Partial<Record<Area, Level>>;
+    levelConfigured: boolean;
+}
+export interface Preferences {
+    defaultLevel: Level;
+    areaLevels: Partial<Record<Area, Level>>;
+}
+export interface LearningOptions {
+    learningLevels: Level[];
+    studyAreas: Area[];
+}
+export interface Authentication {
+    account: Account;
+    nextStep: string;
+    accessToken: string;
+    tokenType: string;
+    expiresIn: number;
+    expiresAt: string;
+}
+export interface Credentials {
+    email: string;
+    password: string;
+}
+export interface Problem {
+    title?: string;
+    detail?: string;
+    status?: number;
+    code?: string;
+    errors?: {
+        field: string;
+        message: string;
+    }[];
+}
+export interface Page<T> {
+    items: T[];
+    page: number;
+    size: number;
+    totalElements: number;
+    totalPages?: number;
+}
+export interface Part {
+    id: string;
+    text: string;
+}
+export interface Prompt {
+    instruction: string;
+    text: string;
+    context?: string | null;
+    options: Part[];
+    tiles: Part[];
+    sentences: Part[];
+    errorSegments: Part[];
+    audioUrl?: string | null;
+}
+export interface Question {
+    position: number;
+    questionVersionId: string;
+    type: QuestionType;
+    prompt: Prompt;
+}
+export interface Answer {
+    optionId?: string;
+    text?: string;
+    tileIds?: string[];
+    segmentId?: string;
+    evidenceId?: string;
+    activityStatus?: 'COMPLETED' | 'SKIPPED';
+}
+export interface SubmitRequest {
+    requestId: string;
+    answer: Answer;
+}
+export interface Feedback {
+    correctOptionIds: string[];
+    acceptedText: string[];
+    acceptedOrders: string[][];
+    correctEvidenceIds: string[];
+    errorSegmentId: string | null;
+    explanation: string | null;
+    example: string | null;
+    transcript: string | null;
+}
+export interface Progress {
+    status: 'IN_PROGRESS' | 'COMPLETED';
+    answeredQuestions: number;
+    totalQuestions: number;
+    currentPosition: number | null;
+}
+export interface Lesson {
+    id: string;
+    title: string;
+    objective: string;
+    example: string;
+    topicKey: string;
+    area: Area;
+    level: Level;
+    questionCount: number;
+    status: string;
+    latestAttemptId: number | null;
+}
+export interface Catalog extends Page<Lesson> {
+    area: Area;
+    selectedLevel: Level;
+    topics: {
+        key: string;
+        title: string;
+    }[];
+}
+export interface Submission {
+    requestId: string;
+    attemptId: number;
+    position: number;
+    questionVersionId: string;
+    answer: Answer;
+    submittedAt: string;
+    graded: boolean;
+    correct: boolean | null;
+    answerCorrect: boolean | null;
+    evidenceCorrect: boolean | null;
+    segmentCorrect: boolean | null;
+    feedback: Feedback | null;
+    reviewQueued: boolean;
+    progress: Progress;
+}
+export interface LearningQuestion extends Question {
+    submission: Submission | null;
+}
+export interface Attempt {
+    id: number;
+    lessonId: string;
+    lessonTitle: string;
+    area: Area;
+    level: Level;
+    startedAt: string;
+    progress: Progress;
+    currentQuestion: LearningQuestion | null;
+    answers: Submission[];
+}
+export interface LessonResult {
+    attemptId: number;
+    lessonId: string;
+    lessonTitle: string;
+    totalQuestions: number;
+    gradedQuestions: number;
+    correctAnswers: number;
+    mistakes: Submission[];
+    activities: Submission[];
+    answers: Submission[];
+}
+export interface DueSummary {
+    totalItems: number;
+    dueItems: number;
+    nextDueAt: string | null;
+    state: 'NO_HISTORY' | 'NOT_DUE' | 'DUE';
+    serverTime: string;
+}
+export interface ReviewItem {
+    id: string;
+    knowledgeKey: string;
+    knowledgeTitle: string;
+    area: Area;
+    level: Level;
+    lessonId: string | null;
+    dueAt: string;
+    source: string;
+    due: boolean;
+    wrongCount: number;
+    correctStreak: number;
+}
+export interface ReviewHistory {
+    id: string;
+    source: string;
+    occurredAt: string;
+    outcome: string;
+    hintUsed: boolean;
+    nextDueAt: string;
+    answer: Answer;
+    feedback: Feedback | null;
+    lessonId: string | null;
+}
+export interface ReviewQuestion extends Question {
+    reviewItemId: string;
+    lessonId: string | null;
+    hintAvailable: boolean;
+    hintUsed: boolean;
+    hint: string | null;
+}
+export interface ReviewResponse {
+    requestId: string;
+    sessionId: number;
+    position: number;
+    reviewItemId: string;
+    lessonId: string | null;
+    answer: Answer;
+    submittedAt: string;
+    correct: boolean;
+    hintUsed: boolean;
+    outcome: string;
+    feedback: Feedback;
+    nextDueAt: string;
+    answeredCount: number;
+    sessionStatus: string;
+}
+export interface ReviewSession {
+    id: number;
+    startedAt: string;
+    totalCount: number;
+    answeredCount: number;
+    status: string;
+    currentQuestion: ReviewQuestion | null;
+    answers: ReviewResponse[];
+}
+export interface ReviewResult {
+    sessionId: number;
+    reviewedItems: number;
+    independentCorrect: number;
+    assistedCorrect: number;
+    wrong: number;
+    answers: ReviewResponse[];
+}
+export interface MatchConfig {
+    area: Area;
+    level: Level;
+    questionCount: number;
+    secondsPerQuestion: number;
+    maxPlayers: number;
+}
+export interface Player {
+    playerId: string;
+    displayName: string;
+    ready: boolean;
+    host: boolean;
+}
+export interface Receipt {
+    requestId: string;
+    roomId: string;
+    position: number;
+    acceptedAt: string;
+    submitted: boolean;
+}
+export interface Room {
+    id: string;
+    code: string;
+    status: 'WAITING' | 'RUNNING' | 'FINISHED';
+    config: MatchConfig;
+    players: Player[];
+    selfPlayerId: string;
+    host: boolean;
+    serverTime: string;
+    questionOpenedAt: string | null;
+    deadline: string | null;
+    currentQuestion: Question | null;
+    ownSubmission: Receipt | null;
+}
+export interface LeaderboardRow {
+    rank: number;
+    displayName: string;
+    score: number;
+    correctAnswers: number;
+    correctTimeMillis: number;
+}
+export interface Leaderboard {
+    roomId: string;
+    leaderboard: LeaderboardRow[];
+}
+export interface MatchMistake extends Question {
+    status: string;
+    answer: Answer | null;
+    feedback: Feedback;
+}
+export interface MyMatchResult {
+    roomId: string;
+    rank: number;
+    score: number;
+    correctTimeMillis: number;
+    mistakes: MatchMistake[];
+}
+export type Weekday = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+export interface TelegramSchedule {
+    daysOfWeek: Weekday[];
+    time: string;
+    timezone: string;
+    area: Area;
+    level: Level;
+    purpose: 'NEW_LEARNING' | 'REVIEW';
+    questionCount: number;
+    enabled: boolean;
+    nextRunAt?: string | null;
+}
+export interface TelegramSettings {
+    available: boolean;
+    linked: boolean;
+    botUsername: string | null;
+    telegramUsername: string | null;
+    linkedAt: string | null;
+    schedule: TelegramSchedule | null;
+}
+export interface TelegramLink {
+    deepLink: string;
+    expiresAt: string;
+}
+export interface TelegramAnswer {
+    position: number;
+    questionVersionId: string;
+    answer: Answer;
+    correct: boolean;
+    feedback: Feedback;
+    expectedAnswer: string;
+    nextDueAt: string | null;
+}
+export interface TelegramDelivery {
+    id: string;
+    purpose: string;
+    status: string;
+    reason: string | null;
+    scheduledAt: string;
+    createdAt: string;
+    gradedAt: string | null;
+    result: {
+        totalQuestions: number;
+        correctAnswers: number;
+        submittedAt: string;
+        answers: TelegramAnswer[];
+    } | null;
+}

@@ -1,0 +1,61 @@
+{
+  "checkedAt": "2026-11-27T11:06:53.435Z",
+  "base": "http://127.0.0.1:8080",
+  "results": [
+    {
+      "name": "Backend health",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Register and login without OTP",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Preferences and per-skill effective levels",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Catalog filtering across five skills/four levels",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Lesson submission/results",
+      "status": "SKIP",
+      "detail": "Local catalog has no published content; no data was seeded."
+    },
+    {
+      "name": "Review summary/inbox/history",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Review session grading",
+      "status": "SKIP",
+      "detail": "No due items for this new test account."
+    },
+    {
+      "name": "Match create/replay/join/configure/readiness",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Live match grading",
+      "status": "SKIP",
+      "detail": "POST /api/matches/rooms/91d91e5f-e990-40c1-a13b-a5c512e34936/start: expected 200, received 409 (INSUFFICIENT_CONTENT)"
+    },
+    {
+      "name": "Telegram settings and delivery history",
+      "status": "PASS",
+      "detail": "available=false; no bot link or message sent"
+    },
+    {
+      "name": "Logout revokes access token",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

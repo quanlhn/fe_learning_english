@@ -1,0 +1,30 @@
+<main class="auth-page">
+<a routerLink="/" class="brand">
+<span class="brand-mark">e.</span> English Practice</a>
+<section class="surface auth-card">
+<p class="eyebrow">{{ register ? 'BẮT ĐẦU HÀNH TRÌNH' : 'CHÀO MỪNG TRỞ LẠI' }}</p>
+<h1>{{ register ? 'Tạo tài khoản' : 'Đăng nhập' }}</h1>
+<p class="muted">{{ register ? 'Chọn cấp độ và bắt đầu luyện tập theo cách của bạn.' : 'Tiếp tục những bước tiến của bạn hôm nay.' }}</p>
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+<app-field label="Email" inputId="access-email" [error]="fieldErrors['email'] || (form.controls.email.errors | fieldError:(submitted || form.controls.email.touched))">
+<input id="access-email" class="form-control" type="email" autocomplete="email" formControlName="email" maxlength="254" aria-describedby="access-email-error" />
+</app-field>
+<app-field label="Mật khẩu" inputId="access-password" [hint]="register ? 'Từ 8 đến 128 ký tự.' : ''" [error]="form.controls.password.errors | fieldError:(submitted || form.controls.password.touched)">
+<div class="password-field">
+<input id="access-password" class="form-control" [type]="passwordVisible ? 'text' : 'password'" [autocomplete]="register ? 'new-password' : 'current-password'" formControlName="password" maxlength="128" aria-describedby="access-password-error" />
+<button type="button" class="password-toggle" [attr.aria-pressed]="passwordVisible" (click)="passwordVisible = !passwordVisible">{{ passwordVisible ? 'Ẩn' : 'Hiện' }}</button>
+</div>
+</app-field>
+@if (register) { <app-field label="Xác nhận mật khẩu" inputId="access-confirm" [error]="form.errors | fieldError:submitted">
+<input id="access-confirm" class="form-control" type="password" autocomplete="new-password" formControlName="confirmPassword" aria-describedby="access-confirm-error" />
+</app-field>
+}
+@if (error) { <p class="alert alert-danger" role="alert">{{ error }}</p>
+}
+<button class="btn btn-primary w-100" [disabled]="busy">{{ busy ? 'Đang xử lý…' : register ? 'Đăng ký' : 'Đăng nhập' }}</button>
+</form>
+<p class="auth-switch">{{ register ? 'Đã có tài khoản?' : 'Chưa có tài khoản?' }} <a [routerLink]="register ? '/auth/login' : '/auth/register'" [queryParams]="{returnUrl: returnUrl}">{{ register ? 'Đăng nhập' : 'Đăng ký ngay' }}</a>
+</p>
+</section>
+<p class="muted">Học đều đặn, tiến bộ bền vững.</p>
+</main>

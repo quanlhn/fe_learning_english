@@ -1,16 +1,11 @@
-# Auth logic
+# Active auth logic
 
-Verified 2026-11-27 at `e42bf7f17cdf3d6399c9f04eea9aa74f6d4096d8`; source behavior only.
+Verified 2026-11-27, TASK-20261127-FIVE-FLOWS; supersedes previous CRM OTP notes.
 
-## Login
-`login/comp/login-form/login-form.component.ts` validates phone/password and emits username/password/rememberDevice. `login/login.component.ts` calls AuthManagement.login and holds temporary token/owner. OTP submission calls verifyOtpLogin with saved credentials; AuthManagement maps account/access token and persists session before AppConfig.getRoleUser. Success sets remember preference and uses cached return URL or dashboard.
+AccessComponent -> AccountApi.register/login -> ApiClient -> public /api/auth endpoints. Successful response establishes memory session and resets form values. levelConfigured=false always selects setup; configured users return to whitelisted learner paths. Confirm password is client validation, never sent. Duplicate-email/credential/field ProblemDetail stays inline; public-auth 401 does not trigger a redirect loop.
 
-Remembered login compares cached username/password hash and sets in_process before dashboard navigation; it bypasses the OTP API in this branch. Do not interpret this branch as a fresh backend authentication check. OTP resend calls login again and toggles the shared timer input; sendType is not forwarded as a request-body field.
+PreferencesComponent reads options/profile, builds defaultLevel + non-empty areaLevels and replaces preferences. Session account updates from saved response. Setup then offers Telegram or later/Today; per-area selectors inherit defaults when override absent.
 
-## Password reset
-`forget-password/forget-password.component.ts` uses contact/otp/password steps. Request-reset returns temporary token and owner; OTP verification replaces temporary token; changePassword maps session and clears remember preference, then loads roles and routes to dashboard. Specific application errors choose translated error/retry dialogs; 40143 advances to OTP despite request error.
+Private API Bearer expiry/revocation 401 clears memory/recent references and preserves destination for login. No refresh, cookie hash, OTP, local remembered-password bypass or password reset API is used. Header logout revokes token first, then clears local state. Legacy auth pages remain unmounted samples.
 
-## Shared OTP and signup limits
-`src/app/lib/components/otp-form/otp-form.component.ts` validates six digits and emits submit/resend/back. Timer uses elapsed wall time and interval, with explicit timer unsubscribe on destroy/restart; toggling startTimer restarts it. The form valueChanges subscription has no explicit teardown.
-
-Signup validates email/password confirmation and terms, then enters an OTP UI. Its send method is empty and submit just navigates; no registration/session success can be inferred. These limitations are outside the read-only-source onboarding scope.
+Live browser registration -> B2 -> Today -> logout verified through local proxy. API checks verify 401 without token and 401 after revocation. Reload intentionally requires login again, per approved memory-only token design.

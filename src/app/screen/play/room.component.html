@@ -1,0 +1,51 @@
+<app-page-header [title]="room?.status === 'WAITING' ? 'Phòng chờ của bạn' : 'Cùng nhau thử sức'" subtitle="Trạng thái và thời hạn trả lời được đồng bộ từ máy chủ.">
+<a routerLink="/play" class="btn btn-outline-primary">Về Chơi cùng bạn</a>
+</app-page-header>
+<app-page-state [loading]="loading" [error]="error" (retry)="load()" />@if (notice) { <p class="alert alert-success" role="status">{{ notice }}</p>
+}
+@if (room) {
+  @if (room.status === 'WAITING') { <div class="two-column">
+<section class="surface">
+<h2>Mời bạn vào phòng</h2>
+<p class="invite-code">{{ room.code }}</p>
+<div class="actions mb-4">
+<input class="form-control" [value]="invite" readonly aria-label="Đường dẫn lời mời" />
+<button class="btn btn-outline-primary" (click)="copyInvite()">{{ copied ? 'Đã sao chép' : 'Sao chép lời mời' }}</button>
+</div>
+<h3>Thành viên · {{ room.players.length }}/{{ room.config.maxPlayers }}</h3>
+<ul class="player-list">@for (player of room.players; track player.playerId) { <li>
+<span>{{ player.displayName }}{{ player.host ? ' · Chủ phòng' : '' }}{{ player.playerId === room.selfPlayerId ? ' · Bạn' : '' }}</span>
+<span class="status-tag">{{ player.ready ? 'Sẵn sàng' : 'Đang chờ' }}</span>
+</li>
+}</ul>
+<div class="actions">
+<button class="btn btn-outline-primary" [disabled]="busy" (click)="toggleReady()">{{ ready ? 'Hủy sẵn sàng' : 'Tôi sẵn sàng' }}</button>@if (room.host) { <button class="btn btn-primary" [disabled]="busy || !canStart" (click)="start()">Bắt đầu trận →</button>
+}</div>
+<p class="muted mt-3">Cần ít nhất 2 người và mọi thành viên sẵn sàng.</p>
+</section>
+<section class="surface">
+<h2>Cấu hình trận</h2>@if (config && room.host) { <app-match-config [config]="config" [disabled]="busy" (validChange)="valid = $event" />
+<button class="btn btn-outline-primary" [disabled]="busy || !valid" (click)="saveConfig()">Lưu cấu hình</button>
+<p class="muted mt-3">Thay đổi cấu hình sẽ đặt lại trạng thái sẵn sàng.</p>
+}
+@else { <p>{{ room.config.area | learnerLabel }} · {{ room.config.level }}</p>
+<p>{{ room.config.questionCount }} câu · {{ room.config.secondsPerQuestion }} giây mỗi câu</p>
+}</section>
+</div>
+}
+  @if (room.status === 'RUNNING' && room.currentQuestion) { <div class="surface progress-caption mb-4">
+<span>Câu {{ room.currentQuestion.position }}/{{ room.config.questionCount }} · {{ room.config.area | learnerLabel }}</span>
+<strong class="countdown" role="timer" aria-label="Số giây còn lại">{{ seconds }} giây</strong>
+</div>
+<app-question [question]="room.currentQuestion" [disabled]="!!room.ownSubmission || seconds <= 0 || pending.pending" [busy]="busy" (answerSubmit)="submit($event)" />@if (room.ownSubmission) { <p class="alert alert-success mt-3">Đã nộp. Kết quả sẽ hiển thị sau trận.</p>
+}
+@if (seconds <= 0) { <p class="muted mt-3">Đã hết giờ câu này. Đang chờ máy chủ chuyển câu…</p>
+} }
+  @if (pending.pending) { <div class="alert alert-warning mt-3">
+<span>Chưa xác nhận được lần gửi trước. Thử lại để nhận đúng biên nhận của lần gửi đó.</span>
+<button class="btn btn-outline-primary" [disabled]="busy" (click)="retryAnswer()">Thử xác nhận đáp án</button>
+</div>
+}
+  @if (room.status === 'FINISHED' && !pending.pending) { <a [routerLink]="['/play/rooms',id,'result']" class="btn btn-primary">Xem kết quả</a>
+}
+}

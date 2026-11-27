@@ -1,0 +1,8 @@
+# Learning catalog and attempts
+
+Verified 2026-11-27, TASK-20261127-FIVE-FLOWS; approved working-tree implementation, base 8b6a5a58d7fbc0afef87e25f32ff306b454188c9.
+
+- Source roots (under src/app): screen/learn/; screen/practice/; lib/components/learner/question.component.ts
+- Responsibility/integration: Catalog covers five areas, effective per-area level, topic/status/paging and genuine empty state. Lesson shows objective/example and start/continue/new attempt. Practice uses server snapshot and pinned question IDs; seven answer forms produce Swagger LearningAnswer. Feedback stays until Next; listening transcript is revealed only from successful submission. Result loads server summary and answered prompts, separates self-recording from graded counts.
+- Limits: Start/submit pending requests preserve ID and payload; definitive errors permit correction. Reading requires answer+evidence, grammar error requires segment+text, tiles require all distinct assigned IDs. Local catalog currently empty, so media/grade/results live verification is unavailable; contract/renderer/orchestration tests pass.
+- Evidence: [task result](../../tasks/TASK-20261127-FIVE-FLOWS/RESULT.md); [API index](../../API_INDEX.md); [history](HISTORY.md).

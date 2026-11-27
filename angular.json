@@ -20,7 +20,12 @@
           "options": {
             "stylePreprocessorOptions": {
               "sass": {
-                "silenceDeprecations": ["color-functions", "global-builtin", "import", "mixed-decls"]
+                "silenceDeprecations": [
+                  "color-functions",
+                  "global-builtin",
+                  "import",
+                  "mixed-decls"
+                ]
               }
             },
             "outputPath": "dist/base-project",
@@ -77,8 +82,8 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
             "liveReload": true,
-            "hmr": false    
-            
+            "hmr": false,
+            "proxyConfig": "proxy.conf.json"
           },
           "configurations": {
             "production": {

@@ -1,0 +1,18 @@
+<app-page-header [title]="lesson?.title || 'Chi tiết bài học'" subtitle="Hiểu mục tiêu trước khi bắt đầu." >
+<a routerLink="/learn" class="btn btn-outline-primary">← Khu học</a>
+</app-page-header>
+<app-page-state [loading]="loading" [error]="error" (retry)="load()" />
+@if (lesson) { <section class="surface">
+<div class="actions mb-4">
+<span class="level-tag">{{ lesson.area | learnerLabel }} · {{ lesson.level }}</span>
+<span class="status-tag">{{ lesson.status | learnerLabel }}</span>
+<span class="muted">{{ lesson.questionCount }} câu</span>
+</div>
+<h2>Mục tiêu bài học</h2>
+<p>{{ lesson.objective }}</p>@if (lesson.example) { <h3>Ví dụ</h3>
+<blockquote>{{ lesson.example }}</blockquote>
+}<div class="actions mt-4">@if (lesson.latestAttemptId) { <button class="btn btn-primary" [disabled]="busy" (click)="resume()">{{ lesson.status === 'COMPLETED' ? 'Xem lượt gần nhất' : 'Tiếp tục' }}</button>
+}<button class="btn" [class.btn-primary]="!lesson.latestAttemptId" [class.btn-outline-primary]="!!lesson.latestAttemptId" [disabled]="busy" (click)="start()">{{ busy ? 'Đang mở…' : pending.pending ? 'Thử mở lại lượt vừa tạo' : lesson.latestAttemptId ? 'Làm một lượt mới' : 'Bắt đầu luyện' }}</button>
+</div>
+</section>
+}

@@ -1,11 +1,8 @@
-# Application and shell
+# Application / learner shell
 
-- Verified: 2026-11-27; commit `e42bf7f17cdf3d6399c9f04eea9aa74f6d4096d8`.
-- Source roots: `src/main.ts`, `src/app/application.*`, `src/app/screen/screen.*`, `src/app/lib/components/layout/`.
-- Responsibility: bootstrap/config/translation initialization, top-level routing, authenticated header/sidebar/content shell.
-- Entry points: ApplicationModule, ApplicationRouting, ScreenComponent, BaseLayoutComponent; Menu in `src/app/screen/screen.menu.ts`.
-- Integration: AppConfig initializer, AuthGuard on both root branches, TranslateModule HTTP loader, ServiceInterceptor; header provides AuthManagement/AuthService for logout.
-- Routing: `/` -> dashboard; `/auth` -> login; no hash routing/wildcard. Base layout template provides the child router-outlet. Dashboard is loadComponent; auth uses direct component references.
-- State: menu and component fields; header reads cached username/language and reacts to translation/router events.
-- Caveats: menu includes routes absent from ScreenRouting; router event subscriptions are not uniformly disposed. Sidebar spec fails TS7015 at line 82 (window['feather']). Do not treat menu labels as implemented features.
-- References: [architecture](../../ARCHITECTURE.md), [quality](../../QUALITY_GATES.md), [history](HISTORY.md).
+Verified 2026-11-27, TASK-20261127-FIVE-FLOWS; approved working-tree implementation, base 8b6a5a58d7fbc0afef87e25f32ff306b454188c9.
+
+- Source roots (under src/app): application.routes.ts; screen/screen.*; lib/components/layout/
+- Responsibility/integration: Public landing/email auth plus protected learner routes. ScreenComponent retains BaseLayoutComponent; header/sidebar now use learner menu, profile and AccountApi.logout. Responsive layout uses 234px desktop sidebar and horizontal nav below 900px. AuthGuard applies to every private leaf, level setup included. /dashboard redirects to /today; wildcard renders 404.
+- Limits: No router-event subscriptions or global feather lookup remain in sidebar. Original sidebar TS7015 is resolved. Desktop/mobile Chrome smoke passed; no new layout dependency.
+- Evidence: [task result](../../tasks/TASK-20261127-FIVE-FLOWS/RESULT.md); [API index](../../API_INDEX.md); [history](HISTORY.md).

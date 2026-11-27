@@ -1,0 +1,46 @@
+<app-page-header title="Nhìn lại hành trình" subtitle="Kết quả của bạn được lưu tại máy chủ theo từng lượt làm." />
+<section class="surface mb-4">
+<h2>Lượt vừa mở trong phiên này</h2>
+<p class="muted">Danh sách điều hướng trong phiên hiện tại. Để tìm bài cũ, mở khu Học và chọn bài có tiến độ; xem nguồn lỗi trong Ôn tập.</p>
+<div class="actions">
+<a routerLink="/learn" class="btn btn-outline-primary">Bài học & tiến độ</a>
+<a routerLink="/review" class="btn btn-outline-primary">Lịch sử từng mục ôn</a>
+</div>@for (item of recent.items; track item.url) { <p class="mt-3 mb-0">
+<a [routerLink]="item.url">{{ item.title }} →</a>
+<span class="muted"> · {{ item.at | date:'dd/MM HH:mm' }}</span>
+</p>
+}</section>
+<section class="surface">
+<h2>Bài gửi qua Telegram</h2>
+<app-page-state [loading]="loading" [error]="error" (retry)="load(history?.page || 0)" />@if (history) { <div class="table-scroll">
+<table class="data-table">
+<thead>
+<tr>
+<th>Thời gian</th>
+<th>Mục đích</th>
+<th>Trạng thái</th>
+<th>Kết quả</th>
+<th>
+</th>
+</tr>
+</thead>
+<tbody>@for (item of history.items; track item.id) { <tr>
+<td>{{ item.scheduledAt | date:'dd/MM/yyyy HH:mm' }}</td>
+<td>{{ item.purpose | learnerLabel }}</td>
+<td>{{ item.status | learnerLabel }}@if (item.reason) { <br>
+<small class="muted">{{ item.reason }}</small>
+}</td>
+<td>{{ item.result ? item.result.correctAnswers + '/' + item.result.totalQuestions : '—' }}</td>
+<td>
+<a [routerLink]="['/profile/telegram/deliveries',item.id]">Chi tiết →</a>
+</td>
+</tr>
+}
+@empty { <tr>
+<td colspan="5" class="empty-state">Chưa có lượt gửi Telegram. Bạn có thể liên kết bot và đặt lịch trong Cài đặt Telegram.</td>
+</tr>
+}</tbody>
+</table>
+</div>
+<app-paginator [page]="history.page" [size]="history.size" [total]="history.totalElements" [busy]="loading" (pageChange)="load($event)" />
+}</section>

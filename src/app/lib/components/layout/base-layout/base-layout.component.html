@@ -1,14 +1,8 @@
-<div id="app-layout">
-  <app-header />
-  <app-sidebar [menuItems]="menu" />
-
-  <div class="content-page">
-    <div class="content">
-      <!-- Start Content-->
-      <div class="container-fluid">
-        <router-outlet />
-      </div>
-    </div>
-  </div>
-
+<div class="learner-layout">
+<a class="skip-link" href="#main-content">Đến nội dung chính</a>
+<app-header />
+<app-sidebar [menuItems]="menu" />
+<main id="main-content" class="learner-main" tabindex="-1">
+<router-outlet />
+</main>
 </div>

@@ -1,0 +1,41 @@
+<app-page-header title="Hôm nay, mình cùng tiến bộ." subtitle="Một bài học mới, một kiến thức vững hơn. Bắt đầu từ đây." eyebrow="KHÔNG GIAN CỦA BẠN">
+<a routerLink="/profile" class="level-tag">Cấp độ {{ session.account?.defaultLevel }}</a>
+</app-page-header>
+<app-page-state [loading]="loading" [error]="error" (retry)="load()" />
+<div class="today-grid">
+<section class="surface continue-card">
+<p class="eyebrow">TIẾP NỐI HÀNH TRÌNH</p>
+<h2>{{ attempt ? attempt.lessonTitle : 'Sẵn sàng cho một bài học mới?' }}</h2>@if (attempt) { <p class="muted">{{ attempt.area | learnerLabel }} · {{ attempt.level }} · {{ attempt.progress.answeredQuestions }}/{{ attempt.progress.totalQuestions }} câu đã lưu</p>
+<progress [value]="attempt.progress.answeredQuestions" [max]="attempt.progress.totalQuestions">
+</progress>
+<a [routerLink]="['/learn/attempts', attempt.id]" class="btn btn-primary">Tiếp tục bài học →</a>
+}
+@else { <p class="muted">Chọn kỹ năng và khám phá bài học phù hợp với cấp độ của bạn.</p>
+<a routerLink="/learn" class="btn btn-primary">Khám phá khu học →</a>
+}</section>
+<section class="surface">
+<p class="eyebrow">GHI NHỚ LÂU HƠN</p>
+<div class="metric">{{ summary?.dueItems ?? '—' }}</div>
+<h2>Mục đến hạn ôn</h2>@if (summary?.nextDueAt && summary?.state === 'NOT_DUE') { <p class="muted">Lượt tiếp theo: {{ summary?.nextDueAt | date:'dd/MM HH:mm' }}</p>
+}
+@else { <p class="muted">Ôn từ những lỗi của chính bạn.</p>
+}<a routerLink="/review" [queryParams]="{start: summary?.dueItems ? 1 : null}" class="btn btn-outline-primary">{{ summary?.dueItems ? 'Ôn ngay →' : 'Xem mục ôn' }}</a>@if (review) { <a [routerLink]="['/review/sessions',review.id]" class="text-link d-block mt-3">Tiếp tục lượt ôn đang dở →</a>
+}</section>
+<section class="surface play-card">
+<p class="eyebrow">THÊM MỘT CHÚT THỬ THÁCH</p>
+<h2>Học cùng nhau,<br>vui hơn mỗi ngày.</h2>
+<p class="muted">Tạo phòng, mời bạn và thử sức trong một trận đấu nhanh.</p>
+<a routerLink="/play" class="btn btn-outline-primary">Chơi cùng bạn →</a>
+</section>
+</div>
+<div class="section-space">
+<app-page-header title="Chọn một kỹ năng để luyện" subtitle="Cấp độ riêng cho từng khu được áp dụng tự động." />
+<div class="skill-grid">@for (area of areas; track area.value) { <a class="surface skill-card" routerLink="/learn" [queryParams]="{area: area.value}">
+<span class="skill-symbol">{{ area.symbol }}</span>
+<span class="level-tag">{{ session.account?.effectiveLevels?.[area.value] || session.account?.defaultLevel }}</span>
+<h2>{{ area.label }}</h2>
+<p class="muted">{{ area.description }}</p>
+<span class="text-link">Vào học →</span>
+</a>
+}</div>
+</div>

@@ -1,0 +1,26 @@
+<app-page-header title="Cùng bạn, thêm động lực" subtitle="Cùng một bộ câu hỏi. Cùng một thử thách. Chia sẻ niềm vui học tập." />
+<app-page-state [error]="error" [retryable]="false" />
+<div class="two-column">
+<section class="surface">
+<p class="eyebrow">BẠN LÀ CHỦ PHÒNG</p>
+<h2>Tạo phòng mới</h2>
+<app-field label="Tên hiển thị" inputId="create-name">
+<input id="create-name" class="form-control" [(ngModel)]="displayName" maxlength="60" [disabled]="busy || pending.pending" />
+</app-field>
+<app-match-config [config]="config" [disabled]="busy || pending.pending" (validChange)="valid = $event" />
+<button class="btn btn-primary" [disabled]="busy || !valid || !(displayName | hasText)" (click)="create()">{{ busy ? 'Đang xử lý…' : pending.pending ? 'Thử tạo lại cùng phòng' : 'Tạo phòng →' }}</button>
+</section>
+<section class="surface">
+<p class="eyebrow">ĐÃ CÓ LỜI MỜI?</p>
+<h2>Vào phòng cùng bạn</h2>
+<app-field label="Tên hiển thị" inputId="join-name">
+<input id="join-name" class="form-control" [(ngModel)]="joinName" maxlength="60" />
+</app-field>
+<app-field label="Mã mời" inputId="join-code" hint="16 ký tự A–F và 0–9.">
+<input id="join-code" class="form-control" [(ngModel)]="code" (ngModelChange)="normalizeCode()" maxlength="16" autocomplete="off" />
+</app-field>
+<button class="btn btn-outline-primary" [disabled]="busy || !codeValid || !(joinName | hasText)" (click)="join()">Vào phòng →</button>
+<hr>
+<p class="muted">Đã tham gia trước đó? Dùng cùng tài khoản và mã phòng để kết nối lại, kể cả khi trận đã bắt đầu.</p>
+</section>
+</div>

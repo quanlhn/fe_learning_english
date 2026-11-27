@@ -1,13 +1,8 @@
-# Data access
+# Typed learner data access
 
-- Verified: 2026-11-27; commit `e42bf7f17cdf3d6399c9f04eea9aa74f6d4096d8`.
-- Source root: `src/app/data/`; implemented domain is auth.
-- Entry points: `services/auth/auth.service.ts` (AuthService); `management/auth-management.ts` (AuthManagement).
-- Responsibility: AuthService builds six auth requests through AppConfig/getEndpoint/HttpCore; AuthManagement maps response models and owns successful auth session effects.
-- DI: AuthManagement declares providedIn root, but auth pages/header also provide it locally with AuthService. AuthService has no providedIn root declaration; retain provider context when reusing.
-- Contracts: keys/tokens maps for temporary token; keys/account_token/accounts/tokens maps for completed auth. Missing keys returns an empty TokenModel; completed auth with missing access-token string throws ErrorModel. Raw responses largely any.
-- Effects: saveUserCache saves account ID/name, password-derived cache data, encrypted token and in_process. changePassword also clears remember; logout clears cache after successful request.
-- Dependencies: core HttpCore, AuthTokenService, CacheService, RoleConfig; common endpoint helper and TokenModel/AccountModel/ErrorModel.
-- Placeholders: data/models, data/store and management .gitkeep do not establish separate DTO/state implementations.
-- No backend schema compatibility or API response fixtures were verified. Endpoint spellings and methods are recorded in [API index](../../API_INDEX.md).
-- History: [HISTORY.md](HISTORY.md).
+Verified 2026-11-27, TASK-20261127-FIVE-FLOWS; approved working-tree implementation, base 8b6a5a58d7fbc0afef87e25f32ff306b454188c9.
+
+- Source roots (under src/app): data/services/learner/; common/models/learning-api.model.ts
+- Responsibility/integration: AccountApi/LearningApi/ReviewApi/MatchApi/TelegramApi implement all 40 learner operations from Swagger through ApiClient. Promise/firstValueFrom retained; typed DTO unions/nullable snapshots; paging page=0 size=12. Error mapping preserves ProblemDetail and does not mutate reviewed strings. Services carry server IDs, not user-selected account ownership.
+- Limits: Legacy AuthService/AuthManagement with CRM/keyed maps are not active contracts. No reference/webhook/CSRF/refresh calls. Contract tests cover all 40 method/path/body/header/query cases plus asset/external token boundaries and 204/401.
+- Evidence: [task result](../../tasks/TASK-20261127-FIVE-FLOWS/RESULT.md); [API index](../../API_INDEX.md); [history](HISTORY.md).

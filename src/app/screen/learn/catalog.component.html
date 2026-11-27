@@ -1,0 +1,32 @@
+<app-page-header title="Học theo cách của bạn" subtitle="Chọn kỹ năng, tìm chủ đề và bắt đầu từng bài nhỏ." />
+<nav class="skill-tabs" aria-label="Khu học">@for (skill of areas; track skill.value) { <button class="btn" [class.btn-primary]="area === skill.value" [class.btn-outline-primary]="area !== skill.value" [attr.aria-pressed]="area === skill.value" [disabled]="loading" (click)="changeArea(skill.value)">{{ skill.symbol }} &nbsp;{{ skill.label }}</button>
+}</nav>
+<section class="surface">
+<div class="filters">
+<app-field label="Cấp độ" inputId="catalog-level">
+<select id="catalog-level" class="form-select" [(ngModel)]="level" (ngModelChange)="filtersChanged()" [disabled]="loading">
+<option [ngValue]="undefined">Theo hồ sơ{{ catalog ? ' (' + catalog.selectedLevel + ')' : '' }}</option>@for (item of levels; track item) { <option [value]="item">{{ item }}</option>
+}</select>
+</app-field>
+<app-field label="Chủ đề" inputId="catalog-topic">
+<select id="catalog-topic" class="form-select" [(ngModel)]="topic" (ngModelChange)="load()" [disabled]="loading">
+<option value="">Tất cả chủ đề</option>@for (item of catalog?.topics || []; track item.key) { <option [value]="item.key">{{ item.title }}</option>
+}</select>
+</app-field>
+</div>
+<app-page-state [loading]="loading" [error]="error" (retry)="load()" />
+@if (catalog && !loading) { <div class="lesson-grid">@for (lesson of catalog.items; track lesson.id) { <article class="surface lesson-card">
+<span class="status-tag">{{ lesson.status | learnerLabel }}</span>
+<h2>{{ lesson.title }}</h2>
+<p class="muted">{{ lesson.objective }}</p>
+<p>{{ lesson.level }} · {{ lesson.questionCount }} câu</p>
+<a [routerLink]="['/learn/lessons',lesson.id]" class="btn btn-outline-primary">{{ lesson.status === 'IN_PROGRESS' ? 'Tiếp tục →' : 'Xem bài học →' }}</a>
+</article>
+}
+@empty { <div class="empty-state">
+<h2>Chưa có bài trong bộ lọc này</h2>
+<p>Thử cấp độ hoặc chủ đề khác. Bài học sẽ xuất hiện khi nội dung được xuất bản.</p>
+</div>
+}</div>
+<app-paginator [page]="catalog.page" [size]="catalog.size" [total]="catalog.totalElements" [busy]="loading" (pageChange)="load($event)" />
+}</section>

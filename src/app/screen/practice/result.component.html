@@ -1,0 +1,43 @@
+<app-page-header title="Một bước tiến đã hoàn thành" subtitle="Xem lại những điều vừa học và tiếp tục xây nền tảng.">
+<a routerLink="/review" class="btn btn-primary">Đến Ôn tập →</a>
+<a routerLink="/learn" class="btn btn-outline-primary">Tiếp tục học</a>
+</app-page-header>
+<app-page-state [loading]="loading" [error]="error" (retry)="load()" />
+@if (lesson) { <section class="surface">
+<h2>{{ lesson.lessonTitle }}</h2>
+<div class="metric-row">
+<div>
+<div class="metric">{{ lesson.correctAnswers }}/{{ lesson.gradedQuestions }}</div>
+<span class="muted">Câu trả lời đúng / câu có chấm</span>
+</div>
+<div>
+<div class="metric">{{ lesson.activities.length }}</div>
+<span class="muted">Hoạt động tự đánh giá, không tính điểm</span>
+</div>
+</div>
+<p>{{ lesson.mistakes.length }} câu cần luyện thêm. Các lỗi được liên kết vào danh sách ôn của bạn.</p>
+</section>
+<h2 class="mt-4">Chi tiết từng câu</h2>
+<div class="result-list">@for (answer of lesson.answers; track answer.position) { <article class="surface">
+<h3>Câu {{ answer.position }} · {{ answer.graded ? (answer.correct ? 'Đúng' : 'Cần ôn thêm') : 'Tự đánh giá' }}</h3>@if (questions[answer.position]; as question) { <p>{{ question.prompt.text }}</p>
+}<app-feedback [answer]="answer.answer" [correct]="answer.correct" [feedback]="answer.feedback" [prompt]="questions[answer.position]?.prompt || null" />
+</article>
+}</div>
+}
+@if (reviewResult) { <section class="surface">
+<div class="metric-row">
+<div>
+<div class="metric">{{ reviewResult.reviewedItems }}</div>Đã ôn</div>
+<div>
+<div class="metric">{{ reviewResult.independentCorrect }}</div>Đúng độc lập</div>
+<div>
+<div class="metric">{{ reviewResult.assistedCorrect }}</div>Đúng có gợi ý</div>
+<div>
+<div class="metric">{{ reviewResult.wrong }}</div>Còn sai</div>
+</div>
+</section>
+<h2 class="mt-4">Lịch ôn tiếp theo</h2>@for (answer of reviewResult.answers; track answer.position) { <article class="surface mb-3">
+<h3>Mục {{ answer.position }} · {{ answer.outcome | learnerLabel }}</h3>
+<app-feedback [answer]="answer.answer" [correct]="answer.correct" [feedback]="answer.feedback" [nextDueAt]="answer.nextDueAt" />@if (answer.lessonId) { <a [routerLink]="['/learn/lessons',answer.lessonId]" class="text-link">Mở bài gốc →</a>
+}</article>
+} }

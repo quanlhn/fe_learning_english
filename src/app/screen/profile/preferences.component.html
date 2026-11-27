@@ -1,0 +1,32 @@
+<app-page-header [title]="setup ? 'Chọn điểm bắt đầu của bạn' : 'Hồ sơ & cấp độ'" [subtitle]="setup ? 'Không cần bài kiểm tra đầu vào. Bạn có thể đổi cấp độ bất cứ lúc nào.' : 'Điều chỉnh lộ trình theo từng kỹ năng.'" />
+<app-page-state [loading]="loading" [error]="error" (retry)="load()" />
+@if (options && account) { <div class="two-column">
+<section class="surface">
+<p class="eyebrow">{{ account.email }}</p>
+<h2>Cấp độ học tập</h2>
+<form #preferences="ngForm" (ngSubmit)="save()">
+<app-field label="Cấp độ mặc định" inputId="default-level">
+<select id="default-level" class="form-select" [(ngModel)]="defaultLevel" name="defaultLevel" required [disabled]="busy">@for (level of options.learningLevels; track level) { <option [value]="level">{{ level }}</option>
+}</select>
+</app-field>
+<h3 class="mt-4">Cấp độ riêng theo kỹ năng</h3>
+<p class="muted">Để mặc định nếu bạn muốn dùng cùng một cấp độ.</p>
+<div class="form-grid">@for (area of options.studyAreas; track area) { <app-field [label]="area | learnerLabel" [inputId]="'level-' + area">
+<select [id]="'level-' + area" class="form-select" [(ngModel)]="overrides[area]" [name]="area" [disabled]="busy">
+<option [ngValue]="undefined">Theo mặc định ({{ defaultLevel }})</option>@for (level of options.learningLevels; track level) { <option [value]="level">{{ level }}</option>
+}</select>
+</app-field>
+}</div>
+<button class="btn btn-primary" [disabled]="busy || preferences.invalid">{{ busy ? 'Đang lưu…' : 'Lưu cấp độ' }}</button>
+</form>@if (notice) { <p class="alert alert-success mt-3" role="status">{{ notice }}</p>
+}</section>
+<aside class="surface">
+<span class="skill-symbol">↗</span>
+<h2>Mang việc học đến gần hơn</h2>
+<p class="muted">Nhận bài mới hoặc ôn lại kiến thức đến hạn ngay trong Telegram, vào thời gian phù hợp với bạn.</p>
+<a routerLink="/profile/telegram" class="btn btn-outline-primary" [class.disabled]="setup && !saved">Cấu hình Telegram</a>@if (setup && saved) { <button class="btn btn-link mt-3" (click)="continue()">Để sau, vào Hôm nay →</button>
+}
+@if (!setup) { <a routerLink="/profile/history" class="text-link d-block mt-4">Xem lịch sử luyện tập →</a>
+}</aside>
+</div>
+}

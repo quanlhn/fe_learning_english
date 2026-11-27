@@ -1,0 +1,17 @@
+// Shared controls extend the existing Bootstrap variants.
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:36px; height:auto; padding:8px 16px; border-radius:8px; font:400 14px/1.4 Roboto,sans-serif; text-decoration:none; white-space:normal; }
+.btn:disabled,.btn.disabled { opacity:.55; cursor:not-allowed; }
+.btn:focus-visible,a:focus-visible,button:focus-visible { outline:3px solid #88bda9; outline-offset:3px; }
+.btn-primary { --bs-btn-color:#fff; --bs-btn-bg:#147657; --bs-btn-border-color:#147657; --bs-btn-hover-bg:#0e6046; --bs-btn-hover-border-color:#0e6046; --bs-btn-active-bg:#0e6046; --bs-btn-disabled-bg:#147657; --bs-btn-disabled-border-color:#147657; }
+.btn-outline-primary { --bs-btn-color:#147657; --bs-btn-border-color:#b7d4c8; --bs-btn-hover-bg:#eaf6f0; --bs-btn-hover-color:#0e6046; --bs-btn-hover-border-color:#147657; --bs-btn-active-bg:#eaf6f0; --bs-btn-active-color:#0e6046; }
+.form-control,.form-select { min-height:40px; height:auto; border:1px solid #d7dfe7; border-radius:8px; padding:9px 12px; font:400 14px/1.5 Roboto,sans-serif; color:#253447; background-color:#fff; }
+.form-select { padding-right:36px; } textarea.form-control { min-height:96px; resize:vertical; }
+.form-control:focus,.form-select:focus { border-color:#147657; box-shadow:0 0 0 3px #14765718; outline:0; }
+.form-control:disabled,.form-select:disabled { background:#f1f5f9; color:#64748b; }
+.form-control.is-invalid,.form-select.is-invalid { border-color:#dc3545; }
+.field { display:grid; gap:7px; margin-bottom:20px; } .field label { font-weight:400; color:#344256; }
+.field-error { display:block; font-size:14px; color:#b42338; margin:4px 0; }
+.password-field { position:relative; } .password-field input { padding-right:60px; } .password-toggle { position:absolute; right:8px; top:8px; background:none; border:0; padding:3px 8px; color:#147657; }
+.form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 20px; }
+.actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+@media(max-width:600px) { .form-grid { grid-template-columns:1fr; } }

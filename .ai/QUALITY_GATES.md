@@ -1,21 +1,17 @@
 # Quality gates
 
-Observed 2026-11-27 at `e42bf7f17cdf3d6399c9f04eea9aa74f6d4096d8`; Windows PowerShell, Node 22.17.1, npm 10.9.2. No dependencies installed or changed.
+Verified 2026-11-27, TASK-20261127-FIVE-FLOWS; Node 22.17.1, npm 10.9.2, local ChromeHeadless 157.
 
-| Gate | Exact command | Onboarding result |
-|---|---|---|
-| Development build | `npm.cmd run build -- --configuration=development` | Exit 0 outside sandbox; application and dashboard lazy bundle generated. Initial sandbox attempt exit 1 with parent-directory access denied. |
-| App TS check | `node ./node_modules/typescript/bin/tsc --project tsconfig.app.json --noEmit` | Exit 0. Direct use of installed compiler/config; there is no package typecheck script. Does not replace Angular template compilation. |
-| Existing sidebar spec | `npm.cmd run test -- --watch=false --browsers=ChromeHeadless --include=src/app/lib/components/layout/sidebar/sidebar.component.spec.ts` | Exit 1 at compilation: TS7015, `src/app/lib/components/layout/sidebar/sidebar.component.ts:82`, window['feather']. No assertions executed. |
-| Production build | `npm.cmd run build` | Supported by package script; default build configuration is production. Not run in onboarding. |
-| Lint | None defined | No lint script or workspace lint target found. |
-| Browser E2E | None defined | No E2E script/target/config found; authenticated browser flows not executed. |
-| Source inventory | `& 'C:/Users/Admin/.pyenv/pyenv-win/versions/3.11.9/python.exe' .ai/scripts/project_inventory.py` | Exit 0; 221 paths in `.ai/generated/inventory.json`. |
+| Command | Actual result |
+|---|---|
+| node ./node_modules/typescript/bin/tsc --project tsconfig.app.json --noEmit | Exit 0 |
+| node ./node_modules/typescript/bin/tsc --project tsconfig.spec.json --noEmit | Exit 0; original sidebar TS7015 resolved by in-scope layout replacement |
+| npm.cmd run test -- --watch=false --browsers=ChromeHeadless --progress=false | Exit 0; 68 tests pass, including 40 Swagger endpoint cases and behavior tests |
+| npm.cmd run build -- --configuration=development | Exit 0 outside sandbox; sandbox parent-directory access denied on initial attempt |
+| npm.cmd run build | Exit 0; initial bundle 744.76 kB vs existing 500 kB warning budget; four Bootstrap selector optimization warnings |
+| node .ai/tasks/TASK-20261127-FIVE-FLOWS/verify-live-api.mjs | Exit 0; real local API smoke passed; grading/media skipped for absent published content, match start 409 INSUFFICIENT_CONTENT, Telegram disabled |
+| node .ai/tasks/TASK-20261127-FIVE-FLOWS/verify-browser.mjs | Exit 0; 12 checks pass with real local BE/proxy, desktop + 390px mobile, no Angular/runtime errors |
 
-## Execution notes
-- Package scripts are `ng`, `start`, `build`, `watch`, `test`. `start` serves development; `watch` builds development continuously. Avoid watch commands for one-shot verification.
-- In this PowerShell environment, `npm run build -- --configuration development` was forwarded as `ng build development` and exited 1 (invalid project). Use npm.cmd and equals-form CLI flags above.
-- `python --version` through pyenv failed (no selected version); `py -3 --version` launcher could not start. The existing Python 3.11.9 interpreter above works without changing global configuration. On another machine, use its configured Python 3 interpreter.
-- App compilation succeeds while the isolated spec fails; do not infer suite health from the build. Source search finds a global declaration in `core/services/encryption.service.ts`, but the isolated sidebar test does not import that service. This is a possible explanation for differing compiler reachability, not a verified fix.
-- Only the development build was retried outside sandbox to resolve the observed filesystem restriction. No production build, backend request or deployment was performed.
-- Documentation-only handoff: check referenced paths, inventory consistency, `git diff --check`, `git diff`, `git status`. Exact final checks are recorded in the task result.
+No lint or E2E package script exists. verify-browser uses installed Chrome/CDP + Node built-ins, no dependency installed. Live verification scripts create QA accounts/room references in local DB; no content seeded, bot linked or message sent. Generated JSON/screenshots in .ai/generated are evidence, not runtime fixtures. Authenticated grading and live Telegram cannot be declared validated from empty-data smoke.
+
+Use .ai/scripts/project_inventory.py and change_report.py with existing Python 3.11.9; Git subprocesses may need normal-user execution because sandbox owner differs. Do not set global safe.directory merely to run the tools. Record final inventory/diff checks in task RESULT.

@@ -1,0 +1,17 @@
+<app-page-header title="Hành trình của một kiến thức" subtitle="Mỗi lần làm được ghi riêng; các nguồn cùng đóng góp vào một lịch ôn.">
+<a routerLink="/review" class="btn btn-outline-primary">← Ôn tập</a>
+</app-page-header>
+<app-page-state [loading]="loading" [error]="error" (retry)="load(history?.page || 0)" />
+@if (history) { <div class="result-list">@for (entry of history.items; track entry.id) { <article class="surface">
+<div class="actions mb-3">
+<span class="status-tag">{{ entry.source | learnerLabel }}</span>
+<span>{{ entry.occurredAt | date:'dd/MM/yyyy HH:mm' }}</span>
+</div>
+<h2>{{ entry.outcome | learnerLabel }}</h2>
+<app-feedback [answer]="entry.answer" [correct]="entry.outcome !== 'WRONG'" [feedback]="entry.feedback" [nextDueAt]="entry.nextDueAt" />@if (entry.lessonId) { <a [routerLink]="['/learn/lessons',entry.lessonId]">Mở bài gốc →</a>
+}</article>
+}
+@empty { <div class="surface empty-state">Chưa có lịch sử cho mục này.</div>
+}</div>
+<app-paginator [page]="history.page" [size]="history.size" [total]="history.totalElements" [busy]="loading" (pageChange)="load($event)" />
+}

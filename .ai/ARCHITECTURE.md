@@ -1,27 +1,25 @@
 # Architecture
 
-Verified 2026-11-27 at `e42bf7f17cdf3d6399c9f04eea9aa74f6d4096d8`.
+Verified 2026-11-27, TASK-20261127-FIVE-FLOWS; working tree.
 
-## Bootstrap and boundaries
-- `src/main.ts` calls `platformBrowserDynamic().bootstrapModule(ApplicationModule)` and reads `src/environments/environment.ts`. No environment file replacement is configured in `angular.json`; production environment behavior was not assumed.
-- `src/app/application.module.ts` declares/bootstrap-registers `ApplicationComponent`, imports routing, browser animations, HTTP, translation and ng-bootstrap collapse. `APP_INITIALIZER` awaits `AppConfig.loadConfig()`.
-- `src/app/core/config/app.config.ts` loads `assets/config.json` through HttpClient and stores API/CDN configuration. If auth cookie fragments exist, it fetches roles. Initialization catches/logs errors instead of rejecting startup.
-- `ApplicationRouting` combines screen/auth route arrays; `AuthGuard` protects both. The shell renders `ScreenComponent` -> `BaseLayoutComponent` -> header/sidebar/router outlet. Dashboard uses `loadComponent`; auth pages are directly referenced components.
-- `screen/` owns page orchestration; `data/management/` maps responses and session effects; `data/services/` builds requests; `core/` handles platform/auth/HTTP concerns; `common/` defines models/constants/utilities; `lib/` contains reusable UI plus a layout coupled to auth services.
+## Bootstrap and routes
+src/main.ts still bootstraps ApplicationModule; APP_INITIALIZER loads assets/config.json through AppConfig. ApplicationRouting mounts public landing and email auth plus ScreenRouting. ScreenComponent retains BaseLayoutComponent; updated header/sidebar provide learner navigation. Feature pages use loadComponent, not a new state/UI framework. /setup is authenticated but allowed before level configuration; other learner routes require configured account state.
 
-## Request / state flow
-1. Reactive child forms emit events; login/reset containers manage steps, loading and dialogs.
-2. `AuthManagement` -> `AuthService` -> `HttpCore` -> Angular HttpClient.
-3. `AuthService` gets domain from AppConfig and formats `WebEndPoints` via `getEndpoint`.
-4. `HttpCore` converts HTTP Observables with `firstValueFrom`, supplies Authorization unless options override it, and delegates errors to `HandleHttp`.
-5. Registered `ServiceInterceptor` recursively unescapes JSON string values; on HTTP 401 it clears cache and routes to auth login, then rethrows. `HandleHttp` also handles 401 and maps failures to `ErrorModel`.
-6. AuthManagement maps keyed token/account responses into models, then updates CacheService and AuthTokenService. RoleConfig holds a Map/array in memory; component fields hold UI state.
+## Transport and auth
+Page -> domain API service in data/services/learner -> ApiClient -> HttpClient -> existing DI ServiceInterceptor -> BE. API uses typed DTOs in common/models/learning-api.model.ts. Promise/firstValueFrom convention retained. ProblemDetail becomes ApiFailure; errors map into inline form/page messages. Payload strings are preserved rather than globally HTML-unescaped.
 
-## Side effects and incomplete wiring
-- CacheService uses JSON localStorage values, sessionStorage and cookies. `clear()` clears browser storage/cookies and roles, restoring the language preference; return URL stays in service memory.
-- AuthTokenService encrypts token fragments into cookies; `getTokenExpires()` checks fragment presence, not JWT expiration. Never document it as server validation.
-- HTTP error logging currently injects the no-op `core/services/error-logger.service.ts`. A separate class of the same name under `core/services/write_error_logger/` uses IndexedDbCore but is not wired into HandleHttp. No `NgxIndexedDBModule` setup was found in app TS.
-- `role.guard.ts`, `auth.interceptor.ts`, `error.interceptor.ts`, `timeout.interceptor.ts`, `fcm.service.ts`, `broadcast.service.ts`, and `state/enity-store.core.ts` are empty placeholders.
-- Signup has a form/OTP screen but no registration API implementation; dashboard demonstrates UI controls. No learning-domain feature route was found.
-- `angular.json` lists four absent manifest/worker asset files. This is a configuration discrepancy, not proof of PWA/Firebase integration; development build still succeeds.
-- Dependency versions, source paths and quality checks are documented separately; authenticated behavior and backend compatibility remain untested.
+LearnerSession stores raw JWT/expiry/account only in memory. Login/register get token directly; AccountApi.profile supplies fresh profile where needed. Interceptor adds Bearer only to configured API base + /api/, excluding public auth; 401 private clears session/recent navigation and redirects with return URL. No cookie/password hash persistence, OTP or refresh in active flow. New session drops old user's recent navigation. AuthGuard uses memory expiry/account configuration. Browser reload needs login again, as approved.
+
+AppConfig uses empty apis by default (same origin). Angular dev proxy maps /api to 127.0.0.1:8080. Production requires reverse proxy/fallback or an intentionally configured API origin. No BE CORS/security changes.
+
+## UI and state
+PageController centralizes async busy/loading/error handling; component fields hold view state. Shared QuestionComponent renders seven question types; PracticeComponent adapts learning/review endpoints and keeps feedback until Next. Feedback/state/field/paginator/match configuration components and pure pipes avoid duplicate rendering and computed template calls. Controls extend Bootstrap via _controls.scss; _learning.scss handles learner surfaces/typography/responsive layout. Header/sidebar source paths retained.
+
+PendingOperation clones UUID+payload for ambiguous retries; definitive 4xx (except timeout/rate-limit) releases it for corrected input. Server owns grading, pinned versions, due dates and progression. Resume reads server snapshots; history/feedback never fabricated. Match polls sequentially and calculates countdown from serverTime + local elapsed time; own receipt disables submit. An older unconfirmed answer retries its original position even after room advances. Timers stop on destroy.
+
+Telegram web screens expose settings/link/schedule/pause/unlink/history only. One-time deep link stays in component memory; poll stops on success/expiry/destroy. Schedule validates IANA zone, whole minutes, at least one weekday and count 1/3/4/5. No browser webhook/Bot API secrets. Recording uses MediaRecorder locally, stops tracks/revokes URL on cleanup, sends only completion/skip status.
+
+## Limits and retained examples
+Original CRM auth/services/models/dashboard remain as unmounted base examples, not runtime contracts. AppConfig's legacy getRoleUser compatibility method is unused by active screens. Old IndexedDB/role/Firebase placeholders do not establish initialized features.
+
+No global history/reset-password/list-room API exists. Profile history combines Telegram and review navigation with session-only recent references. Content is not auto-seeded. Live local DB had no published lessons or due review items; Telegram available=false. Grading/timeline behavior was checked in isolated tests, not claimed as live media/bot validation. Four pre-existing manifest/worker asset entries still reference absent files; this task does not establish PWA support.

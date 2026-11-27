@@ -1,0 +1,21 @@
+<app-page-header title="Chi tiết lượt Telegram" subtitle="Kết quả được chấm theo phiên bản câu hỏi bot đã gửi.">
+<a routerLink="/profile/history" class="btn btn-outline-primary">← Lịch sử</a>
+</app-page-header>
+<app-page-state [loading]="loading" [error]="error" (retry)="load()" />
+@if (delivery) { <section class="surface">
+<div class="actions">
+<span class="status-tag">{{ delivery.status | learnerLabel }}</span>
+<span>{{ delivery.purpose | learnerLabel }}</span>
+<span class="muted">{{ delivery.scheduledAt | date:'dd/MM/yyyy HH:mm' }}</span>
+</div>@if (delivery.reason) { <p class="mt-3">{{ delivery.reason }}</p>
+}@if (delivery.result) { <div class="metric mt-4">{{ delivery.result.correctAnswers }}/{{ delivery.result.totalQuestions }}</div>
+<p>Chấm lúc {{ delivery.gradedAt | date:'dd/MM/yyyy HH:mm' }}</p>
+}
+@else { <p class="muted mt-4">Lượt này chưa có kết quả được chấm. Nếu đề đã gửi, hãy reply đúng tin nhắn trong Telegram.</p>
+<button class="btn btn-outline-primary" (click)="load()" [disabled]="loading">Tải trạng thái mới</button>
+}</section>
+@for (answer of delivery.result?.answers || []; track answer.position) { <article class="surface mt-3">
+<h2>Câu {{ answer.position }}</h2>@if (answer.expectedAnswer) { <p>Đáp án: {{ answer.expectedAnswer }}</p>
+}<app-feedback [answer]="answer.answer" [correct]="answer.correct" [feedback]="answer.feedback" [nextDueAt]="answer.nextDueAt" />
+</article>
+} }

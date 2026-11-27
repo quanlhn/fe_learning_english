@@ -1,0 +1,54 @@
+{
+  "checkedAt": "2026-11-27T11:15:46.466Z",
+  "checks": [
+    {
+      "name": "Landing renders in desktop Chrome",
+      "status": "PASS"
+    },
+    {
+      "name": "Register -> authenticated level setup through real backend/proxy",
+      "status": "PASS"
+    },
+    {
+      "name": "Choose B2 -> Today without OTP",
+      "status": "PASS"
+    },
+    {
+      "name": "Roboto 14px/400 body and shared button typography",
+      "status": "PASS"
+    },
+    {
+      "name": "Learning catalog displays real empty-data state",
+      "status": "PASS"
+    },
+    {
+      "name": "Review distinguishes no-history state",
+      "status": "PASS"
+    },
+    {
+      "name": "Create room -> waiting state using real API",
+      "status": "PASS"
+    },
+    {
+      "name": "Telegram unavailable state and disabled schedule",
+      "status": "PASS"
+    },
+    {
+      "name": "History empty Telegram state",
+      "status": "PASS"
+    },
+    {
+      "name": "Mobile shell at 390px has no page overflow",
+      "status": "PASS"
+    },
+    {
+      "name": "Logout revokes session and returns to login",
+      "status": "PASS"
+    },
+    {
+      "name": "No Angular/runtime exceptions during navigation",
+      "status": "PASS"
+    }
+  ],
+  "runtimeErrors": []
+}

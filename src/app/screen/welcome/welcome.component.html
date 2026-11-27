@@ -1,0 +1,52 @@
+<div class="public-page">
+<header class="public-nav">
+<a routerLink="/" class="brand">
+<span class="brand-mark">e.</span> English Practice</a>
+<div class="actions">@if (session.authenticated) { <a routerLink="/today" class="btn btn-primary">Vào học</a>
+}
+@else { <a routerLink="/auth/login" class="btn btn-outline-primary">Đăng nhập</a>
+<a routerLink="/auth/register" class="btn btn-primary">Đăng ký</a>
+}</div>
+</header>
+<main>
+<section class="welcome-hero">
+<div>
+<p class="eyebrow">HỌC ĐỀU ĐẶN · TIẾN BỘ MỖI NGÀY</p>
+<h1>Tiếng Anh tốt hơn,<br>từ những bước nhỏ.</h1>
+<p class="hero-description">Luyện đúng cấp độ. Ôn đúng điều bạn cần.<br>Một không gian dành riêng cho hành trình của bạn.</p>
+<div class="actions">
+<a routerLink="/auth/register" class="btn btn-primary">Bắt đầu hành trình →</a>
+<a routerLink="/auth/login" class="btn btn-outline-primary">Tôi đã có tài khoản</a>
+</div>
+<p class="muted mt-4">B1 · B2 · C1 · C2 &nbsp; / &nbsp; 5 kỹ năng, một lộ trình</p>
+</div>
+<div class="hero-study-card">
+<div class="eyebrow">MỘT CHÚT TIẾNG ANH HÔM NAY</div>
+<span class="hero-word">Progress</span>
+<p>/ˈprəʊ.ɡres/ · danh từ</p>
+<hr>
+<p>Sự tiến bộ</p>
+<blockquote>Small steps make a big difference.</blockquote>
+<div class="study-pill">Học · Ôn tập · Kết nối</div>
+</div>
+</section>
+<section class="section-space">
+<app-page-header title="Bạn muốn luyện gì hôm nay?" subtitle="Tự chọn cấp độ cho từng khu học, từ B1 đến C2." />
+<div class="skill-grid">@for (area of areas; track area.value) { <article class="surface skill-card">
+<span class="skill-symbol">{{ area.symbol }}</span>
+<h2>{{ area.label }}</h2>
+<p class="muted">{{ area.description }}</p>
+<a [routerLink]="session.authenticated ? '/learn' : '/auth/login'" [queryParams]="{area: area.value}" class="text-link">Khám phá →</a>
+</article>
+}</div>
+</section>
+<section class="surface welcome-bottom">
+<div>
+<h2>Việc học không dừng ở một bài tập.</h2>
+<p class="muted">Ôn lại lỗi cá nhân, thử sức cùng bạn bè và nhận bài qua Telegram theo lịch riêng.</p>
+</div>
+<a routerLink="/auth/register" class="btn btn-primary">Tạo tài khoản</a>
+</section>
+</main>
+<footer class="public-footer">English Practice · Từng bước vững vàng hơn.</footer>
+</div>

@@ -1,35 +1,28 @@
 # Project index
 
-Status: ONBOARDED from live source on 2026-11-27 (Asia/Bangkok).
-Last verified commit: `e42bf7f17cdf3d6399c9f04eea9aa74f6d4096d8`.
-Scope: frontend only; backend contracts and authenticated browser flows were not verified.
+Verified 2026-11-27, TASK-20261127-FIVE-FLOWS (working tree; base 8b6a5a58d7fbc0afef87e25f32ff306b454188c9). User approved implementation in conversation. This supersedes the onboarding-only runtime map.
 
-## Root details
-- Package name `scs-crm`; Angular workspace application `base-project`; source root `src`.
-- Angular core 19.2.20, CLI 19.2.22, TypeScript 5.7.3, RxJS 7.8.2 (lockfile and local package metadata agree).
-- Hybrid architecture: `src/main.ts` bootstraps `ApplicationModule`; root component is explicitly non-standalone; feature/layout components use standalone imports (some omit the standalone flag).
-- UI: Bootstrap SCSS + ng-bootstrap, custom controls, Angular Material datepicker/theme; Nebular is declared but is not the root application architecture.
-- Routing: `ApplicationRouting` uses path URLs (`useHash: false`); `ScreenRouting` and `AuthRouting` are route arrays, not feature NgModules.
-- State: component fields, root services, cookies/localStorage and an in-memory role map. No NgRx or signal-based state found in app TS; `core/state/enity-store.core.ts` is empty.
+- Angular core 19.2.20/CLI 19.2.22, TS 5.7.3, RxJS 7.8.2; no dependencies changed.
+- src/main.ts -> ApplicationModule (NgModule) -> ApplicationRouting; feature pages remain standalone and lazy-loaded.
+- Shell: ScreenComponent -> existing BaseLayoutComponent -> updated header/sidebar/outlet. Public landing/login/register sit outside it. AuthGuard protects learner pages and routes unconfigured accounts to setup.
+- Active auth: email/password, JWT Bearer kept in LearnerSession memory; no OTP/cookies/password cache/refresh. Reload requires login with an internal return URL. Legacy CRM auth/dashboard files are unmounted examples.
+- Source contract: ../be_learning_english/docs/swagger.json; 40 learner operations implemented under data/services/learner. Backend source/schema unchanged by frontend task.
+- UI: existing Bootstrap/custom layout, shared controls and question renderer, Roboto 14px/400, pure label/answer/error/accepted-part pipes; no computed function calls in new HTML bindings.
 
-## Module directory
-These are navigation boundaries, not claims that every area has an Angular NgModule.
+| Boundary | Source | Memory |
+|---|---|---|
+| App/shell | application.routes.ts; screen/screen.*; lib/components/layout | [Summary](modules/app-shell/SUMMARY.md) |
+| Core | core/auth/learner-session.service.ts; guards; interceptors; state | [Summary](modules/core/SUMMARY.md) |
+| Auth + profile | screen/auth/access; screen/profile; screen/welcome; screen/today | [Summary](modules/auth/SUMMARY.md) |
+| Typed API | common/models/learning-api.model.ts; data/services/learner | [Summary](modules/data-access/SUMMARY.md) |
+| Learning | screen/learn; screen/practice | [Summary](modules/learning/SUMMARY.md) |
+| Review | screen/review; shared practice/result | [Summary](modules/review/SUMMARY.md) |
+| Matches | screen/play | [Summary](modules/match/SUMMARY.md) |
+| Telegram | screen/telegram; profile/history | [Summary](modules/telegram/SUMMARY.md) |
+| Shared UI/styles | lib/components/learner; lib/pipes/learner-label.pipe.ts; lib/styles | [Summary](modules/shared/SUMMARY.md) |
+| Legacy dashboard | screen/dashboard (unmounted sample) | [Summary](modules/dashboard/SUMMARY.md) |
 
-| Module | Source location | Memory | Cross-module dependencies |
-|---|---|---|---|
-| Application / shell | `src/app/application.*`, `src/app/screen/screen.*`, `src/app/lib/components/layout/` | [Summary](modules/app-shell/SUMMARY.md) | core, auth/data, shared |
-| Core infrastructure | `src/app/core/` | [Summary](modules/core/SUMMARY.md) | common; shared models |
-| Auth screens | `src/app/screen/auth/` | [Summary](modules/auth/SUMMARY.md) | data-access, core, shared |
-| Data access | `src/app/data/` | [Summary](modules/data-access/SUMMARY.md) | core, common models |
-| Dashboard | `src/app/screen/dashboard/` | [Summary](modules/dashboard/SUMMARY.md) | shared, core RoleConfig |
-| Shared UI / utilities | `src/app/lib/`, `src/app/common/` | [Summary](modules/shared/SUMMARY.md) | Angular forms, translation, ng-bootstrap/Material; layout also calls data access |
+Routes: / (landing), /auth/login, /auth/register; protected /setup, /today, /learn, /review, /play, /profile (and nested lesson/session/room/result/history/telegram routes). /dashboard redirects to /today; wildcard shows 404. Full mapping: [screens/API](tasks/TASK-20261127-FIVE-FLOWS/SCREEN_API_MAPPING.md).
 
-## Routes and search guidance
-- `/` redirects to `/dashboard`; dashboard route uses `loadComponent`.
-- `/auth` redirects to `/auth/login`; sibling routes are `/auth/register` and `/auth/forgot-password`.
-- Both top-level branches use `AuthGuard`. No wildcard or other feature route was found.
-- Menu entries such as devices/orders/products do not establish implemented routes.
-- Locate by route, filename, exported symbol or endpoint, then inspect relevant module notes and live source.
-- [Architecture](ARCHITECTURE.md), [conventions](CONVENTIONS.md), [API](API_INDEX.md), [quality results](QUALITY_GATES.md), [patterns](patterns/README.md).
-- Mechanical inventory: `.ai/generated/inventory.json` (221 supported-extension paths; excludes images, fonts and other extensions).
-- Baseline limitations: signup API is stubbed; sidebar spec fails TS7015; several core files are empty. See module notes and [onboarding result](tasks/TASK-20261127-ONBOARDING/RESULT.md).
+[Architecture](ARCHITECTURE.md) · [API index](API_INDEX.md) · [Conventions](CONVENTIONS.md) · [Quality](QUALITY_GATES.md) · [Task result](tasks/TASK-20261127-FIVE-FLOWS/RESULT.md).
+Inventory is mechanical; read relevant SUMMARY then targeted live source. Live source wins over older historical notes.

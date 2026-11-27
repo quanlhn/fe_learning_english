@@ -1,28 +1,13 @@
 import { NgModule } from '@angular/core';
-import { ExtraOptions, RouterModule, Routes } from '@angular/router';
+import { RouterModule, Routes } from '@angular/router';
 import { ScreenRouting } from './screen/screen.routing';
-import { AuthRouting } from './screen/auth/auth.routing';
-import { AuthGuard } from './core/guards/auth.guard';
-import { WebRoutes } from './common/constants/enum/web-routes';
-
 export const routes: Routes = [
-	{
-		path: '',
-		canActivate: [AuthGuard],
-		children: ScreenRouting,
-	},
-	{
-		path: WebRoutes.Auth,
-		canActivate: [AuthGuard],
-		children: AuthRouting,
-	},
+    { path: '', pathMatch: 'full', loadComponent: () => import('./screen/welcome/welcome.component').then(m => m.WelcomeComponent) },
+    { path: 'auth/login', loadComponent: () => import('./screen/auth/access/access.component').then(m => m.AccessComponent), data: { register: false } },
+    { path: 'auth/register', loadComponent: () => import('./screen/auth/access/access.component').then(m => m.AccessComponent), data: { register: true } },
+    ...ScreenRouting,
+    { path: '**', loadComponent: () => import('./screen/welcome/not-found.component').then(m => m.NotFoundComponent) },
 ];
-
-const config: ExtraOptions = {
-	useHash: false,
-};
-@NgModule({
-	imports: [RouterModule.forRoot(routes, config)],
-	exports: [RouterModule],
-})
-export class ApplicationRouting {}
+@NgModule({ imports: [RouterModule.forRoot(routes, { useHash: false, scrollPositionRestoration: 'enabled' })], exports: [RouterModule] })
+export class ApplicationRouting {
+}

@@ -1,0 +1,83 @@
+<app-page-header title="Một chút tiếng Anh trong Telegram" subtitle="Nhận bài mới hoặc ôn đúng lúc, ngay trong cuộc trò chuyện riêng.">
+<a routerLink="/profile/history" class="btn btn-outline-primary">Lịch sử gửi bài</a>
+</app-page-header>
+<app-page-state [loading]="loading" [error]="error" (retry)="load()" />@if (notice) { <p class="alert alert-success" role="status">{{ notice }}</p>
+}
+@if (settings) { <div class="two-column">
+<section class="surface">
+<h2>Lịch học của bạn</h2>@if (!settings.available) { <p class="alert alert-warning">Telegram chưa được bật trên máy chủ. Bạn vẫn có thể xem lịch sử các bài đã gửi.</p>
+}
+@if (!settings.linked) { <p class="muted">Liên kết Telegram trước khi lưu lịch gửi bài.</p>
+}
+<form (ngSubmit)="save()">
+<fieldset [disabled]="busy || !settings.available || !settings.linked">
+<legend class="visually-hidden">Cấu hình lịch Telegram</legend>
+<label>Ngày trong tuần</label>
+<div class="weekday-list">@for (day of days; track day.value) { <label>
+<input #dayCheckbox type="checkbox" [checked]="day.selected" (change)="toggleDay(day.value, dayCheckbox.checked)" />{{ day.value | learnerLabel }}</label>
+}</div>
+<div class="form-grid">
+<app-field label="Giờ gửi" inputId="telegram-time">
+<input id="telegram-time" class="form-control" type="time" name="time" step="60" [(ngModel)]="schedule.time" (ngModelChange)="changed()" required />
+</app-field>
+<app-field label="Múi giờ IANA" inputId="telegram-zone" hint="Ví dụ: Asia/Ho_Chi_Minh hoặc Asia/Bangkok.">
+<input id="telegram-zone" class="form-control" name="timezone" [(ngModel)]="schedule.timezone" (ngModelChange)="changed()" maxlength="80" required />
+</app-field>
+<app-field label="Kỹ năng" inputId="telegram-area">
+<select id="telegram-area" class="form-select" name="area" [(ngModel)]="schedule.area">@for (area of areas; track area.value) { <option [value]="area.value">{{ area.label }}</option>
+}</select>
+</app-field>
+<app-field label="Cấp độ" inputId="telegram-level">
+<select id="telegram-level" class="form-select" name="level" [(ngModel)]="schedule.level">@for (level of levels; track level) { <option [value]="level">{{ level }}</option>
+}</select>
+</app-field>
+<app-field label="Mục đích" inputId="telegram-purpose">
+<select id="telegram-purpose" class="form-select" name="purpose" [(ngModel)]="schedule.purpose">
+<option value="NEW_LEARNING">Học mới</option>
+<option value="REVIEW">Ôn tập đến hạn</option>
+</select>
+</app-field>
+<app-field label="Số câu mỗi lượt" inputId="telegram-count">
+<select id="telegram-count" class="form-select" name="count" [(ngModel)]="schedule.questionCount" (ngModelChange)="changed()">@for (count of counts; track count) { <option [ngValue]="count">{{ count === 1 ? 'Một câu' : 'Bài test ' + count + ' câu' }}</option>
+}</select>
+</app-field>
+</div>
+<label class="mb-3 d-block">
+<input type="checkbox" name="enabled" [(ngModel)]="schedule.enabled" /> Bật lịch gửi</label>@if (!valid) { <p class="field-error">Chọn ít nhất một ngày, giờ hợp lệ và múi giờ IANA.</p>
+}<div class="actions">
+<button class="btn btn-primary" [disabled]="!valid || busy">Lưu lịch</button>@if (settings.schedule?.enabled) { <button type="button" class="btn btn-outline-primary" (click)="pause()">Tạm dừng</button>
+}</div>
+</fieldset>
+</form>@if (settings.schedule?.nextRunAt) { <p class="mt-4 mb-0">Lần gửi kế tiếp: {{ settings.schedule?.nextRunAt | date:'dd/MM/yyyy HH:mm' }} <span class="muted">(giờ thiết bị; lịch dùng múi giờ {{ settings.schedule?.timezone }})</span>
+</p>
+}</section>
+<aside>
+<section class="surface">
+<p class="eyebrow">KẾT NỐI TÀI KHOẢN</p>
+<h2>{{ settings.linked ? 'Đã liên kết' : 'Chưa liên kết' }}</h2>@if (settings.linked) { <p>{{ settings.telegramUsername || 'Tài khoản Telegram của bạn' }}</p>
+<p class="muted">Liên kết từ {{ settings.linkedAt | date:'dd/MM/yyyy' }}</p>
+<button class="btn btn-outline-danger" [disabled]="busy" (click)="confirmDisconnect = true">Ngắt liên kết</button>@if (confirmDisconnect) { <div class="mt-3" role="alert">
+<p>Ngắt liên kết sẽ tạm dừng lịch gửi mới. Bạn muốn tiếp tục?</p>
+<div class="actions">
+<button class="btn btn-danger" [disabled]="busy" (click)="disconnect()">Xác nhận ngắt</button>
+<button class="btn btn-outline-primary" (click)="confirmDisconnect = false">Giữ liên kết</button>
+</div>
+</div>
+} }
+@else { <p class="muted">Tạo mã liên kết, mở bot bằng Telegram của bạn rồi bấm Start.</p>
+<button class="btn btn-primary" [disabled]="busy || !settings.available" (click)="link()">{{ challenge ? 'Tạo mã mới' : 'Kết nối Telegram' }}</button>@if (challenge) { <a class="btn btn-outline-primary mt-3" [href]="challenge.deepLink" target="_blank" rel="noopener noreferrer">Mở bot Telegram ↗</a>
+<p class="muted mt-3">Mã dùng một lần, hết hạn lúc {{ challenge.expiresAt | date:'HH:mm dd/MM' }}. Không chia sẻ liên kết này.</p>
+<button class="btn btn-link" (click)="load()">Kiểm tra liên kết</button>
+}
+@if (linkExpired) { <p class="field-error">Mã đã hết hạn. Hãy tạo mã mới.</p>
+} }</section>
+<section class="surface mt-4">
+<h2>Trả lời trong chat</h2>
+<p>Reply đúng tin đề của bot. Ví dụ: <code>B</code> cho trắc nghiệm hoặc <code>made</code> cho điền từ.</p>
+<p>Với bài test, mỗi dòng một đáp án:</p>
+<pre>1=B\n2=made\n3=C</pre>
+<p class="muted">Kết quả và lỗi được đồng bộ về web sau khi bot chấm hợp lệ. Nếu chưa có nội dung hoặc mục đến hạn, bot có thể bỏ qua lượt gửi.</p>
+</section>
+</aside>
+</div>
+}

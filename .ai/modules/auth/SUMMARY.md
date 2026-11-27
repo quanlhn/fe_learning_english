@@ -1,13 +1,8 @@
-# Auth screens
+# Account, profile and onboarding
 
-- Verified: 2026-11-27; commit `e42bf7f17cdf3d6399c9f04eea9aa74f6d4096d8`.
-- Source root: `src/app/screen/auth/`; route entry `auth.routing.ts` exports AuthRouting.
-- Screens: AuthComponent layout; LoginComponent at `/auth/login`; SignupComponent at `/auth/register`; ForgetPasswordComponent at `/auth/forgot-password`.
-- Dependencies: AuthManagement/AuthService, AppConfig, CacheService/AuthTokenService, shared OTP/input/dialog/translation components. Login/signup/reset provide AuthManagement/AuthService locally.
-- Form boundary: child reactive forms emit payloads; parents own temporary OTP token/owner, steps, loading and error dialogs. See [logic](LOGIC.md).
-- Login: phone/password -> temporary token -> verify OTP -> cache session -> fetch roles -> return URL or dashboard. Remembered matching credentials take an alternate local path directly to dashboard.
-- Reset: contact -> OTP -> password; final response establishes session and fetches roles before dashboard.
-- Incomplete signup: sendOtpRegister is empty, OTP submit navigates directly to dashboard; no signup endpoint exists in AuthService. Login's toRegister navigation is commented out. Registration is not a working API flow.
-- Caveats: SignupFormValue declares username/boolean confirmPassword while its reactive form emits email/password/confirmPassword; parent reads email from any. Existing mismatch is documented, not corrected.
-- Verification: development build and app TS check pass; authenticated browser/backend flows not executed.
-- References: [API](../../API_INDEX.md), [history](HISTORY.md).
+Verified 2026-11-27, TASK-20261127-FIVE-FLOWS; approved working-tree implementation, base 8b6a5a58d7fbc0afef87e25f32ff306b454188c9.
+
+- Source roots (under src/app): screen/auth/access/; screen/profile/; screen/welcome/; screen/today/
+- Responsibility/integration: AccessComponent implements shared email login/registration with reactive validation/confirmation and inline server errors; AccountApi returns JWT directly without OTP. New accounts go to /setup, choose B1–C2 and optional area overrides, then Telegram or Today. Existing accounts return to safe internal destination. Profile edits preferences; Today reads profile/continue/due summary; history uses Telegram/review plus current-session refs.
+- Limits: Legacy screen/auth/login/signup/forget-password are no longer routed. No backend reset-password/global-history API exists. Real BE/browser smoke: registration, B2 setup, Today, no-history, logout passed. Token is memory-only.
+- Evidence: [task result](../../tasks/TASK-20261127-FIVE-FLOWS/RESULT.md); [API index](../../API_INDEX.md); [history](HISTORY.md).

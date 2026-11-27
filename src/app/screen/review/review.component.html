@@ -1,0 +1,70 @@
+<app-page-header title="Ôn điều bạn cần, nhớ lâu hơn" subtitle="Một mục kiến thức, một lịch ôn — đồng bộ từ web, trận đấu và Telegram." />
+<app-page-state [loading]="loading" [error]="error" (retry)="load(inbox?.page || 0)" />
+@if (summary) { <section class="surface mb-4">
+<div class="two-column">
+<div>
+<div class="metric">{{ summary.dueItems }}</div>
+<h2>Mục đang đến hạn</h2>
+<p class="muted">{{ summary.totalItems }} mục kiến thức trong hành trình ôn của bạn.</p>@if (summary.state === 'NO_HISTORY') { <p>Bạn chưa có mục ôn. Hãy bắt đầu một bài học để xây dựng lộ trình.</p>
+<a routerLink="/learn" class="text-link">Đến khu học →</a>
+}
+@if (summary.state === 'NOT_DUE') { <p>Lượt ôn tiếp theo: {{ summary.nextDueAt | date:'dd/MM/yyyy HH:mm' }}</p>
+<a routerLink="/learn" class="text-link">Tiếp tục học →</a>
+}</div>
+<div>
+<div class="form-grid">
+<app-field label="Kỹ năng cho lượt mới" inputId="review-area">
+<select id="review-area" class="form-select" [(ngModel)]="area" [disabled]="busy || pending.pending">
+<option [ngValue]="undefined">Tất cả kỹ năng</option>@for (a of areas; track a.value) { <option [value]="a.value">{{ a.label }}</option>
+}</select>
+</app-field>
+<app-field label="Cấp độ" inputId="review-level">
+<select id="review-level" class="form-select" [(ngModel)]="level" [disabled]="busy || pending.pending">
+<option [ngValue]="undefined">Tất cả cấp độ</option>@for (l of levels; track l) { <option [value]="l">{{ l }}</option>
+}</select>
+</app-field>
+</div>
+<div class="actions">
+<button class="btn btn-primary" [disabled]="busy || (!summary.dueItems && !pending.pending)" (click)="start()">{{ pending.pending ? 'Thử mở lại lượt ôn' : 'Ôn ngay →' }}</button>@if (resume) { <a [routerLink]="['/review/sessions',resume.id]" class="btn btn-outline-primary">Tiếp tục lượt dang dở</a>
+}</div>
+</div>
+</div>
+</section>
+}
+@if (inbox) { <section class="surface">
+<h2>Kiến thức của bạn</h2>
+<div class="table-scroll">
+<table class="data-table">
+<thead>
+<tr>
+<th>Kiến thức</th>
+<th>Kỹ năng</th>
+<th>Nguồn gần nhất</th>
+<th>Lịch ôn</th>
+<th>
+</th>
+</tr>
+</thead>
+<tbody>@for (item of inbox.items; track item.id) { <tr>
+<td>{{ item.knowledgeTitle }}<br>
+<span class="muted">{{ item.wrongCount }} lỗi đã ghi nhận</span>
+</td>
+<td>{{ item.area | learnerLabel }} · {{ item.level }}</td>
+<td>{{ item.source | learnerLabel }}</td>
+<td>@if (item.due) { <span class="status-tag">Đến hạn</span>
+}
+@else { {{ item.dueAt | date:'dd/MM/yyyy HH:mm' }} }</td>
+<td>
+<a [routerLink]="['/review/items',item.id,'history']">Lịch sử →</a>
+</td>
+</tr>
+}
+@empty { <tr>
+<td colspan="5" class="empty-state">Chưa có mục ôn. Những lỗi đã chấm sẽ xuất hiện ở đây.</td>
+</tr>
+}</tbody>
+</table>
+</div>
+<app-paginator [page]="inbox.page" [size]="inbox.size" [total]="inbox.totalElements" [busy]="loading" (pageChange)="load($event)" />
+</section>
+}

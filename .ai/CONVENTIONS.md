@@ -1,20 +1,19 @@
-# Existing coding conventions
+# Coding conventions
 
-Verified 2026-11-27 at `e42bf7f17cdf3d6399c9f04eea9aa74f6d4096d8`. Follow nearby source; formatting, selectors and filenames are mixed, so no universal naming/style rule is inferred.
+Verified 2026-11-27, TASK-20261127-FIVE-FLOWS. Preserve NgModule bootstrap + standalone feature architecture; no dependency changes.
 
-| Area | Observed convention | Representative source |
+| Area | Active convention | Example |
 |---|---|---|
-| Components | Root is NgModule-declared; screens/controls import dependencies locally. External HTML/SCSS is common; shell also uses inline templates. | `src/app/application.module.ts`; `src/app/screen/auth/login/login.component.ts` |
-| Forms | Reactive FormGroup/FormBuilder; child emits EventEmitter payload; parent coordinates async calls/loading. Invalid submit marks controls touched. | `src/app/screen/auth/login/comp/login-form/login-form.component.ts`; `src/app/screen/auth/login/login.component.ts` |
-| Reusable inputs | ControlValueAccessor + NG_VALUE_ACCESSOR; InputError[] messages and isFormSubmitted control validation display; InputComponent uses OnPush. | `src/app/lib/ui/input/input.component.ts`; `src/app/lib/ui/select/select.component.ts` |
-| Validation | Built-in Validators plus library validators; FormValidate names validation keys. | `src/app/lib/validators/phone.validator.ts`; `src/app/screen/auth/signup/signup-form/signup-form.component.ts` |
-| Data access | Management/service/HTTP layers, Promise-returning async methods, firstValueFrom at HTTP boundary. Preserve existing method spelling. | `src/app/data/management/auth-management.ts`; `src/app/data/services/auth/auth.service.ts` |
-| DI | Many core services use providedIn root; AuthService uses component providers. Constructor injection and inject() coexist. | `src/app/screen/auth/login/login.component.ts`; `src/app/lib/ui/input/input.component.ts` |
-| RxJS cleanup | takeUntilDestroyed(DestroyRef) in custom inputs; Subject + takeUntil + next/complete in dropdown. Not every subscription is cleaned up; do not claim uniform cleanup. | `src/app/lib/ui/input/input.component.ts`; `src/app/lib/ui/dropdown/dropdown.component.ts` |
-| Styling / UI | Bootstrap SCSS and global structure partials, custom components, ng-bootstrap dropdown/collapse, Material datepicker. styleUrl/styleUrls coexist. | `src/app/lib/styles/styles.scss`; `src/app/lib/ui/input-date/input-date.component.ts` |
-| Translation | ngx-translate pipes/services; vi/en JSON; cache current language; translate errors via errors.<code>. | `src/app/application.module.ts`; `src/app/screen/auth/login/login.component.ts` |
-| Endpoints / DTOs | WebEndPoints constants + getEndpoint substitutions; mutable models with convertFromJson/fromJson; many API boundaries remain any. | `src/app/common/utils/api-endpoint.util.ts`; `src/app/common/models/token.model.ts` |
-| Errors | HandleHttp maps HTTP/application failures into ErrorModel; containers choose translated dialog/retry behavior. | `src/app/core/services/handle-http.service.ts`; `src/app/screen/auth/forget-password/forget-password.component.ts` |
-| Tests | One discovered Jasmine/TestBed sidebar creation spec; Karma builder. Component schematic defaults skipTests to true. Existing spec currently fails compilation. | `src/app/lib/components/layout/sidebar/sidebar.component.spec.ts`; `angular.json` |
+| Pages/routing | Lazy standalone screens in existing shell; public auth outside shell | src/app/screen/screen.routing.ts; application.routes.ts |
+| DTOs | Typed interfaces/unions aligned to BE Swagger; nullable snapshots explicit | src/app/common/models/learning-api.model.ts |
+| HTTP | Domain API services -> typed ApiClient Promise; firstValueFrom; ProblemDetail errors | src/app/data/services/learner/learning-api.service.ts; api-client.service.ts |
+| Auth | Memory JWT; scoped Bearer interceptor; no password/token cache or OTP | src/app/core/auth/learner-session.service.ts |
+| Forms | Reactive auth, simple template-driven preference/config forms; shared field/error display | src/app/screen/auth/access; lib/components/learner/shared-ui.ts |
+| Shared UI | One renderer for seven question kinds, feedback/state/pagination/config reused | src/app/lib/components/learner/question.component.ts |
+| Template work | View-model fields/pure pipes in bindings; handlers allowed for events | src/app/lib/pipes/learner-label.pipe.ts |
+| Retry | Snapshot requestId and payload together; retry original operation after ambiguous failure | src/app/core/state/pending-operation.ts |
+| Styles | Bootstrap variants, common controls; Roboto 14px/400; heading levels consistent | src/app/lib/styles/_controls.scss; _learning.scss |
+| Cleanup | Destroy timers/polling/media; stop tracks/revoke blob URL; no network under fake client timers | src/app/screen/play/room.component.ts; lib/components/learner/question.component.ts |
+| Tests | Jasmine/Karma, HttpTestingController contracts, page orchestration, headless local browser smoke | data/services/learner/learner-api.spec.ts; screen/practice/practice-flow.spec.ts |
 
-Compiler settings: strict TypeScript and Angular strictTemplates/strictInjectionParameters/strictInputAccessModifiers in `tsconfig.json`. Relative imports are used; no path aliases are configured there.
+Strict TypeScript/templates remain enabled. No new binding calls for array includes/trim/custom computations; use pure pipes. Existing sample code may have different conventions but is not routed by the new application.
