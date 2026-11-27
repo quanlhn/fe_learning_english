@@ -1,0 +1,1 @@
+Resume TASK-ID using `.ai/tasks/TASK-ID/` and the relevant module SUMMARY files. Validate current `git status` and changed source before continuing. Summarize confirmed completed work, incomplete items, tests already run with evidence, and next smallest action. Do not repeat a full repository scan.

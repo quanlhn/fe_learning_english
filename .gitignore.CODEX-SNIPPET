@@ -1,0 +1,4 @@
+# Optional additions to the existing .gitignore after review:
+# Do not ignore .ai/modules/, .ai/tasks/, or .agents/skills/ if your team shares AI memory.
+# .ai/generated/    # optional: ignore mechanical inventories if huge
+# .codex/config.toml # only if you choose to store local personal settings here

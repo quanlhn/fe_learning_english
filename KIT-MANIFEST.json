@@ -1,0 +1,11 @@
+{
+  "kit": "angular-codex-vscode-starter",
+  "type": "templates-and-scripts",
+  "onboarding_required": true,
+  "source_code_inspected": false,
+  "supports": [
+    "VS Code Codex extension",
+    "Windows PowerShell or Python 3 terminal"
+  ],
+  "warning": "No automated modification to existing Angular sources"
+}

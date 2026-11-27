@@ -1,0 +1,11 @@
+# OPTIONAL PERSONAL CONFIG EXAMPLE. Do not assume `.codex/config.toml` in a
+# repository is used automatically by your installed Codex extension.
+# Merge appropriate settings into ~/.codex/config.toml after reviewing docs.
+# MCP is shared by Codex CLI and Codex IDE extension.
+
+# Optional OpenAI documentation MCP (not required for ordinary Angular work):
+# [mcp_servers.openaiDeveloperDocs]
+# url = "https://developers.openai.com/mcp"
+
+# Keep approval/sandbox/model defaults until verified for your Codex version.
+# Never put tokens/keys in this file or commit personal config.
