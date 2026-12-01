@@ -4,6 +4,8 @@ Giao diện Angular 19 cho 5 luồng: tài khoản/cấp độ, học bài, ôn 
 
 ## Chạy local
 
+Để đưa bản build lên **learning.quanlhn.com**, dùng **Nginx** phục vụ Angular và proxy `/api` tới backend, không cần mở CORS. Nếu chạy cả FE/BE trong máy ảo Ubuntu, làm theo [hướng dẫn VM tại thư mục gốc](../UBUNTU-VM-DEPLOYMENT.md); nếu chạy trực tiếp trên Windows, dùng [hướng dẫn Windows](docs/WINDOWS-DEPLOYMENT.md). Có sẵn [site Nginx Ubuntu](deploy/nginx/learning-english.conf) và [nginx.conf Windows](deploy/windows/nginx.conf).
+
 Dùng dependencies đã có theo package-lock.json. Backend chạy ở `http://127.0.0.1:8080` theo [hướng dẫn BE](../be_learning_english/docs/LOCAL-DEVELOPMENT.md).
 
 ```powershell

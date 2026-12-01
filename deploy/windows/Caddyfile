@@ -1,0 +1,21 @@
+# Legacy template retained for reference. Current deployment uses nginx.conf.
+http://127.0.0.1:8090 {
+    bind 127.0.0.1
+    root * "{$LEARNING_FRONTEND_ROOT}"
+    encode gzip
+
+    @api path /api /api/*
+    handle @api {
+        reverse_proxy 127.0.0.1:8080 {
+            trusted_proxies 127.0.0.1/32 ::1/128
+        }
+    }
+
+    @runtimeConfig path /assets/config.json /index.html /
+    header @runtimeConfig Cache-Control "no-store"
+
+    handle {
+        try_files {path} /index.html
+        file_server
+    }
+}
