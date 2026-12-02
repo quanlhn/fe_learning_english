@@ -1,5 +1,7 @@
 # Shared learner UI / styling
 
+2026-12-01 SHADOWING-001 adds component-scoped AudioRecorder, segmented player, private recording list and pronunciation feedback. The old QuestionComponent still handles legacy local-only recordings; imported shadowing activities use the dedicated component in Practice. [Module](../shadowing/SUMMARY.md).
+
 Verified 2026-11-27, TASK-20261127-FIVE-FLOWS; approved working-tree implementation, base 8b6a5a58d7fbc0afef87e25f32ff306b454188c9.
 
 - Source roots (under src/app): lib/components/learner/; lib/pipes/learner-label.pipe.ts; lib/styles/_controls.scss; lib/styles/_learning.scss

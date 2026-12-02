@@ -1,4 +1,5 @@
 <app-page-header title="Học theo cách của bạn" subtitle="Chọn kỹ năng, tìm chủ đề và bắt đầu từng bài nhỏ." />
+@if (area === 'PRONUNCIATION') { <p class="surface">Luyện nghe, nhại mẫu theo đoạn và lưu giọng đọc để tự so sánh. <a routerLink="/profile/recordings">Mở bản thu của tôi</a></p> }
 <nav class="skill-tabs" aria-label="Khu học">@for (skill of areas; track skill.value) { <button class="btn" [class.btn-primary]="area === skill.value" [class.btn-outline-primary]="area !== skill.value" [attr.aria-pressed]="area === skill.value" [disabled]="loading" (click)="changeArea(skill.value)">{{ skill.symbol }} &nbsp;{{ skill.label }}</button>
 }</nav>
 <section class="surface">

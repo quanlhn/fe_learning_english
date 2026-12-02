@@ -1,5 +1,7 @@
 # Learning catalog and attempts
 
+2026-12-01 SHADOWING-001: practice selects the dedicated segmented shadowing activity for imported SELF_RECORDING versions, retaining the original submit/retry/unscored result contract. Added recording-history entry points. [Module](../shadowing/SUMMARY.md), [result](../../tasks/SHADOWING-001/RESULT.md).
+
 Verified 2026-11-27, TASK-20261127-FIVE-FLOWS; approved working-tree implementation, base 8b6a5a58d7fbc0afef87e25f32ff306b454188c9.
 
 - Source roots (under src/app): screen/learn/; screen/practice/; lib/components/learner/question.component.ts

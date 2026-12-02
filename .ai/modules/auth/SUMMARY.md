@@ -1,5 +1,7 @@
 # Account, profile and onboarding
 
+2026-12-01 ADMIN-AUTHORING-001: Account optionally exposes ADMIN/LEARNER roles; LearnerSession.isAdmin and AdminGuard protect admin routing/menu independently of learner level setup. Login defaults admins to /admin/questions. Memory-only token behavior remains unchanged. [Admin module](../admin-authoring/SUMMARY.md).
+
 Verified 2026-11-27, TASK-20261127-FIVE-FLOWS; approved working-tree implementation, base 8b6a5a58d7fbc0afef87e25f32ff306b454188c9.
 
 - Source roots (under src/app): screen/auth/access/; screen/profile/; screen/welcome/; screen/today/

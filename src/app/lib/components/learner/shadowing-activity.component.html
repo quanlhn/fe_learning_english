@@ -1,0 +1,45 @@
+<section class="question-card">
+    <p class="eyebrow">LUYỆN SHADOWING</p><h2>Nghe kỹ, nói bám theo, nghe lại chính mình</h2>
+    <app-page-state [loading]="loading" [error]="error" [retryable]="!exercise" (retry)="load()" />
+    @if (notice) { <p class="alert alert-success" role="status">{{ notice }}</p> }
+    @if (exercise && segment && !loading) {
+        <p>Dùng tai nghe để âm mẫu không lọt vào microphone. Mỗi bản thu tối đa {{ exercise.maxDurationSeconds }} giây.</p>
+        <div class="segments mb-3" aria-label="Đoạn luyện">@for (item of exercise.segments; track item.id) {
+            <button type="button" class="btn btn-outline-primary" [class.segment-active]="segment.id === item.id" [attr.aria-pressed]="segment.id === item.id" [disabled]="busy || starting || recorder.recording || recorder.processing || (!!pending && !saved)" (click)="select(item)">Đoạn {{ item.position }}</button>
+        }</div>
+        @if (showText) { <p class="segment-text">{{ segment.text }}</p> }
+        @if (segment.focusNote) { <p class="muted">Chú ý: {{ segment.focusNote }}</p> }
+        <fieldset [disabled]="disabled || busy || starting || recorder.recording || recorder.processing || (!!pending && !saved)">
+            <div class="d-flex flex-wrap gap-3 mb-3">
+                <label>Chế độ <select class="form-select" [(ngModel)]="mode"><option value="LISTEN_REPEAT">Nghe rồi nhắc lại</option><option value="SHADOWING">Nói bám theo mẫu</option></select></label>
+                <label>Tốc độ <select class="form-select" [(ngModel)]="rate"><option [ngValue]="0.75">0.75×</option><option [ngValue]="0.9">0.9×</option><option [ngValue]="1">1×</option></select></label>
+                <label><input type="checkbox" [(ngModel)]="showText"> Hiện lời đọc</label><label><input type="checkbox" [(ngModel)]="repeat"> Lặp đoạn khi nghe</label>
+            </div>
+        </fieldset>
+        <audio #sample [src]="modelUrl" preload="auto" (timeupdate)="timeUpdate()" (ended)="stop()" (error)="error = 'Không tải được audio mẫu. Hãy tải lại bài.'"></audio>
+        <div class="actions mb-3">
+            <button type="button" class="btn btn-outline-primary" [disabled]="starting || recorder.recording || recorder.processing || (!!pending && !saved)" (click)="playAll()">Nghe toàn bài</button>
+            <button type="button" class="btn btn-outline-primary" [disabled]="starting || recorder.recording || recorder.processing" (click)="play()">Nghe đoạn mẫu</button>
+            <button type="button" class="btn btn-primary" [disabled]="disabled || busy || starting || recorder.recording || recorder.processing || (!!pending && !saved)" (click)="record()">{{ starting ? 'Chuẩn bị thu…' : recordingUrl ? 'Thu lại' : 'Ghi âm' }}</button>
+            @if (starting) { <button type="button" class="btn btn-link" (click)="cancelStart()">Hủy mở mic</button> }
+            <button type="button" class="btn btn-outline-danger" [disabled]="!recorder.recording" (click)="stop()">Dừng thu</button>
+        </div>
+        @if (countdown) { <p class="segment-text" role="status">Bắt đầu sau {{ countdown }}…</p> }
+        @if (recorder.recording) { <p role="status">Đang thu · {{ recorder.elapsed | number:'1.0-0' }} giây</p><meter class="mic-meter" min="0" max="1" [value]="recorder.level" aria-label="Mức âm microphone"></meter> }
+        @if (recorder.processing) { <p role="status">Đang xử lý bản thu…</p> }
+        @if (recordingUrl) {
+            <p>Nghe hết bản thu trước khi lưu:</p><audio controls [src]="recordingUrl" (ended)="listened = true"></audio>
+            <p class="muted">Bấm Lưu để gửi và lưu bản thu trên máy chủ trong {{ exercise.retentionDays }} ngày. Bạn có thể xóa bản thu bất kỳ lúc nào.</p>
+            <div class="actions"><button type="button" class="btn btn-primary" [disabled]="!listened || saved || busy" (click)="save()">{{ busy ? 'Đang lưu…' : saved ? 'Đã lưu' : 'Lưu bản thu' }}</button>
+            <button type="button" class="btn btn-link" [disabled]="busy" (click)="discard()">Bỏ bản thu này</button></div>
+        }
+        @if (!exercise.assessmentEnabled) { <p class="muted mt-3">Chấm tự động chưa sẵn sàng. Bạn vẫn có thể lưu và tự so sánh bản thu với mẫu.</p> }
+        <div class="actions mt-4">
+            <button type="button" class="btn btn-primary" [disabled]="disabled || busy || starting || recorder.recording || recorder.processing || (!saved && !hasSavedTake)" (click)="complete('COMPLETED')">{{ retryPending ? 'Gửi lại trạng thái hoàn thành' : 'Hoàn thành hoạt động' }}</button>
+            <button type="button" class="btn btn-link" [disabled]="disabled || busy || starting || recorder.recording || recorder.processing" (click)="complete('SKIPPED')">Bỏ qua hoạt động</button>
+        </div>
+        <p class="muted">Hoạt động không tính vào số câu đúng/sai. Nguồn audio: {{ exercise.sourceCredit }}</p>
+        <h3 class="mt-4">Các bản thu đã lưu</h3><app-recording-list [takes]="takes" [assessmentEnabled]="exercise.assessmentEnabled" (changed)="refreshTakes()" />
+    }
+    <a routerLink="/profile/recordings" class="text-link">Bản thu của tôi</a>
+</section>

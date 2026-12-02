@@ -10,7 +10,15 @@ export function errorMessage(error: unknown): string {
     if (error instanceof ApiFailure) {
         const messages: Record<string, string> = {
             INVALID_CREDENTIALS: 'Email hoặc mật khẩu không đúng.', EMAIL_ALREADY_REGISTERED: 'Email này đã được đăng ký.',
+            ACCESS_DENIED: 'Tài khoản của bạn không có quyền thực hiện thao tác này.',
+            DRAFT_CHANGED: 'Nội dung đã thay đổi hoặc không còn cho sửa. Hãy tải lại trước khi tiếp tục.',
             AUTHENTICATION_REQUIRED: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', NO_DUE_ITEMS: 'Chưa có mục phù hợp đến hạn ôn.',
+            ASSESSMENT_DISABLED: 'Chấm phát âm chưa sẵn sàng. Bản thu của bạn đã được lưu.',
+            INVALID_AUDIO: 'Bản thu không hợp lệ, quá ngắn, quá dài hoặc quá nhỏ. Hãy kiểm tra microphone và thu lại.',
+            AUDIO_TOO_LARGE: 'Bản thu vượt quá dung lượng cho phép. Hãy thu một đoạn ngắn hơn.',
+            RECORDING_EXPIRED: 'Bản thu đã hết hạn lưu hoặc đã được xóa.',
+            SHADOWING_NOT_FOUND: 'Không tìm thấy bài luyện hoặc bản thu của bạn.',
+            SHADOWING_QUOTA: 'Bạn đã đạt giới hạn lưu hoặc chấm bản thu hôm nay. Hãy tiếp tục vào ngày mai.',
             TELEGRAM_UNAVAILABLE: 'Telegram chưa được bật trên máy chủ.', LEVEL_NOT_CONFIGURED: 'Hãy chọn cấp độ trước khi bắt đầu.',
         };
         return messages[error.problem.code || ''] || error.message;

@@ -11,10 +11,14 @@
 </div>
 <app-page-state [loading]="loading" [error]="error" [retryable]="!pending.pending" (retry)="load()" />
 @if (question && !loading) {
+  @if (shadowing) {
+    <app-shadowing-activity [attemptId]="id" [position]="question.position" [disabled]="!!response || busy" [retryPending]="pending.pending" (answerSubmit)="submit($event)" />
+  } @else {
   <app-question [question]="question" [feedback]="feedback" [disabled]="!!response" [busy]="busy" [retryPending]="pending.pending" (answerSubmit)="submit($event)">
     @if (review && hintAvailable && !response) { <button class="btn btn-outline-primary" [disabled]="busy || hintUsed || pending.pending" (click)="requestHint()">{{ hintUsed ? 'Đã dùng gợi ý' : 'Xem gợi ý' }}</button>
 }
   </app-question>
+  }
   @if (hint) { <p class="surface mt-3" role="status">Gợi ý: {{ hint }}</p>
 }
   @if (response) { <app-feedback [answer]="response.answer" [correct]="response.correct" [feedback]="feedback" [prompt]="question.prompt" [nextDueAt]="nextDueAt" />@if (evidenceWrong) { <p class="field-error">Câu làm bằng chứng chưa đúng.</p>

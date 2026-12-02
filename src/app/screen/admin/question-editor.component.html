@@ -1,0 +1,102 @@
+<app-page-header [title]="draft ? 'Biên soạn & duyệt câu hỏi' : 'Tạo câu hỏi theo mẫu'" subtitle="Chọn mẫu, điền nội dung và thử như người học trước khi gửi duyệt.">
+    <a routerLink="/admin/questions" class="btn btn-outline-primary">Ngân hàng câu hỏi</a>
+</app-page-header>
+<app-page-state [loading]="loading" [error]="error" [retryable]="false" />
+@if (notice) { <p class="alert alert-success" role="status">{{ notice }}</p> }
+@if (state && template && !loading) {
+    @if (draft) { <p class="status-tag">{{ labels[draft.status] }} · Lần lưu {{ draft.version }}</p> }
+    @if (draft?.reviewNote) { <p class="alert alert-info">Nhận xét duyệt: {{ draft?.reviewNote }}</p> }
+    <div class="authoring-grid">
+    <section class="surface">
+        <fieldset [disabled]="!editable || busy" (input)="markDirty()" (change)="markDirty()">
+        <h2>1. Chọn dạng câu hỏi</h2>
+        <div class="filters mb-3">
+            <label>Kỹ năng<select class="form-select" [ngModel]="area" (ngModelChange)="changeArea($event)">@for (item of areas; track item.value) { <option [value]="item.value">{{ item.label }}</option> }</select></label>
+            <label>Mẫu câu hỏi<select class="form-select" [ngModel]="template.key" (ngModelChange)="changeTemplate($event)">@for (item of skillTemplates; track item.key) { <option [value]="item.key">{{ item.title }}</option> }</select></label>
+            <label>Cấp độ<select class="form-select" [(ngModel)]="state.level">@for (level of levels; track level) { <option [value]="level">{{ level }}</option> }</select></label>
+        </div>
+        <p class="muted">{{ template.help }}</p>
+        <label class="d-block mb-3">Tên câu hỏi<input class="form-control" [(ngModel)]="state.title" maxlength="160" placeholder="Ví dụ: Nghĩa của decision"></label>
+        <label class="d-block mb-3">Kiến thức cần ôn<input class="form-control" [(ngModel)]="state.knowledgeTitle" maxlength="200" placeholder="Ví dụ: decision, hiện tại hoàn thành, âm /ɪ/"></label>
+        <h2>2. Nội dung & đáp án</h2>
+        <label class="d-block mb-3">Hướng dẫn cho người học<input class="form-control" [(ngModel)]="state.instruction" maxlength="500"></label>
+        @if (area === 'READING') {
+            <label class="d-block mb-3">Đoạn văn<textarea class="form-control" [(ngModel)]="state.context" rows="7" maxlength="15000" placeholder="Dán đoạn đọc tại đây"></textarea></label>
+        } @else if (area !== 'LISTENING') {
+            <label class="d-block mb-3">Ngữ cảnh (nếu có)<textarea class="form-control" [(ngModel)]="state.context" rows="2" maxlength="8000"></textarea></label>
+        }
+        <label class="d-block mb-3">{{ template.type === 'SELF_RECORDING' ? 'Lời đọc toàn bài' : 'Câu hỏi / câu có ô trống' }}<textarea class="form-control" [(ngModel)]="state.text" rows="3" maxlength="15000" placeholder="Điền nội dung người học sẽ thấy"></textarea></label>
+        @if (template.type === 'SINGLE_CHOICE' || template.type === 'READING_EVIDENCE') {
+            <p>Điền các phương án và chọn ô tròn bên cạnh đáp án đúng.</p>
+            @for (option of state.options; track $index; let index = $index) {
+                <div class="authoring-option"><input type="radio" name="correctOption" [value]="index" [(ngModel)]="state.correctIndex" [attr.aria-label]="'Chọn đáp án ' + (index+1)">
+                <textarea class="form-control" [(ngModel)]="state.options[index]" rows="2" maxlength="2000" [attr.aria-label]="'Phương án ' + (index+1)"></textarea>
+                <button type="button" class="btn btn-link" [disabled]="state.options.length<=2" (click)="removeOption(index)">Bỏ</button></div>
+            }
+            <button type="button" class="btn btn-outline-primary mb-3" [disabled]="state.options.length>=8" (click)="state.options.push(''); markDirty()">Thêm phương án</button>
+        }
+        @if (template.type === 'TEXT_INPUT' || template.type === 'ERROR_CORRECTION' || template.type === 'WORD_ASSEMBLY') {
+            <label class="d-block mb-3">{{ template.type === 'WORD_ASSEMBLY' ? 'Từ đích cần ghép' : 'Đáp án được chấp nhận (mỗi dòng một cách viết)' }}<textarea class="form-control" [(ngModel)]="state.answers" rows="3" maxlength="4000"></textarea></label>
+        }
+        @if (template.type === 'SENTENCE_ORDER') {
+            <label class="d-block mb-3">Câu đúng<input class="form-control" [(ngModel)]="state.sentence" maxlength="2000" placeholder="She has already finished her homework."></label>
+            <p class="muted">Từng từ được tạo thành thẻ. Người học nhận các thẻ đã xáo thứ tự.</p>
+            <label class="d-block mb-3">Cách xếp đúng khác (nếu có, mỗi dòng một câu)<textarea class="form-control" [(ngModel)]="state.alternateSentences" rows="3" maxlength="4000"></textarea></label>
+        }
+        @if (template.type === 'ERROR_CORRECTION') {
+            <p>Chia câu thành các phần, chọn phần sai. Nhập cách sửa ở ô đáp án phía trên.</p>
+            @for (part of state.errorParts; track $index; let index = $index) { <div class="authoring-option"><input type="radio" name="errorPart" [value]="index" [(ngModel)]="state.errorIndex" [attr.aria-label]="'Phần sai ' + (index+1)"><input class="form-control" [(ngModel)]="state.errorParts[index]" maxlength="500"><button type="button" class="btn btn-link" [disabled]="state.errorParts.length<=1" (click)="state.errorParts.splice(index,1); state.errorIndex=0; markDirty()">Bỏ</button></div> }
+            <button type="button" class="btn btn-outline-primary mb-3" [disabled]="state.errorParts.length>=30" (click)="state.errorParts.push(''); markDirty()">Thêm phần câu</button>
+        }
+        @if (template.type === 'READING_EVIDENCE') {
+            <h3>Câu làm bằng chứng</h3><button type="button" class="btn btn-outline-primary mb-3" (click)="splitEvidence()">Tách câu từ đoạn đọc</button>
+            @for (sentence of state.evidence; track $index; let index = $index) { <div class="authoring-option"><input type="radio" name="evidence" [value]="index" [(ngModel)]="state.evidenceIndex" [attr.aria-label]="'Bằng chứng đúng ' + (index+1)"><textarea class="form-control" [(ngModel)]="state.evidence[index]" rows="2" maxlength="4000"></textarea><button type="button" class="btn btn-link" [disabled]="state.evidence.length<=1" (click)="state.evidence.splice(index,1); state.evidenceIndex=0; markDirty()">Bỏ</button></div> }
+            <button type="button" class="btn btn-outline-primary mb-3" [disabled]="state.evidence.length>=50" (click)="state.evidence.push(''); markDirty()">Thêm câu bằng chứng</button>
+        }
+        @if (area === 'PRONUNCIATION' || area === 'LISTENING') {
+            <h3>Audio mẫu</h3><p class="muted">Chọn audio tối đa 5 phút. File được chuẩn hóa trước khi lưu; ghi rõ nguồn và quyền sử dụng.</p>
+            <label class="d-block mb-2">Tên audio<input class="form-control" [(ngModel)]="audioTitle" maxlength="160"></label>
+            <label class="d-block mb-2">Nguồn / quyền sử dụng<input class="form-control" [(ngModel)]="audioCredit" maxlength="2000" placeholder="Ví dụ: tự thu, người đọc đồng ý sử dụng"></label>
+            <label class="d-block mb-3">Tải audio<input class="form-control" type="file" accept="audio/*" (change)="uploadAudio($event)"></label>
+            @if (media) { <p>Đã lưu: {{ media.title }} · {{ media.durationMs/1000 | number:'1.0-1' }} giây</p> }
+        }
+        @if (area === 'LISTENING') { <label class="d-block mb-3">Bản chép lời<textarea class="form-control" [(ngModel)]="state.transcript" rows="6" maxlength="15000"></textarea></label><p class="muted">Bản chép lời chỉ hiện cho người học sau khi nộp câu trả lời.</p> }
+        @if (template.type === 'SELF_RECORDING') {
+            <label class="d-block mb-3">Giọng mẫu<select class="form-select" [(ngModel)]="state.locale"><option value="en-US">Anh Mỹ</option><option value="en-GB">Anh Anh</option></select></label>
+            <h3>Đoạn luyện shadowing</h3><p class="muted">Nghe audio và đặt mốc theo giây. Mỗi đoạn tối đa 20 giây, các đoạn không chồng nhau.</p>
+            @for (segment of state.segments; track $index; let index = $index) {
+                <section class="surface mb-3"><strong>Đoạn {{ index+1 }}</strong><div class="filters">
+                <label>Bắt đầu (giây)<input class="form-control" type="number" min="0" step="0.1" [ngModel]="segment.startMs/1000" (ngModelChange)="segmentTime(index,'startMs',$event)"></label>
+                <label>Kết thúc (giây)<input class="form-control" type="number" min="0.1" step="0.1" [ngModel]="segment.endMs/1000" (ngModelChange)="segmentTime(index,'endMs',$event)"></label></div>
+                <label class="d-block mt-2">Lời đọc của đoạn<textarea class="form-control" [(ngModel)]="segment.text" rows="2" maxlength="1000"></textarea></label>
+                <label class="d-block mt-2">Điểm cần chú ý<input class="form-control" [(ngModel)]="segment.focusNote" maxlength="400"></label>
+                <button type="button" class="btn btn-link text-danger" (click)="state.segments.splice(index,1); markDirty()">Bỏ đoạn</button></section>
+            }
+            <button type="button" class="btn btn-outline-primary mb-3" [disabled]="state.segments.length>=50" (click)="addSegment()">Thêm đoạn luyện</button>
+        }
+        @if (template.type !== 'SELF_RECORDING') { <label class="d-block mb-3">Giải thích đáp án<textarea class="form-control" [(ngModel)]="state.explanation" rows="3" maxlength="8000"></textarea></label> }
+        <details class="mb-3"><summary>Ví dụ và gợi ý bổ sung</summary><label class="d-block mt-2">Ví dụ<input class="form-control" [(ngModel)]="state.example" maxlength="2000"></label><label class="d-block mt-2">Gợi ý khi ôn tập<input class="form-control" [(ngModel)]="state.hint" maxlength="2000"></label></details>
+        </fieldset>
+        @if (audioUrl) { <audio controls [src]="audioUrl" class="my-3"></audio> }
+        <div class="actions mt-3">
+            <button type="button" class="btn btn-outline-primary" [disabled]="busy || previewing" (click)="preview()">{{ previewing ? 'Đang kiểm tra…' : 'Xem trước & làm thử' }}</button>
+            @if (editable) { <button type="button" class="btn btn-outline-primary" [disabled]="busy" (click)="save()">Lưu nháp</button><button type="button" class="btn btn-primary" [disabled]="busy" (click)="save(true)">Lưu & gửi duyệt</button> }
+        </div>
+        @if (draft?.status === 'PENDING_REVIEW') {
+            <section class="surface mt-4"><h2>Duyệt câu hỏi</h2><p>Kiểm tra nội dung, đáp án, audio và giải thích bằng nút làm thử trước khi duyệt.</p>
+            <label class="d-block">Nhận xét<textarea class="form-control" [(ngModel)]="reviewNote" rows="3" maxlength="2000"></textarea></label>
+            <div class="actions mt-3"><button type="button" class="btn btn-primary" [disabled]="busy" (click)="review(true)">Duyệt câu hỏi</button><button type="button" class="btn btn-outline-danger" [disabled]="busy || !reviewNote" (click)="review(false)">Trả lại chỉnh sửa</button></div></section>
+        }
+        @if (draft) { <div class="actions mt-4"><button type="button" class="btn btn-outline-primary" [disabled]="busy" (click)="copy(false)">Nhân bản để tạo câu tương tự</button>@if (draft.status === 'APPROVED') { <button type="button" class="btn btn-outline-primary" [disabled]="busy" (click)="copy(true)">Tạo phiên bản chỉnh sửa</button> }</div> }
+    </section>
+    <aside class="surface">
+        <h2>Tìm từ trong kho</h2><p class="muted">Tìm bằng tiếng Anh hoặc nghĩa tiếng Việt. Với dạng từ vựng, nội dung và phương án được điền sẵn để bạn kiểm tra.</p>
+        <label class="d-block">Từ / nghĩa cần tìm<input class="form-control" [(ngModel)]="searchText" (ngModelChange)="searchWords()" maxlength="80" [disabled]="!editable || busy" placeholder="Ví dụ: decision, quyết định"></label>
+        @if (searching) { <p role="status">Đang tìm…</p> } @if (searchError) { <p class="field-error">{{ searchError }}</p> }
+        @if (selectedWord) { <p class="alert alert-info mt-3">Đã chọn {{ selectedWord.term }} · {{ selectedWord.ipa }}</p> }
+        <div class="word-results">@for (word of words; track word.senseId) { <article class="word-card"><strong>{{ word.term }}</strong> <span>{{ word.partOfSpeech }} · {{ word.ipa }}</span><p>{{ word.meaning }}</p><button type="button" class="btn btn-outline-primary" [disabled]="!editable || busy" (click)="useWord(word)">Dùng từ này</button></article> } @empty { @if (searchText.length>=2 && !searching) { <p class="muted mt-3">Chưa tìm thấy từ phù hợp. Bạn vẫn có thể nhập nội dung trực tiếp.</p> } }</div>
+        @if (events.length) { <details class="mt-4"><summary>Lịch sử biên soạn / duyệt</summary>@for (event of events; track event.id) { <p>{{ event.createdAt | date:'dd/MM/yyyy HH:mm' }} · {{ event.action }} @if (event.note) { <span>· {{ event.note }}</span> }</p> }</details> }
+    </aside>
+    </div>
+    @if (previewQuestion) { <section class="surface mt-4"><h2>Bản xem trước dành cho admin</h2><app-question [question]="previewQuestion" [busy]="previewing" (answerSubmit)="preview($event)" />@if (previewMessage) { <p role="status" class="alert alert-info mt-3">{{ previewMessage }}</p> }<p>{{ state.explanation }}</p></section> }
+}

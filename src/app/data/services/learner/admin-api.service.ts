@@ -1,0 +1,35 @@
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { AppConfig } from '../../../core/config/app.config';
+import { ApiClient, ApiFailure } from './api-client.service';
+import { Account, Answer, Area, Credentials, Level } from '../../../common/models/learning-api.model';
+import { AdminContent, AdminDraft, AdminEvent, AdminLesson, AdminLessonContent, AdminMedia, AdminPage, AdminPreview, AdminTemplate, DraftStatus, VocabularyWord } from '../../../common/models/admin-authoring.model';
+
+@Injectable({ providedIn: 'root' })
+export class AdminApi {
+    constructor(private api: ApiClient, private http: HttpClient, private config: AppConfig) { }
+    templates() { return this.api.request<AdminTemplate[]>('GET', '/api/admin/question-templates'); }
+    words(q: string, level?: Level, page = 0) { return this.api.request<VocabularyWord[]>('GET', '/api/admin/vocabulary', undefined, { q, level, page }); }
+    alternatives(id: string) { return this.api.request<VocabularyWord[]>('GET', `/api/admin/vocabulary/${id}/alternatives`); }
+    questions(query: { area?: Area; level?: Level; status?: DraftStatus; q?: string; page?: number; size?: number } = {}) { return this.api.request<AdminPage<AdminDraft>>('GET', '/api/admin/questions', undefined, query); }
+    question(id: string) { return this.api.request<AdminDraft>('GET', `/api/admin/questions/${id}`); }
+    save(content: AdminContent, draft?: AdminDraft) { return draft ? this.api.request<AdminDraft>('PUT', `/api/admin/questions/${draft.id}`, { version: draft.version, content }) : this.api.request<AdminDraft>('POST', '/api/admin/questions', content); }
+    submit(draft: AdminDraft) { return this.api.request<AdminDraft>('POST', `/api/admin/questions/${draft.id}/submit`, { version: draft.version }); }
+    review(draft: AdminDraft, approve: boolean, note: string) { return this.api.request<AdminDraft>('POST', `/api/admin/questions/${draft.id}/${approve ? 'approve' : 'reject'}`, { version: draft.version, note }); }
+    copy(id: string, revision: boolean) { return this.api.request<AdminDraft>('POST', `/api/admin/questions/${id}/copy`, { revision }); }
+    events(id: string) { return this.api.request<AdminEvent[]>('GET', `/api/admin/questions/${id}/events`); }
+    preview(content: AdminContent, answer?: Answer) { return this.api.request<AdminPreview>('POST', '/api/admin/questions/preview', { content, answer }); }
+    upload(title: string, sourceCredit: string, audio: Blob) { const form = new FormData(); form.set('title', title); form.set('sourceCredit', sourceCredit); form.set('audio', audio, 'model.wav'); return this.api.request<AdminMedia>('POST', '/api/admin/media', form); }
+    media(id: string) { return this.api.request<AdminMedia>('GET', `/api/admin/media/${id}`); }
+    async audio(id: string) {
+        if (!/^[a-f0-9-]{36}$/.test(id)) throw new Error('Invalid media ID');
+        try { return await firstValueFrom(this.http.get(this.config.getDomain() + `/api/admin/media/${id}/audio`, { responseType: 'blob' })); }
+        catch (error) { if (error instanceof HttpErrorResponse) throw new ApiFailure(error.status, {}); throw error; }
+    }
+    lessons(page = 0) { return this.api.request<AdminPage<AdminLesson>>('GET', '/api/admin/lessons', undefined, { page, size: 20 }); }
+    lesson(id: string) { return this.api.request<AdminLesson>('GET', `/api/admin/lessons/${id}`); }
+    saveLesson(content: AdminLessonContent, lesson?: AdminLesson) { return this.api.request<AdminLesson>(lesson ? 'PUT' : 'POST', lesson ? `/api/admin/lessons/${lesson.id}` : '/api/admin/lessons', { version: lesson?.version || 0, content }); }
+    publishLesson(lesson: AdminLesson) { return this.api.request<AdminLesson>('POST', `/api/admin/lessons/${lesson.id}/publish`, { version: lesson.version }); }
+    createAdmin(credentials: Credentials) { return this.api.request<Account>('POST', '/api/admin/accounts', credentials); }
+}

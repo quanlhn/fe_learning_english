@@ -1,5 +1,9 @@
 # Project index
 
+2026-12-01 ADMIN-AUTHORING-001 adds role-aware login/AdminGuard/menu and guided /admin question/review/lesson/account screens. 15 templates, dictionary lookup/autofill, private audio and incomplete drafts; no dependencies. Full 105 Chrome tests and production build passed. Previous shadowing work preserved. [Module](modules/admin-authoring/SUMMARY.md), [result](tasks/ADMIN-AUTHORING-001/RESULT.md).
+
+2026-12-01 SHADOWING-001 adds segmented shadowing, explicit recording persistence through BE PostgreSQL, private `/profile/recordings` history and optional pronunciation feedback. No new dependencies. [Module](modules/shadowing/SUMMARY.md), [result](tasks/SHADOWING-001/RESULT.md). Older local-only recorder notes below apply to legacy questions.
+
 Verified 2026-11-27, TASK-20261127-FIVE-FLOWS (working tree; base 8b6a5a58d7fbc0afef87e25f32ff306b454188c9). User approved implementation in conversation. This supersedes the onboarding-only runtime map.
 
 - Angular core 19.2.20/CLI 19.2.22, TS 5.7.3, RxJS 7.8.2; no dependencies changed.

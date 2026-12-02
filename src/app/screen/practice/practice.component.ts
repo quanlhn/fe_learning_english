@@ -8,13 +8,15 @@ import { PageController } from '../../lib/components/learner/page-controller';
 import { UI } from '../../lib/components/learner/shared-ui';
 import { QuestionComponent } from '../../lib/components/learner/question.component';
 import { RecentActivityService } from '../../core/state/recent-activity.service';
-@Component({ standalone: true, imports: [...UI, QuestionComponent], templateUrl: './practice.component.html' })
+import { ShadowingActivityComponent } from '../../lib/components/learner/shadowing-activity.component';
+@Component({ standalone: true, imports: [...UI, QuestionComponent, ShadowingActivityComponent], templateUrl: './practice.component.html' })
 export class PracticeComponent extends PageController implements OnInit {
     private readonly route = inject(ActivatedRoute);
     readonly review = !!this.route.snapshot.data['review'];
     readonly id = this.route.snapshot.paramMap.get('id')!;
     readonly pending = new PendingOperation<SubmitRequest>();
     question: Question | null = null;
+    shadowing = false;
     title = '';
     answered = 0;
     total = 0;
@@ -44,7 +46,7 @@ export class PracticeComponent extends PageController implements OnInit {
             this.recent.remember((this.review ? '/review/sessions/' : '/learn/attempts/') + this.id, this.title);
         });
     }
-    private applyAttempt(attempt: Attempt) { this.title = attempt.lessonTitle; this.question = attempt.currentQuestion; this.answered = attempt.progress.answeredQuestions; this.total = attempt.progress.totalQuestions; this.complete = attempt.progress.status === 'COMPLETED'; }
+    private applyAttempt(attempt: Attempt) { this.title = attempt.lessonTitle; this.question = attempt.currentQuestion; this.shadowing = this.question?.type === 'SELF_RECORDING' && !!this.question.prompt.audioUrl?.startsWith('/api/shadowing/exercises/'); this.answered = attempt.progress.answeredQuestions; this.total = attempt.progress.totalQuestions; this.complete = attempt.progress.status === 'COMPLETED'; }
     private applyReview(session: ReviewSession) {
         this.title = 'Ôn lại, nhớ lâu hơn';
         this.question = session.currentQuestion;

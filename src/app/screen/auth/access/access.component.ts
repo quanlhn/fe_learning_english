@@ -35,7 +35,7 @@ export class AccessComponent {
             const auth = await (this.register ? this.api.register({ email: email.trim(), password }) : this.api.login({ email: email.trim(), password }));
             this.session.establish(auth);
             this.form.reset();
-            await this.router.navigateByUrl(auth.account.levelConfigured ? this.returnUrl : '/setup?returnUrl=' + encodeURIComponent(this.returnUrl));
+            await this.router.navigateByUrl(this.session.isAdmin ? (this.returnUrl === '/today' ? '/admin/questions' : this.returnUrl) : auth.account.levelConfigured ? this.returnUrl : '/setup?returnUrl=' + encodeURIComponent(this.returnUrl));
         }
         catch (e) {
             this.error = errorMessage(e);

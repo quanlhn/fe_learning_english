@@ -2,6 +2,7 @@
   <a routerLink="/today" class="brand">
 <span class="brand-mark" aria-hidden="true">e.</span> English Practice</a>
   <div class="topbar-actions">
+@if (session.isAdmin) { <a routerLink="/admin/questions" class="btn btn-outline-primary">Quản trị</a> }
 <a routerLink="/profile" class="account-email">{{ session.account?.email }}</a>
 <button class="btn btn-outline-primary" [disabled]="busy" (click)="logout()">Đăng xuất</button>
 </div>

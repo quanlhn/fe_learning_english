@@ -9,6 +9,7 @@ export interface Account {
     areaLevels: Partial<Record<Area, Level>>;
     effectiveLevels: Partial<Record<Area, Level>>;
     levelConfigured: boolean;
+    roles?: ('LEARNER' | 'ADMIN')[];
 }
 export interface Preferences {
     defaultLevel: Level;

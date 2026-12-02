@@ -6,10 +6,12 @@
   @if (question.prompt.text) { <p class="question-text">{{ question.prompt.text }}</p>
 }
   @if (question.prompt.audioUrl) {
+    @if (privateAudio) { <app-published-audio [path]="question.prompt.audioUrl" /> } @else {
     <audio #sample controls preload="metadata" [src]="question.prompt.audioUrl" (error)="audioError = true">Trình duyệt không hỗ trợ audio.</audio>
     @if (audioError) { <p class="field-error">Không tải được tệp nghe. Đáp án bạn đang nhập được giữ nguyên.</p>
 <button class="btn btn-outline-primary" (click)="reloadAudio(sample)">Thử tải lại audio</button>
 }
+    }
   }
   <fieldset [disabled]="disabled || busy || retryPending" class="question-fields">
     @switch (question.type) {

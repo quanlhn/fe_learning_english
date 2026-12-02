@@ -1,5 +1,7 @@
 # Typed learner data access
 
+2026-12-01 ADMIN-AUTHORING-001 adds AdminApi/models for role-protected template/dictionary/draft/review/media/lesson/admin-account operations. Existing ApiClient/Bearer interceptor is reused; private published audio uses authenticated Blob downloads. [Module](../admin-authoring/SUMMARY.md).
+
 Verified 2026-11-27, TASK-20261127-FIVE-FLOWS; approved working-tree implementation, base 8b6a5a58d7fbc0afef87e25f32ff306b454188c9.
 
 - Source roots (under src/app): data/services/learner/; common/models/learning-api.model.ts

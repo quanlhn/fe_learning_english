@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { Answer, Feedback, Part, Question } from '../../../common/models/learning-api.model';
 import { UI } from './shared-ui';
+import { PublishedAudioComponent } from './published-audio.component';
 export function answerValid(question: Question, answer: Answer): boolean {
     switch (question.type) {
         case 'SINGLE_CHOICE': return !!answer.optionId;
@@ -12,7 +13,7 @@ export function answerValid(question: Question, answer: Answer): boolean {
         case 'SELF_RECORDING': return answer.activityStatus === 'COMPLETED' || answer.activityStatus === 'SKIPPED';
     }
 }
-@Component({ selector: 'app-question', standalone: true, imports: [...UI], templateUrl: './question.component.html' })
+@Component({ selector: 'app-question', standalone: true, imports: [...UI, PublishedAudioComponent], templateUrl: './question.component.html' })
 export class QuestionComponent implements OnChanges, OnDestroy {
     @Input({ required: true })
     question!: Question;
@@ -31,6 +32,7 @@ export class QuestionComponent implements OnChanges, OnDestroy {
     selected: Part[] = [];
     available: Part[] = [];
     audioError = false;
+    privateAudio = false;
     mediaError = '';
     recording = false;
     recordingUrl = '';
@@ -39,6 +41,7 @@ export class QuestionComponent implements OnChanges, OnDestroy {
     private stream?: MediaStream;
     private destroyed = false;
     ngOnChanges(changes: SimpleChanges) {
+        this.privateAudio = !!this.question.prompt.audioUrl?.startsWith('/api/learning/media/');
         if (changes['question'] && (changes['question'].previousValue?.questionVersionId !== this.question.questionVersionId || changes['question'].previousValue?.position !== this.question.position)) {
             this.cleanup();
             this.answer = {};

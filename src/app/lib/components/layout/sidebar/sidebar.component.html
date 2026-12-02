@@ -6,5 +6,10 @@
 </span>{{ item.label }}</a>
 }
 </nav>
+@if (session.isAdmin) { <div class="sidebar-caption mt-4">QUẢN TRỊ</div><nav aria-label="Quản trị nội dung">
+<a routerLink="/admin/questions" routerLinkActive="active">Câu hỏi & duyệt bài</a>
+<a routerLink="/admin/lessons" routerLinkActive="active">Ghép & xuất bản bài học</a>
+<a routerLink="/admin/accounts" routerLinkActive="active">Tài khoản admin</a>
+</nav> }
 <div class="sidebar-note">Mỗi ngày một chút.<br>Tiến bộ theo cách của bạn.</div>
 </aside>
