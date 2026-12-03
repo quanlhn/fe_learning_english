@@ -1,7 +1,7 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Answer, MatchConfig, Room, SubmitRequest } from '../../common/models/learning-api.model';
-import { MatchApi } from '../../data/services/learner/match-api.service';
+import { MatchManagement } from '../../data/management/match-management';
 import { PendingOperation } from '../../core/state/pending-operation';
 import { UI } from '../../lib/components/learner/shared-ui';
 import { PageController } from '../../lib/components/learner/page-controller';
@@ -30,7 +30,7 @@ export class RoomComponent extends PageController implements OnInit, OnDestroy {
         position: number;
         request: SubmitRequest;
     }>();
-    constructor(private router: Router, private api: MatchApi) { super(); }
+    constructor(private router: Router, private api: MatchManagement) { super(); }
     ngOnInit() { void this.load(); this.clock = setInterval(() => this.tick(), 200); }
     async load() {
         if (this.polling || this.disposed)

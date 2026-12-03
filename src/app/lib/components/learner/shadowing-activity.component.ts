@@ -1,7 +1,7 @@
 import { Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { Answer } from '../../../common/models/learning-api.model';
 import { RecordingUpload, ShadowingExercise, ShadowingMode, ShadowingSegment, ShadowingTake } from '../../../common/models/shadowing.model';
-import { ShadowingApi } from '../../../data/services/learner/shadowing-api.service';
+import { ShadowingManagement } from '../../../data/management/shadowing-management';
 import { errorMessage } from '../../../data/services/learner/api-client.service';
 import { AudioRecorder } from './audio-recorder.service';
 import { RecordingListComponent } from './recording-list.component';
@@ -29,7 +29,7 @@ export class ShadowingActivityComponent implements OnChanges, OnDestroy {
     private recordingGeneration = 0;
     private countdownTimer?: ReturnType<typeof setInterval>;
     private finishCountdown?: () => void;
-    constructor(private api: ShadowingApi, public recorder: AudioRecorder) { }
+    constructor(private api: ShadowingManagement, public recorder: AudioRecorder) { }
     ngOnChanges(changes: SimpleChanges) {
         if (changes['attemptId'] || changes['position']) void this.load();
         if (changes['disabled'] && this.disabled) { this.stopSample(); this.cancelStart(); }

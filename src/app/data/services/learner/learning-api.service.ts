@@ -13,4 +13,8 @@ export class LearningApi {
     question(id: string | number, position: number) { return this.api.request<LearningQuestion>('GET', `/api/learning/attempts/${id}/questions/${position}`); }
     submit(id: string | number, position: number, value: SubmitRequest) { return this.api.request<Submission>('POST', `/api/learning/attempts/${id}/questions/${position}/submissions`, value); }
     result(id: string | number) { return this.api.request<LessonResult>('GET', `/api/learning/attempts/${id}/result`); }
+    audio(path: string): Promise<Blob> {
+        if (!/^\/api\/learning\/media\/[a-f0-9-]{36}$/.test(path)) return Promise.reject(new Error('Invalid media path'));
+        return this.api.blob(path);
+    }
 }

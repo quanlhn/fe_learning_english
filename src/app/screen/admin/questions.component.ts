@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Area, Level } from '../../common/models/learning-api.model';
 import { AdminDraft, AdminPage, DraftStatus, DRAFT_LABELS } from '../../common/models/admin-authoring.model';
-import { AdminApi } from '../../data/services/learner/admin-api.service';
+import { AdminManagement } from '../../data/management/admin-management';
 import { PageController } from '../../lib/components/learner/page-controller';
 import { UI } from '../../lib/components/learner/shared-ui';
 import { AREAS, LEVELS } from '../../lib/pipes/learner-label.pipe';
@@ -30,7 +30,7 @@ import { AREAS, LEVELS } from '../../lib/pipes/learner-label.pipe';
 export class AdminQuestionsComponent extends PageController implements OnInit {
     readonly areas = AREAS; readonly levels = LEVELS; readonly labels = DRAFT_LABELS;
     area?: Area; level?: Level; status?: DraftStatus; query = ''; page = 0; data?: AdminPage<AdminDraft>; private generation = 0;
-    constructor(private api: AdminApi) { super(); }
+    constructor(private api: AdminManagement) { super(); }
     ngOnInit() { void this.load(); }
     load(page = 0) { const generation = ++this.generation; return this.loadTask(async () => { const data = await this.api.questions({ area: this.area, level: this.level, status: this.status, q: this.query.trim() || undefined, page }); if (generation === this.generation) { this.page = page; this.data = data; } }); }
 }

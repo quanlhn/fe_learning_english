@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Area, DueSummary, Level, Page, ReviewItem, ReviewSession } from '../../common/models/learning-api.model';
 import { PendingOperation } from '../../core/state/pending-operation';
-import { ReviewApi } from '../../data/services/learner/review-api.service';
+import { ReviewManagement } from '../../data/management/review-management';
 import { optionalResource } from '../../data/services/learner/api-client.service';
 import { UI } from '../../lib/components/learner/shared-ui';
 import { PageController } from '../../lib/components/learner/page-controller';
@@ -21,7 +21,7 @@ export class ReviewComponent extends PageController implements OnInit {
         area?: Area;
         level?: Level;
     }>();
-    constructor(private api: ReviewApi, private router: Router, private route: ActivatedRoute) { super(); }
+    constructor(private api: ReviewManagement, private router: Router, private route: ActivatedRoute) { super(); }
     async ngOnInit() { await this.load(); if (this.route.snapshot.queryParamMap.get('start') && this.summary?.dueItems)
         await this.start(); }
     load(page = 0) { return this.loadTask(async () => { [this.summary, this.inbox, this.resume] = await Promise.all([this.api.summary(), this.api.items(page), optionalResource(this.api.resume())]); }); }

@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { Answer, Area, Question } from '../../common/models/learning-api.model';
 import { AdminDraft, AdminEvent, AdminMedia, AdminTemplate, VocabularyWord, DRAFT_LABELS } from '../../common/models/admin-authoring.model';
-import { AdminApi } from '../../data/services/learner/admin-api.service';
+import { AdminManagement } from '../../data/management/admin-management';
 import { errorMessage } from '../../data/services/learner/api-client.service';
 import { UI } from '../../lib/components/learner/shared-ui';
 import { QuestionComponent } from '../../lib/components/learner/question.component';
@@ -22,7 +22,7 @@ export class AdminQuestionEditorComponent implements OnInit, OnDestroy {
     audioTitle = ''; audioCredit = ''; audioUrl = ''; previewQuestion?: Question; previewMessage = '';
     private previewUrl = ''; private destroyed = false; private generation = 0; private searchGeneration = 0; private previewGeneration = 0;
     private timer?: ReturnType<typeof setTimeout>; private subscription?: Subscription;
-    constructor(private api: AdminApi, private route: ActivatedRoute, private router: Router) { }
+    constructor(private api: AdminManagement, private route: ActivatedRoute, private router: Router) { }
     async ngOnInit() {
         this.loading = true;
         try { this.templates = await this.api.templates(); if (this.destroyed) return; this.subscription = this.route.paramMap.subscribe(params => void this.load(params.get('id'))); }

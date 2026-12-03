@@ -1,3 +1,4 @@
+import { LEARNER_SESSION_KEY } from '../../../core/auth/learner-session.service';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, provideRouter, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { Authentication, Question, TelegramSchedule } from '../../../common/models/learning-api.model';
@@ -12,8 +13,10 @@ import { ApiFailure } from '../../../data/services/learner/api-client.service';
 const auth: Authentication = { account: { id: 'self', email: 'test@example.com', defaultLevel: 'B2', areaLevels: { READING: 'C1' }, effectiveLevels: { READING: 'C1' }, levelConfigured: true }, accessToken: 'fake', tokenType: 'Bearer', nextStep: 'TODAY', expiresIn: 60, expiresAt: '2099-01-01T00:00:00Z' };
 const question: Question = { position: 1, questionVersionId: 'version-1', type: 'READING_EVIDENCE', prompt: { instruction: 'Choose', text: 'A passage', options: [{ id: 'a', text: 'A' }], sentences: [{ id: 's1', text: 'Evidence' }], tiles: [{ id: 't1', text: 'made' }, { id: 't2', text: 'it' }], errorSegments: [{ id: 'e1', text: 'since' }] } };
 describe('Learner session and navigation', () => {
+    beforeEach(() => localStorage.removeItem(LEARNER_SESSION_KEY));
+    afterEach(() => localStorage.removeItem(LEARNER_SESSION_KEY));
     beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
-    it('keeps token in memory, expires it by server expiry, and clears recent activity', () => {
+    it('persists the session, expires it by server expiry, and clears recent activity', () => {
         const session = TestBed.inject(LearnerSession);
         const recent = TestBed.inject(RecentActivityService);
         session.establish(auth);
@@ -41,6 +44,8 @@ describe('Learner session and navigation', () => {
     });
 });
 describe('Retry integrity', () => {
+    beforeEach(() => localStorage.removeItem(LEARNER_SESSION_KEY));
+    afterEach(() => localStorage.removeItem(LEARNER_SESSION_KEY));
     it('reuses original request ID and a frozen payload after editing the input', () => {
         const operation = new PendingOperation<{
             requestId: string;
@@ -68,6 +73,8 @@ describe('Retry integrity', () => {
     });
 });
 describe('Seven question interactions', () => {
+    beforeEach(() => localStorage.removeItem(LEARNER_SESSION_KEY));
+    afterEach(() => localStorage.removeItem(LEARNER_SESSION_KEY));
     it('requires answer and evidence together', () => { expect(answerValid(question, { optionId: 'a' })).toBeFalse(); expect(answerValid(question, { optionId: 'a', evidenceId: 's1' })).toBeTrue(); });
     it('requires a selected error segment and replacement', () => { const q = { ...question, type: 'ERROR_CORRECTION' as const }; expect(answerValid(q, { text: 'for' })).toBeFalse(); expect(answerValid(q, { text: 'for', segmentId: 'e1' })).toBeTrue(); });
     it('rejects empty text and oversized inputs', () => { const q = { ...question, type: 'TEXT_INPUT' as const }; expect(answerValid(q, { text: '  ' })).toBeFalse(); expect(answerValid(q, { text: 'a'.repeat(2001) })).toBeFalse(); expect(answerValid(q, { text: 'made' })).toBeTrue(); });
@@ -86,6 +93,8 @@ describe('Seven question interactions', () => {
     });
 });
 describe('Server timeline and Telegram schedules', () => {
+    beforeEach(() => localStorage.removeItem(LEARNER_SESSION_KEY));
+    afterEach(() => localStorage.removeItem(LEARNER_SESSION_KEY));
     it('uses elapsed local time from a server snapshot and clamps expired questions to zero', () => { expect(deadlineRemaining('2030-01-01T00:00:20Z', '2030-01-01T00:00:00Z', 100000, 105000)).toBe(15); expect(deadlineRemaining('2030-01-01T00:00:20Z', '2030-01-01T00:00:00Z', 100000, 125000)).toBe(0); });
     it('validates IANA timezone, whole-minute times and supported test sizes', () => {
         const s: TelegramSchedule = { daysOfWeek: ['MONDAY'], time: '20:30', timezone: 'Asia/Ho_Chi_Minh', area: 'READING', level: 'B2', purpose: 'REVIEW', questionCount: 1, enabled: true };

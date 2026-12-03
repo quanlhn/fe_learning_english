@@ -1,6 +1,6 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { TelegramLink, TelegramSchedule, TelegramSettings, Weekday } from '../../common/models/learning-api.model';
-import { TelegramApi } from '../../data/services/learner/telegram-api.service';
+import { TelegramManagement } from '../../data/management/telegram-management';
 import { LearnerSession } from '../../core/auth/learner-session.service';
 import { UI } from '../../lib/components/learner/shared-ui';
 import { PageController } from '../../lib/components/learner/page-controller';
@@ -34,7 +34,7 @@ export class TelegramComponent extends PageController implements OnInit, OnDestr
     valid = true;
     private timer?: ReturnType<typeof setTimeout>;
     private disposed = false;
-    constructor(private api: TelegramApi) { super(); }
+    constructor(private api: TelegramManagement) { super(); }
     ngOnInit() { void this.load(); }
     load() { return this.loadTask(async () => { const settings = await this.api.settings(); if (this.disposed)
         return; this.settings = settings; if (settings.schedule)

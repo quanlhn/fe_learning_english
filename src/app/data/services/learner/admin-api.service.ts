@@ -1,14 +1,11 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
-import { AppConfig } from '../../../core/config/app.config';
-import { ApiClient, ApiFailure } from './api-client.service';
+import { ApiClient } from './api-client.service';
 import { Account, Answer, Area, Credentials, Level } from '../../../common/models/learning-api.model';
 import { AdminContent, AdminDraft, AdminEvent, AdminLesson, AdminLessonContent, AdminMedia, AdminPage, AdminPreview, AdminTemplate, DraftStatus, VocabularyWord } from '../../../common/models/admin-authoring.model';
 
 @Injectable({ providedIn: 'root' })
 export class AdminApi {
-    constructor(private api: ApiClient, private http: HttpClient, private config: AppConfig) { }
+    constructor(private api: ApiClient) { }
     templates() { return this.api.request<AdminTemplate[]>('GET', '/api/admin/question-templates'); }
     words(q: string, level?: Level, page = 0) { return this.api.request<VocabularyWord[]>('GET', '/api/admin/vocabulary', undefined, { q, level, page }); }
     alternatives(id: string) { return this.api.request<VocabularyWord[]>('GET', `/api/admin/vocabulary/${id}/alternatives`); }
@@ -24,8 +21,7 @@ export class AdminApi {
     media(id: string) { return this.api.request<AdminMedia>('GET', `/api/admin/media/${id}`); }
     async audio(id: string) {
         if (!/^[a-f0-9-]{36}$/.test(id)) throw new Error('Invalid media ID');
-        try { return await firstValueFrom(this.http.get(this.config.getDomain() + `/api/admin/media/${id}/audio`, { responseType: 'blob' })); }
-        catch (error) { if (error instanceof HttpErrorResponse) throw new ApiFailure(error.status, {}); throw error; }
+        return this.api.blob(`/api/admin/media/${id}/audio`);
     }
     lessons(page = 0) { return this.api.request<AdminPage<AdminLesson>>('GET', '/api/admin/lessons', undefined, { page, size: 20 }); }
     lesson(id: string) { return this.api.request<AdminLesson>('GET', `/api/admin/lessons/${id}`); }

@@ -1,6 +1,6 @@
-import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { HttpCore } from '../../../core/services/http-core.service';
 import { AppConfig } from '../../../core/config/app.config';
 import { Problem } from '../../../common/models/learning-api.model';
 export class ApiFailure extends Error {
@@ -37,19 +37,33 @@ export async function optionalResource<T>(request: Promise<T>): Promise<T | null
 }
 @Injectable({ providedIn: 'root' })
 export class ApiClient {
-    constructor(private http: HttpClient, private config: AppConfig) { }
+    constructor(private http: HttpCore, private config: AppConfig) { }
     async request<T>(method: string, path: string, body?: unknown, query: Record<string, string | number | boolean | undefined> = {}): Promise<T> {
         let params = new HttpParams();
         for (const [key, value] of Object.entries(query))
             if (value !== undefined && value !== '')
                 params = params.set(key, String(value));
         try {
-            return await firstValueFrom(this.http.request<T>(method, this.config.getDomain() + path, { body, params }));
+            return await this.http.request<T>(method, this.config.getDomain() + path, body, params);
         }
         catch (e) {
             if (e instanceof HttpErrorResponse)
                 throw new ApiFailure(e.status, e.error && typeof e.error === 'object' ? e.error as Problem : {});
             throw e;
+        }
+    }
+
+    async blob(path: string): Promise<Blob> {
+        try { return await this.http.blob(this.config.getDomain() + path); }
+        catch (error) {
+            if (error instanceof HttpErrorResponse) {
+                let problem: Problem = {};
+                if (error.error instanceof Blob) {
+                    try { problem = JSON.parse(await error.error.text()); } catch { /* Use the generic error message. */ }
+                } else if (error.error && typeof error.error === 'object') problem = error.error;
+                throw new ApiFailure(error.status, problem);
+            }
+            throw error;
         }
     }
 }

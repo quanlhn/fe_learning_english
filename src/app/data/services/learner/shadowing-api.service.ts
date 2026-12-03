@@ -1,13 +1,10 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
-import { AppConfig } from '../../../core/config/app.config';
-import { ApiClient, ApiFailure } from './api-client.service';
+import { ApiClient } from './api-client.service';
 import { RecordingUpload, ShadowingExercise, ShadowingTake, ShadowingTakePage, SpeechAssessment } from '../../../common/models/shadowing.model';
 
 @Injectable({ providedIn: 'root' })
 export class ShadowingApi {
-    constructor(private api: ApiClient, private http: HttpClient, private config: AppConfig) { }
+    constructor(private api: ApiClient) { }
     exercise(attemptId: string, position: number) { return this.api.request<ShadowingExercise>('GET', `/api/shadowing/attempts/${attemptId}/questions/${position}`); }
     takes(attemptId?: string, page = 0) { return this.api.request<ShadowingTakePage>('GET', '/api/shadowing/takes', undefined, { attemptId, page, size: 20 }); }
     upload(value: RecordingUpload) {
@@ -23,14 +20,6 @@ export class ShadowingApi {
     async audio(path: string): Promise<Blob> {
         // Limit credentials to this API; never accept a URL returned by an untrusted media origin.
         if (!/^\/api\/shadowing\/(?:exercises|takes)\/[0-9a-f-]{36}\/audio$/.test(path)) throw new Error('Invalid private audio path');
-        try { return await firstValueFrom(this.http.get(this.config.getDomain() + path, { responseType: 'blob' })); }
-        catch (failure) {
-            if (failure instanceof HttpErrorResponse) {
-                let problem = {};
-                if (failure.error instanceof Blob) { try { problem = JSON.parse(await failure.error.text()); } catch { /* generic safe message */ } }
-                throw new ApiFailure(failure.status, problem);
-            }
-            throw failure;
-        }
+        return this.api.blob(path);
     }
 }

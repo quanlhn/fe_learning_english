@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { AdminApi } from '../../data/services/learner/admin-api.service';
+import { AdminManagement } from '../../data/management/admin-management';
 import { PageController } from '../../lib/components/learner/page-controller';
 import { UI } from '../../lib/components/learner/shared-ui';
 
@@ -11,6 +11,6 @@ import { UI } from '../../lib/components/learner/shared-ui';
 ` })
 export class AdminAccountsComponent extends PageController {
     email = ''; password = ''; confirmPassword = '';
-    constructor(private api: AdminApi) { super(); }
+    constructor(private api: AdminManagement) { super(); }
     create() { if (!this.email.trim() || this.password.length<8 || this.password!==this.confirmPassword) return Promise.resolve(); return this.action(async()=>{const account=await this.api.createAdmin({email:this.email.trim(),password:this.password});this.password='';this.confirmPassword='';this.notice=`Đã tạo admin ${account.email}.`;this.email='';}); }
 }

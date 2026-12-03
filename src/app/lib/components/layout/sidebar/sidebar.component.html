@@ -1,9 +1,10 @@
 <aside class="learner-sidebar">
-<div class="sidebar-caption">KHÔNG GIAN HỌC TẬP</div>
+<!-- <div class="sidebar-caption">KHÔNG GIAN HỌC TẬP</div> -->
 <nav aria-label="Điều hướng chính">
-@for (item of menuItems; track item.key) { <a [routerLink]="item.url" routerLinkActive="active" [routerLinkActiveOptions]="{exact: item.key === 'profile'}">
-<span class="nav-dot" aria-hidden="true">
-</span>{{ item.label }}</a>
+@for (item of menuItems; track item.key) { 
+  <a [routerLink]="item.url" routerLinkActive="active" [routerLinkActiveOptions]="{exact: item.key === 'profile'}">
+    {{ item.label }}
+  </a>
 }
 </nav>
 @if (session.isAdmin) { <div class="sidebar-caption mt-4">QUẢN TRỊ</div><nav aria-label="Quản trị nội dung">

@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Area, Catalog, Level } from '../../common/models/learning-api.model';
-import { LearningApi } from '../../data/services/learner/learning-api.service';
+import { LearningManagement } from '../../data/management/learning-management';
 import { UI } from '../../lib/components/learner/shared-ui';
 import { PageController } from '../../lib/components/learner/page-controller';
 import { AREAS, LEVELS } from '../../lib/pipes/learner-label.pipe';
@@ -14,7 +14,7 @@ export class CatalogComponent extends PageController implements OnInit {
     topic = '';
     catalog?: Catalog;
     private generation = 0;
-    constructor(private route: ActivatedRoute, private router: Router, private api: LearningApi) { super(); }
+    constructor(private route: ActivatedRoute, private router: Router, private api: LearningManagement) { super(); }
     ngOnInit() { const area = this.route.snapshot.queryParamMap.get('area'); if (AREAS.some(a => a.value === area))
         this.area = area as Area; void this.load(); }
     async load(page = 0) {

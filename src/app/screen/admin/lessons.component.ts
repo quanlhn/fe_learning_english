@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Area, Level } from '../../common/models/learning-api.model';
 import { AdminDraft, AdminLesson, AdminLessonContent } from '../../common/models/admin-authoring.model';
-import { AdminApi } from '../../data/services/learner/admin-api.service';
+import { AdminManagement } from '../../data/management/admin-management';
 import { PageController } from '../../lib/components/learner/page-controller';
 import { UI } from '../../lib/components/learner/shared-ui';
 import { AREAS, LEVELS } from '../../lib/pipes/learner-label.pipe';
@@ -29,7 +29,7 @@ export class AdminLessonsComponent extends PageController implements OnInit {
     readonly areas = AREAS; readonly levels = LEVELS; content = this.blank(); available: AdminDraft[] = []; selected: AdminDraft[] = [];
     selectedIds: Record<string, boolean> = {}; lessons: AdminLesson[] = []; editing?: AdminLesson; searchText = ''; dirty = false;
     questionPage = 0; lessonPage = 0; hasMoreQuestions = false; hasMoreLessons = false; private generation = 0;
-    constructor(private api: AdminApi) { super(); }
+    constructor(private api: AdminManagement) { super(); }
     ngOnInit() { void this.load(); void this.search(); }
     private blank(): AdminLessonContent { return { title: '', objective: '', area: 'VOCABULARY', level: 'B1', topicKey: 'daily-life', topicTitle: 'Daily life', questionIds: [] }; }
     load(page = 0) { return this.loadTask(async () => { const data = await this.api.lessons(page); this.lessons = data.items; this.lessonPage = page; this.hasMoreLessons = (page+1)*data.size<data.totalElements; }); }

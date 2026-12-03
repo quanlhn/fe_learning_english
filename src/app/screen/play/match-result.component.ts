@@ -1,7 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Leaderboard, MyMatchResult } from '../../common/models/learning-api.model';
-import { MatchApi } from '../../data/services/learner/match-api.service';
+import { MatchManagement } from '../../data/management/match-management';
 import { UI } from '../../lib/components/learner/shared-ui';
 import { PageController } from '../../lib/components/learner/page-controller';
 import { RecentActivityService } from '../../core/state/recent-activity.service';
@@ -11,7 +11,7 @@ export class MatchResultComponent extends PageController implements OnInit {
     board?: Leaderboard;
     mine?: MyMatchResult;
     readonly id = this.route.snapshot.paramMap.get('id')!;
-    constructor(private api: MatchApi, private recent: RecentActivityService) { super(); }
+    constructor(private api: MatchManagement, private recent: RecentActivityService) { super(); }
     ngOnInit() { void this.load(); }
     load() { return this.loadTask(async () => { [this.board, this.mine] = await Promise.all([this.api.leaderboard(this.id), this.api.mistakes(this.id)]); this.recent.remember('/play/rooms/' + this.id + '/result', 'Kết quả đấu nhanh'); }); }
 }

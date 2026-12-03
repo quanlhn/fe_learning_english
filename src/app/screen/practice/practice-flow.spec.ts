@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { Attempt, Feedback, Question, Receipt, ReviewResponse, ReviewSession, Room, Submission } from '../../common/models/learning-api.model';
-import { LearningApi } from '../../data/services/learner/learning-api.service';
-import { ReviewApi } from '../../data/services/learner/review-api.service';
-import { MatchApi } from '../../data/services/learner/match-api.service';
+import { LearningManagement } from '../../data/management/learning-management';
+import { ReviewManagement } from '../../data/management/review-management';
+import { MatchManagement } from '../../data/management/match-management';
 import { ApiFailure } from '../../data/services/learner/api-client.service';
 import { RecentActivityService } from '../../core/state/recent-activity.service';
 import { PracticeComponent } from './practice.component';
@@ -16,14 +16,14 @@ const reviewSession: ReviewSession = { id: 7, startedAt: '2030-01-01T00:00:00Z',
 const reviewResponse: ReviewResponse = { requestId: 'saved', sessionId: 7, position: 1, reviewItemId: 'item', lessonId: 'lesson', answer: { optionId: 'a' }, submittedAt: '2030-01-01T00:00:00Z', correct: true, hintUsed: true, outcome: 'ASSISTED_CORRECT', feedback, nextDueAt: '2030-01-01T01:00:00Z', answeredCount: 1, sessionStatus: 'COMPLETED' };
 describe('Practice orchestration with server snapshots', () => {
     let router: jasmine.SpyObj<Router>;
-    let learning: jasmine.SpyObj<LearningApi>;
-    let review: jasmine.SpyObj<ReviewApi>;
+    let learning: jasmine.SpyObj<LearningManagement>;
+    let review: jasmine.SpyObj<ReviewManagement>;
     function page(isReview = false) {
         TestBed.configureTestingModule({ providers: [{ provide: ActivatedRoute, useValue: { snapshot: { data: { review: isReview }, paramMap: convertToParamMap({ id: '7' }) } } }] });
         router = jasmine.createSpyObj<Router>('Router', ['navigate']);
         router.navigate.and.resolveTo(true);
-        learning = jasmine.createSpyObj<LearningApi>('LearningApi', ['attempt', 'submit']);
-        review = jasmine.createSpyObj<ReviewApi>('ReviewApi', ['session', 'submit', 'hint']);
+        learning = jasmine.createSpyObj<LearningManagement>('LearningManagement', ['attempt', 'submit']);
+        review = jasmine.createSpyObj<ReviewManagement>('ReviewManagement', ['session', 'submit', 'hint']);
         learning.attempt.and.resolveTo(structuredClone(attempt));
         review.session.and.resolveTo(structuredClone(reviewSession));
         return TestBed.runInInjectionContext(() => new PracticeComponent(router, learning, review, new RecentActivityService()));
@@ -94,13 +94,13 @@ describe('Practice orchestration with server snapshots', () => {
 });
 describe('Match reconnect and pending receipts', () => {
     let component: RoomComponent;
-    let api: jasmine.SpyObj<MatchApi>;
+    let api: jasmine.SpyObj<MatchManagement>;
     function snapshot(position = 1): Room { return { id: 'room', code: 'ABCDEF0123456789', status: 'RUNNING', config: { area: 'GRAMMAR', level: 'B2', questionCount: 2, secondsPerQuestion: 20, maxPlayers: 2 }, players: [{ playerId: 'self', displayName: 'Self', ready: true, host: true }, { playerId: 'other', displayName: 'Other', ready: true, host: false }], selfPlayerId: 'self', host: true, serverTime: new Date().toISOString(), deadline: new Date(Date.now() + 20000).toISOString(), questionOpenedAt: new Date().toISOString(), currentQuestion: { ...question, position, questionVersionId: 'v' + position }, ownSubmission: null }; }
     beforeEach(() => {
         TestBed.configureTestingModule({ providers: [{ provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: 'room' }) } } }] });
         const router = jasmine.createSpyObj<Router>('Router', ['navigate']);
         router.navigate.and.resolveTo(true);
-        api = jasmine.createSpyObj<MatchApi>('MatchApi', ['room', 'submit']);
+        api = jasmine.createSpyObj<MatchManagement>('MatchManagement', ['room', 'submit']);
         api.room.and.resolveTo(snapshot());
         component = TestBed.runInInjectionContext(() => new RoomComponent(router, api));
     });

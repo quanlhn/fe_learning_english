@@ -1,5 +1,7 @@
 # Project index
 
+2026-12-03 AUTH-API-LAYERS-001: controller → management → API service → ApiClient → HttpCore across learner/admin/shadowing. Current AuthManagement establishes persistent token/account/expiry; F5 restores valid sessions, logout/401/expiry clears storage. Full 116-test suite, TypeScript and production build passed; see [result](tasks/AUTH-API-LAYERS-001/RESULT.md).
+
 2026-12-01 ADMIN-AUTHORING-001 adds role-aware login/AdminGuard/menu and guided /admin question/review/lesson/account screens. 15 templates, dictionary lookup/autofill, private audio and incomplete drafts; no dependencies. Full 105 Chrome tests and production build passed. Previous shadowing work preserved. [Module](modules/admin-authoring/SUMMARY.md), [result](tasks/ADMIN-AUTHORING-001/RESULT.md).
 
 2026-12-01 SHADOWING-001 adds segmented shadowing, explicit recording persistence through BE PostgreSQL, private `/profile/recordings` history and optional pronunciation feedback. No new dependencies. [Module](modules/shadowing/SUMMARY.md), [result](tasks/SHADOWING-001/RESULT.md). Older local-only recorder notes below apply to legacy questions.
@@ -9,7 +11,7 @@ Verified 2026-11-27, TASK-20261127-FIVE-FLOWS (working tree; base 8b6a5a58d7fbc0
 - Angular core 19.2.20/CLI 19.2.22, TS 5.7.3, RxJS 7.8.2; no dependencies changed.
 - src/main.ts -> ApplicationModule (NgModule) -> ApplicationRouting; feature pages remain standalone and lazy-loaded.
 - Shell: ScreenComponent -> existing BaseLayoutComponent -> updated header/sidebar/outlet. Public landing/login/register sit outside it. AuthGuard protects learner pages and routes unconfigured accounts to setup.
-- Active auth: email/password, JWT Bearer kept in LearnerSession memory; no OTP/cookies/password cache/refresh. Reload requires login with an internal return URL. Legacy CRM auth/dashboard files are unmounted examples.
+- Active auth: email/password, JWT Bearer and account/expiry persisted by LearnerSession in localStorage; no OTP/cookies/password cache/refresh. Reload restores valid sessions. Legacy dashboard/signup/reset samples remain unmounted.
 - Source contract: ../be_learning_english/docs/swagger.json; 40 learner operations implemented under data/services/learner. Backend source/schema unchanged by frontend task.
 - UI: existing Bootstrap/custom layout, shared controls and question renderer, Roboto 14px/400, pure label/answer/error/accepted-part pipes; no computed function calls in new HTML bindings.
 

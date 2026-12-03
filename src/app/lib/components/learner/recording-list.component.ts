@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { ShadowingTake } from '../../../common/models/shadowing.model';
-import { ShadowingApi } from '../../../data/services/learner/shadowing-api.service';
+import { ShadowingManagement } from '../../../data/management/shadowing-management';
 import { errorMessage } from '../../../data/services/learner/api-client.service';
 import { UI } from './shared-ui';
 import { PronunciationFeedbackComponent } from './pronunciation-feedback.component';
@@ -33,7 +33,7 @@ export class RecordingListComponent implements OnInit, OnDestroy {
     busy = false; error = ''; deleteId = ''; playingId = ''; audioUrl = '';
     private destroyed = false; private playbackGeneration = 0;
     private timer?: ReturnType<typeof setInterval>; private polling = false;
-    constructor(private api: ShadowingApi) { }
+    constructor(private api: ShadowingManagement) { }
     ngOnInit() { this.timer = setInterval(() => void this.poll(), 2500); }
     async play(take: ShadowingTake) {
         if (this.busy) return; this.busy = true; this.error = ''; const generation = ++this.playbackGeneration;

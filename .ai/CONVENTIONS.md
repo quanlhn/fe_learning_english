@@ -6,8 +6,8 @@ Verified 2026-11-27, TASK-20261127-FIVE-FLOWS. Preserve NgModule bootstrap + sta
 |---|---|---|
 | Pages/routing | Lazy standalone screens in existing shell; public auth outside shell | src/app/screen/screen.routing.ts; application.routes.ts |
 | DTOs | Typed interfaces/unions aligned to BE Swagger; nullable snapshots explicit | src/app/common/models/learning-api.model.ts |
-| HTTP | Domain API services -> typed ApiClient Promise; firstValueFrom; ProblemDetail errors | src/app/data/services/learner/learning-api.service.ts; api-client.service.ts |
-| Auth | Memory JWT; scoped Bearer interceptor; no password/token cache or OTP | src/app/core/auth/learner-session.service.ts |
+| HTTP | Components -> domain management -> API services -> ApiClient -> HttpCore; typed Promises and ProblemDetail errors | src/app/data/services/learner/learning-api.service.ts; api-client.service.ts |
+| Auth | Persistent JWT/account/expiry in LearnerSession localStorage; scoped Bearer interceptor; no password cache or OTP | src/app/core/auth/learner-session.service.ts |
 | Forms | Reactive auth, simple template-driven preference/config forms; shared field/error display | src/app/screen/auth/access; lib/components/learner/shared-ui.ts |
 | Shared UI | One renderer for seven question kinds, feedback/state/pagination/config reused | src/app/lib/components/learner/question.component.ts |
 | Template work | View-model fields/pure pipes in bindings; handlers allowed for events | src/app/lib/pipes/learner-label.pipe.ts |

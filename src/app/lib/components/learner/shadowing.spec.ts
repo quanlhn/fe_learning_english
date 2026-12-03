@@ -2,7 +2,7 @@ import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { AppConfig } from '../../../core/config/app.config';
-import { ShadowingApi } from '../../../data/services/learner/shadowing-api.service';
+import { ShadowingManagement } from '../../../data/management/shadowing-management';
 import { ApiFailure } from '../../../data/services/learner/api-client.service';
 import { RecordingUpload, ShadowingExercise, ShadowingTake } from '../../../common/models/shadowing.model';
 import { AudioRecorder, encodePcmWav } from './audio-recorder.service';
@@ -23,21 +23,21 @@ describe('Shadowing audio encoding and transport', () => {
         expect(data.getUint16(34, true)).toBe(16); expect(data.getInt16(44, true)).toBe(-32768); expect(data.getInt16(48, true)).toBe(32767);
     });
     it('uploads FormData without manually setting a multipart boundary and preserves request ID', async () => {
-        const api = TestBed.inject(ShadowingApi); const pending = api.upload({ attemptId: '1', position: 1, segmentId: segment.id, requestId: 'same-request', mode: 'SHADOWING', playbackRate: 0.75, audio: new Blob(['test']) });
+        const api = TestBed.inject(ShadowingManagement); const pending = api.upload({ attemptId: '1', position: 1, segmentId: segment.id, requestId: 'same-request', mode: 'SHADOWING', playbackRate: 0.75, audio: new Blob(['test']) });
         const request = TestBed.inject(HttpTestingController).expectOne('https://api.example.test/api/shadowing/takes');
         expect(request.request.body instanceof FormData).toBeTrue(); expect(request.request.body.get('requestId')).toBe('same-request');
         expect(request.request.headers.has('Content-Type')).toBeFalse(); request.flush(take); expect(await pending).toEqual(take);
     });
     it('refuses external URLs before issuing an authenticated audio request', async () => {
-        await expectAsync(TestBed.inject(ShadowingApi).audio('https://evil.example/voice.wav')).toBeRejected();
+        await expectAsync(TestBed.inject(ShadowingManagement).audio('https://evil.example/voice.wav')).toBeRejected();
         TestBed.inject(HttpTestingController).expectNone('https://evil.example/voice.wav');
     });
 });
 
 describe('Shadowing lifecycle and replay integrity', () => {
-    let api: jasmine.SpyObj<ShadowingApi>; let recorder: AudioRecorder; let component: ShadowingActivityComponent;
+    let api: jasmine.SpyObj<ShadowingManagement>; let recorder: AudioRecorder; let component: ShadowingActivityComponent;
     beforeEach(() => {
-        api = jasmine.createSpyObj('ShadowingApi', ['exercise', 'takes', 'audio', 'upload']); recorder = new AudioRecorder();
+        api = jasmine.createSpyObj('ShadowingManagement', ['exercise', 'takes', 'audio', 'upload']); recorder = new AudioRecorder();
         component = new ShadowingActivityComponent(api, recorder); component.attemptId = '1'; component.position = 1;
         component.exercise = exercise; component.segment = segment;
     });
@@ -88,13 +88,13 @@ describe('Shadowing lifecycle and replay integrity', () => {
 
 describe('Private recording playback lifecycle', () => {
     it('does not create an audio URL after navigating away while downloading', async () => {
-        const api = jasmine.createSpyObj<ShadowingApi>('api', ['audio']); let resolve!: (blob: Blob) => void;
+        const api = jasmine.createSpyObj<ShadowingManagement>('api', ['audio']); let resolve!: (blob: Blob) => void;
         api.audio.and.returnValue(new Promise(value => resolve = value)); const component = new RecordingListComponent(api);
         const create = spyOn(URL, 'createObjectURL'); const play = component.play(take); component.ngOnDestroy(); resolve(new Blob(['voice'])); await play;
         expect(create).not.toHaveBeenCalled();
     });
     it('polls pending assessment results and stops polling after destruction', fakeAsync(() => {
-        const api = jasmine.createSpyObj<ShadowingApi>('api', ['assessment']); const component = new RecordingListComponent(api);
+        const api = jasmine.createSpyObj<ShadowingManagement>('api', ['assessment']); const component = new RecordingListComponent(api);
         component.takes = [{ ...take, assessment: { id: 'job', takeId: take.id, status: 'QUEUED', errorCode: null, scores: null, updatedAt: take.createdAt } }];
         api.assessment.and.resolveTo({ ...component.takes[0].assessment!, status: 'SUCCEEDED' }); component.ngOnInit(); tick(2600);
         expect(component.takes[0].assessment?.status).toBe('SUCCEEDED'); component.ngOnDestroy(); tick(5000); expect(api.assessment).toHaveBeenCalledTimes(1);

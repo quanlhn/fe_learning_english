@@ -1,8 +1,8 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Answer, Attempt, Feedback, Question, ReviewQuestion, ReviewResponse, ReviewSession, Submission, SubmitRequest } from '../../common/models/learning-api.model';
-import { LearningApi } from '../../data/services/learner/learning-api.service';
-import { ReviewApi } from '../../data/services/learner/review-api.service';
+import { LearningManagement } from '../../data/management/learning-management';
+import { ReviewManagement } from '../../data/management/review-management';
 import { PendingOperation } from '../../core/state/pending-operation';
 import { PageController } from '../../lib/components/learner/page-controller';
 import { UI } from '../../lib/components/learner/shared-ui';
@@ -29,7 +29,7 @@ export class PracticeComponent extends PageController implements OnInit {
     nextDueAt: string | null = null;
     evidenceWrong = false;
     segmentWrong = false;
-    constructor(private router: Router, private learning: LearningApi, private reviews: ReviewApi, private recent: RecentActivityService) { super(); }
+    constructor(private router: Router, private learning: LearningManagement, private reviews: ReviewManagement, private recent: RecentActivityService) { super(); }
     ngOnInit() { void this.load(); }
     load() {
         return this.loadTask(async () => {

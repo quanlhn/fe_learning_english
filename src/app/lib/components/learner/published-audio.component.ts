@@ -1,7 +1,5 @@
 import { Component, Input, OnChanges, OnDestroy } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
-import { AppConfig } from '../../../core/config/app.config';
+import { LearningManagement } from '../../../data/management/learning-management';
 
 @Component({ selector: 'app-published-audio', standalone: true, template: `
 @if (loading) { <p role="status">Đang tải audio…</p> }
@@ -11,14 +9,13 @@ import { AppConfig } from '../../../core/config/app.config';
 export class PublishedAudioComponent implements OnChanges, OnDestroy {
     @Input({ required: true }) path!: string;
     url = ''; loading = false; error = false; private generation = 0; private destroyed = false;
-    constructor(private http: HttpClient, private config: AppConfig) { }
+    constructor(private learning: LearningManagement) { }
     ngOnChanges() { void this.load(); }
     async load() {
         const generation = ++this.generation; this.loading = true; this.error = false;
         if (this.url) URL.revokeObjectURL(this.url); this.url = '';
         try {
-            if (!/^\/api\/learning\/media\/[a-f0-9-]{36}$/.test(this.path)) throw new Error('Invalid media path');
-            const blob = await firstValueFrom(this.http.get(this.config.getDomain() + this.path, { responseType: 'blob' }));
+            const blob = await this.learning.audio(this.path);
             if (!this.destroyed && generation === this.generation) this.url = URL.createObjectURL(blob);
         } catch { if (!this.destroyed && generation === this.generation) this.error = true; }
         finally { if (generation === this.generation) this.loading = false; }

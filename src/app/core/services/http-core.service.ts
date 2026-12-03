@@ -1,5 +1,5 @@
-import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Injectable, Injector } from '@angular/core';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { map } from 'rxjs/operators';
 import { AuthTokenService } from '../auth/auth-token.service';
 import { HandleHttp } from './handle-http.service';
@@ -10,10 +10,22 @@ export class HttpCore {
 	optionsConfig: any;
 
 	constructor(
-		private authTokenService: AuthTokenService,
-		private handleHttp: HandleHttp,
 		private http: HttpClient,
+		private injector: Injector,
 	) {}
+
+	// Legacy helpers are resolved only for legacy calls. Current API authentication
+	// and 401 handling belong to ServiceInterceptor; callers retain HTTP errors.
+	private get authTokenService() { return this.injector.get(AuthTokenService); }
+	private get handleHttp() { return this.injector.get(HandleHttp); }
+
+	request<T>(method: string, url: string, body?: unknown, params?: HttpParams): Promise<T> {
+		return firstValueFrom(this.http.request<T>(method, url, { body, params }));
+	}
+
+	blob(url: string): Promise<Blob> {
+		return firstValueFrom(this.http.get(url, { responseType: 'blob' }));
+	}
 
 	async GET_FIle(url: string, options?: any): Promise<any> {
 		try {

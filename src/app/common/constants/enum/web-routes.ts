@@ -1,6 +1,6 @@
 export enum WebRoutes {
     Auth = 'auth',
-    Login = 'login',
+    Login = 'auth/login',
     Register = 'register',
     ForgotPassword = 'forgot-password',
 

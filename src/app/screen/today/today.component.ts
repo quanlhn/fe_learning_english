@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { Attempt, DueSummary, ReviewSession } from '../../common/models/learning-api.model';
 import { LearnerSession } from '../../core/auth/learner-session.service';
-import { LearningApi } from '../../data/services/learner/learning-api.service';
-import { ReviewApi } from '../../data/services/learner/review-api.service';
-import { AccountApi } from '../../data/services/learner/account-api.service';
+import { LearningManagement } from '../../data/management/learning-management';
+import { ReviewManagement } from '../../data/management/review-management';
+import { AccountManagement } from '../../data/management/account-management';
 import { optionalResource } from '../../data/services/learner/api-client.service';
 import { UI } from '../../lib/components/learner/shared-ui';
 import { PageController } from '../../lib/components/learner/page-controller';
@@ -14,7 +14,7 @@ export class TodayComponent extends PageController implements OnInit {
     summary?: DueSummary;
     review: ReviewSession | null = null;
     readonly areas = AREAS;
-    constructor(public session: LearnerSession, private learning: LearningApi, private reviews: ReviewApi, private accounts: AccountApi) { super(); }
+    constructor(public session: LearnerSession, private learning: LearningManagement, private reviews: ReviewManagement, private accounts: AccountManagement) { super(); }
     ngOnInit() { void this.load(); }
     load() {
         return this.loadTask(async () => {

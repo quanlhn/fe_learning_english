@@ -1,3 +1,4 @@
+import { LEARNER_SESSION_KEY } from '../../../core/auth/learner-session.service';
 import { TestBed } from '@angular/core/testing';
 import { HTTP_INTERCEPTORS, HttpClient } from '@angular/common/http';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
@@ -14,6 +15,8 @@ import { LearnerSession } from '../../../core/auth/learner-session.service';
 import { Authentication, MatchConfig, TelegramSchedule } from '../../../common/models/learning-api.model';
 export const testAuth: Authentication = { account: { id: 'account', email: 'learner@example.com', defaultLevel: 'B2', areaLevels: {}, effectiveLevels: {}, levelConfigured: true }, accessToken: 'unit-test-token', tokenType: 'Bearer', nextStep: 'TODAY', expiresIn: 3600, expiresAt: '2099-01-01T00:00:00Z' };
 describe('Learner API contracts', () => {
+    beforeEach(() => localStorage.removeItem(LEARNER_SESSION_KEY));
+    afterEach(() => localStorage.removeItem(LEARNER_SESSION_KEY));
     let http: HttpTestingController;
     let account: AccountApi;
     let learning: LearningApi;

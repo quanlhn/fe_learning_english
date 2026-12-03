@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ShadowingTakePage } from '../../common/models/shadowing.model';
-import { ShadowingApi } from '../../data/services/learner/shadowing-api.service';
+import { ShadowingManagement } from '../../data/management/shadowing-management';
 import { UI } from '../../lib/components/learner/shared-ui';
 import { PageController } from '../../lib/components/learner/page-controller';
 import { RecordingListComponent } from '../../lib/components/learner/recording-list.component';
@@ -20,7 +20,7 @@ import { RecordingListComponent } from '../../lib/components/learner/recording-l
 }` })
 export class RecordingsComponent extends PageController implements OnInit {
     data?: ShadowingTakePage; page = 0;
-    constructor(private api: ShadowingApi) { super(); }
+    constructor(private api: ShadowingManagement) { super(); }
     ngOnInit() { void this.load(); }
     load(page = 0) { return this.loadTask(async () => { const data = await this.api.takes(undefined, page); this.page = page; this.data = data; }); }
 }
