@@ -65,7 +65,7 @@
 }</div>
 </ng-template>
   </fieldset>
-  <div class="actions mt-4">
+  <div class="actions mt-1">
 <button type="button" class="btn btn-primary" [disabled]="(!valid && !retryPending) || disabled || busy || recording" (click)="retryPending ? answerSubmit.emit(answer) : submit()">{{ busy ? 'Đang gửi…' : retryPending ? 'Thử gửi lại đáp án đã gửi' : question.type === 'SELF_RECORDING' ? 'Hoàn thành' : 'Kiểm tra' }}</button>
 <ng-content />
 </div>
