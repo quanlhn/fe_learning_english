@@ -9,6 +9,7 @@ export class TelegramManagement {
     disconnect(...args: Parameters<TelegramApi['disconnect']>): ReturnType<TelegramApi['disconnect']> { return this.service.disconnect(...args); }
     save(...args: Parameters<TelegramApi['save']>): ReturnType<TelegramApi['save']> { return this.service.save(...args); }
     pause(...args: Parameters<TelegramApi['pause']>): ReturnType<TelegramApi['pause']> { return this.service.pause(...args); }
+    statistics(...args: Parameters<TelegramApi['statistics']>): ReturnType<TelegramApi['statistics']> { return this.service.statistics(...args); }
     history(...args: Parameters<TelegramApi['history']>): ReturnType<TelegramApi['history']> { return this.service.history(...args); }
     delivery(...args: Parameters<TelegramApi['delivery']>): ReturnType<TelegramApi['delivery']> { return this.service.delivery(...args); }
 }

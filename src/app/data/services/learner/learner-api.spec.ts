@@ -85,6 +85,7 @@ describe('Learner API contracts', () => {
         { name: 'disconnect', method: 'DELETE', path: '/api/telegram/link', call: () => telegram.disconnect() },
         { name: 'schedule', method: 'PUT', path: '/api/telegram/schedule', call: () => telegram.save(schedule), body: schedule },
         { name: 'pause', method: 'POST', path: '/api/telegram/schedule/pause', call: () => telegram.pause() },
+        { name: 'Telegram statistics', method: 'GET', path: '/api/telegram/statistics', call: () => telegram.statistics() },
         { name: 'deliveries', method: 'GET', path: '/api/telegram/deliveries', call: () => telegram.history(1), query: { page: '1', size: '12' } },
         { name: 'delivery', method: 'GET', path: `/api/telegram/deliveries/${uuid}`, call: () => telegram.delivery(uuid) },
     ];

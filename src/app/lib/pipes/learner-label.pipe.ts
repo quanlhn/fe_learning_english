@@ -16,6 +16,7 @@ export const LABELS: Record<string, string> = {
     GRADED: 'Đã chấm', SENT: 'Đã gửi', FAILED: 'Gửi thất bại', UNCERTAIN: 'Chưa xác nhận gửi', PENDING: 'Đang chờ', CANCELLED: 'Đã hủy',
     ACKNOWLEDGEMENT_UNKNOWN: 'Chưa rõ Telegram đã nhận tin hay chưa', DELIVERY_STOPPED: 'Lượt gửi đã dừng', INSUFFICIENT_NEW_CONTENT: 'Hết bài mới phù hợp',
     NO_MATCHING_DUE_ITEMS: 'Không có mục nào đến hạn ôn', PAUSED_OR_UNLINKED: 'Lịch đang tạm dừng hoặc đã ngắt liên kết', PROVIDER_REJECTED: 'Telegram từ chối tin nhắn', SCHEDULE_CHANGED: 'Lịch đã được đổi trước giờ gửi',
+    CONTENT_UNAVAILABLE: 'Không có câu phù hợp để gửi qua Telegram', AUDIO_UNAVAILABLE: 'Không gửi được phần nghe', PARTLY_SENT: 'Một số câu không gửi được', PROVIDER_UNREACHABLE: 'Mất kết nối tới Telegram quá 12 giờ', PREPARED: 'Đang gửi',
     MONDAY: 'Thứ Hai', TUESDAY: 'Thứ Ba', WEDNESDAY: 'Thứ Tư', THURSDAY: 'Thứ Năm', FRIDAY: 'Thứ Sáu', SATURDAY: 'Thứ Bảy', SUNDAY: 'Chủ nhật',
 };
 @Pipe({ name: 'learnerLabel', standalone: true })

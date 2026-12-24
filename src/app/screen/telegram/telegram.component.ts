@@ -1,6 +1,7 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
-import { TelegramLink, TelegramSchedule, TelegramSettings, Weekday } from '../../common/models/learning-api.model';
+import { TelegramLink, TelegramSchedule, TelegramSettings, TelegramStatistics, Weekday } from '../../common/models/learning-api.model';
 import { TelegramManagement } from '../../data/management/telegram-management';
+import { errorMessage, isMissing } from '../../data/services/learner/api-client.service';
 import { LearnerSession } from '../../core/auth/learner-session.service';
 import { UI } from '../../lib/components/learner/shared-ui';
 import { PageController } from '../../lib/components/learner/page-controller';
@@ -29,10 +30,25 @@ const ZONES = [
     { value: 'America/New_York', label: 'Mỹ, bờ Đông' },
     { value: 'America/Los_Angeles', label: 'Mỹ, bờ Tây' },
 ];
+/** Same commands and meaning as the bot's /help message. */
+const COMMANDS = [
+    { command: '/hoc', description: 'Lấy đề mới ngay, kể cả khi lịch đang tạm dừng. Chọn thêm được, ví dụ /hoc ngữ pháp C1 3.' },
+    { command: '/on', description: 'Ôn các mục đến hạn.' },
+    { command: '/de', description: 'Gửi lại câu chưa trả lời.' },
+    { command: '/thongke', description: 'Xem kết quả và chuỗi ngày học.' },
+    { command: '/lich', description: 'Xem lịch gửi bài.' },
+    { command: '/tamdung', description: 'Tạm dừng lịch.' },
+    { command: '/tieptuc', description: 'Bật lại lịch.' },
+    { command: '/help', description: 'Xem hướng dẫn trong bot.' },
+];
 @Component({ standalone: true, imports: [...UI], templateUrl: './telegram.component.html' })
 export class TelegramComponent extends PageController implements OnInit, OnDestroy {
     private readonly session = inject(LearnerSession);
     settings?: TelegramSettings;
+    statistics?: TelegramStatistics;
+    statisticsError = '';
+    botLink = '';
+    readonly commands = COMMANDS;
     challenge?: TelegramLink;
     linkExpired = false;
     confirmDisconnect = false;
@@ -47,13 +63,22 @@ export class TelegramComponent extends PageController implements OnInit, OnDestr
     }[] = (['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'] as Weekday[]).map(value => ({ value, selected: false }));
     schedule: TelegramSchedule = { daysOfWeek: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'], time: '20:30', timezone: 'Asia/Ho_Chi_Minh', area: 'VOCABULARY', level: this.session.account?.defaultLevel || 'B1', purpose: 'NEW_LEARNING', questionCount: 1, enabled: true };
     valid = true;
+    /** The bot cannot send the private recordings these two skills need. */
+    get webOnly(): boolean { return this.schedule.area === 'LISTENING' || this.schedule.area === 'PRONUNCIATION'; }
     private timer?: ReturnType<typeof setTimeout>;
     private disposed = false;
     constructor(private api: TelegramManagement) { super(); }
-    ngOnInit() { void this.load(); }
+    ngOnInit() { void this.load(); void this.loadStatistics(); }
     load() { return this.loadTask(async () => { const settings = await this.api.settings(); if (this.disposed)
-        return; this.settings = settings; if (settings.schedule)
+        return; this.show(settings); if (settings.schedule)
         this.schedule = { ...structuredClone(settings.schedule), time: settings.schedule.time.slice(0, 5) }; this.syncZones(); this.syncDays(); }); }
+    private show(settings: TelegramSettings) { this.settings = settings; this.botLink = /^\w{5,32}$/.test(settings.botUsername || '') ? 'https://t.me/' + settings.botUsername : ''; }
+    /** Kept apart from the form: the page still works with a server that has no statistics yet. */
+    async loadStatistics() {
+        this.statisticsError = '';
+        try { this.statistics = await this.api.statistics(); }
+        catch (error) { this.statisticsError = isMissing(error) ? '' : errorMessage(error); }
+    }
     private syncDays() { this.days = this.days.map(day => ({ ...day, selected: this.schedule.daysOfWeek.includes(day.value) })); this.changed(); }
     /** Keep a stored or device time zone that is not in the short list. */
     private syncZones() { this.zones = [...ZONES, ...[...new Set([this.schedule.timezone, Intl.DateTimeFormat().resolvedOptions().timeZone])].filter(zone => zone && !ZONES.some(item => item.value === zone)).map(value => ({ value, label: value.replace(/_/g, ' ') }))]; }
@@ -84,10 +109,10 @@ export class TelegramComponent extends PageController implements OnInit, OnDestr
                 const settings = await this.api.settings();
                 if (this.disposed)
                     return;
-                this.settings = settings;
+                this.show(settings);
                 if (settings.linked) {
                     this.challenge = undefined;
-                    this.notice = 'Đã liên kết Telegram. Giờ bạn có thể đặt lịch.';
+                    this.notice = 'Đã liên kết Telegram. Giờ bạn có thể đặt lịch, hoặc gõ /hoc trong bot để học ngay.';
                     return;
                 }
             }
@@ -97,8 +122,8 @@ export class TelegramComponent extends PageController implements OnInit, OnDestr
         }, 3000);
     }
     save() { if (!this.valid)
-        return Promise.resolve(); return this.action(async () => { const value = { ...this.schedule, time: this.schedule.time.slice(0, 5) + ':00' }; this.settings = await this.api.save(value); this.notice = 'Đã lưu lịch.'; }); }
-    pause() { return this.action(async () => { this.settings = await this.api.pause(); this.schedule.enabled = false; this.notice = 'Đã tạm dừng gửi bài.'; }); }
-    disconnect() { return this.action(async () => { await this.api.disconnect(); this.challenge = undefined; clearTimeout(this.timer); this.confirmDisconnect = false; this.settings = await this.api.settings(); this.notice = 'Đã ngắt liên kết. Kết quả cũ vẫn được giữ.'; }); }
+        return Promise.resolve(); return this.action(async () => { const value = { ...this.schedule, time: this.schedule.time.slice(0, 5) + ':00' }; this.show(await this.api.save(value)); this.notice = 'Đã lưu lịch.'; }); }
+    pause() { return this.action(async () => { this.show(await this.api.pause()); this.schedule.enabled = false; this.notice = 'Đã tạm dừng gửi bài.'; }); }
+    disconnect() { return this.action(async () => { await this.api.disconnect(); this.challenge = undefined; clearTimeout(this.timer); this.confirmDisconnect = false; this.show(await this.api.settings()); this.notice = 'Đã ngắt liên kết. Kết quả cũ vẫn được giữ.'; }); }
     ngOnDestroy() { this.disposed = true; clearTimeout(this.timer); }
 }

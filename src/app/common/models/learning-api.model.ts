@@ -385,6 +385,20 @@ export interface TelegramLink {
     deepLink: string;
     expiresAt: string;
 }
+export interface TelegramStatistics {
+    timezone: string;
+    gradedDeliveries: number;
+    answeredQuestions: number;
+    correctAnswers: number;
+    currentStreakDays: number;
+    longestStreakDays: number;
+    practisedToday: boolean;
+    lastSevenDays: {
+        date: string;
+        questions: number;
+        correct: number;
+    }[];
+}
 export interface TelegramAnswer {
     position: number;
     questionVersionId: string;

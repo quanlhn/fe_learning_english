@@ -6,7 +6,7 @@
     <p>{{ delivery.purpose | learnerLabel }}, {{ delivery.scheduledAt | date: 'HH:mm dd/MM/yyyy' }}. {{ delivery.status | learnerLabel }}{{ delivery.reason ? ': ' + (delivery.reason | learnerLabel) : '' }}</p>
     @if (delivery.result) { <p class="score"><strong>{{ delivery.result.correctAnswers }}/{{ delivery.result.totalQuestions }}</strong> câu đúng</p> }
     @else {
-      <p class="muted">Chưa có kết quả. Nếu bot đã gửi câu hỏi, hãy trả lời đúng tin nhắn đó trong Telegram.</p>
+      <p class="muted">Chưa có kết quả. Nếu bot đã gửi câu hỏi, hãy bấm nút hoặc nhắn đáp án trong Telegram. Gõ <code>/de</code> để bot gửi lại câu chưa trả lời.</p>
       <button type="button" class="btn btn-outline-primary" (click)="load()" [disabled]="loading">Cập nhật</button>
     }
   </section>

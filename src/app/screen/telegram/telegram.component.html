@@ -1,6 +1,6 @@
 <app-page-header
 	title="Telegram"
-	subtitle="Bot gửi câu hỏi vào giờ bạn chọn, bạn trả lời ngay trong khung chat."
+	subtitle="Bot gửi câu hỏi vào giờ bạn chọn, bạn bấm nút hoặc nhắn đáp án ngay trong khung chat."
 >
 	<a routerLink="/profile/history" class="btn btn-outline-primary"
 		>Bài đã gửi</a
@@ -119,6 +119,13 @@
 							</select>
 						</app-field>
 					</div>
+					@if (webOnly) {
+						<p class="alert alert-warning" role="status">
+							Phần Nghe và Phát âm hiện chỉ học được trên web, vì bot chưa gửi
+							được bản ghi âm. Bạn vẫn lưu được lịch này, nhưng nên chọn kỹ năng
+							khác để nhận bài.
+						</p>
+					}
 					<label class="mb-3 d-block">
 						<input
 							type="checkbox"
@@ -164,13 +171,24 @@
 					<p class="muted">
 						Liên kết từ {{ settings.linkedAt | date: "dd/MM/yyyy" }}
 					</p>
-					<button
-						class="btn btn-outline-danger"
-						[disabled]="busy"
-						(click)="confirmDisconnect = true"
-					>
-						Ngắt liên kết
-					</button>
+					<div class="actions">
+						@if (botLink) {
+							<a
+								class="btn btn-outline-primary"
+								[href]="botLink"
+								target="_blank"
+								rel="noopener noreferrer"
+								>Mở bot</a
+							>
+						}
+						<button
+							class="btn btn-outline-danger"
+							[disabled]="busy"
+							(click)="confirmDisconnect = true"
+						>
+							Ngắt liên kết
+						</button>
+					</div>
 					@if (confirmDisconnect) {
 						<div class="mt-3" role="alert">
 							<p>Bot sẽ ngừng gửi bài. Kết quả đã chấm vẫn được giữ.</p>
@@ -227,16 +245,97 @@
 			<section class="surface mt-4">
 				<h2>Cách trả lời</h2>
 				<p>
-					Trả lời (Reply) đúng tin nhắn có câu hỏi: gửi <code>B</code> nếu là trắc nghiệm,
-					gửi <code>made</code> nếu là điền từ.
+					Câu trắc nghiệm: bấm nút A, B, C hoặc D dưới câu hỏi. Câu khác: nhắn
+					đáp án, ví dụ <code>made</code>. Không cần Reply nếu đề vừa gửi trong
+					24 giờ; đề cũ hơn thì Reply tin câu hỏi hoặc gõ <code>/de</code>.
 				</p>
-				<p>Nếu tin có nhiều câu, viết mỗi dòng một đáp án:</p>
+				<p>
+					Đề nhiều câu được trả lời từng câu, đủ câu bot mới chấm. Khi nhắn
+					chữ, thêm số câu ở trước:
+				</p>
 				<pre>{{ sample }}</pre>
 				<p class="muted">
-					Câu sai sẽ tự vào Ôn tập. Hôm nào không có bài phù hợp, bot sẽ không
-					gửi.
+					Câu sai sẽ tự vào Ôn tập. Thiếu bài phù hợp thì bot gửi số câu đang
+					có, hoặc báo lý do.
 				</p>
+			</section>
+			<section class="surface mt-4">
+				<h2>Lệnh trong khung chat</h2>
+				<dl class="command-list">
+					@for (item of commands; track item.command) {
+						<div>
+							<dt><code>{{ item.command }}</code></dt>
+							<dd>{{ item.description }}</dd>
+						</div>
+					}
+				</dl>
 			</section>
 		</div>
 	</div>
+	@if (statisticsError) {
+		<app-page-state [error]="statisticsError" (retry)="loadStatistics()" />
+	}
+	@if (statistics) {
+		<section class="surface mt-4">
+			<h2>Kết quả học qua Telegram</h2>
+			@if (statistics.gradedDeliveries) {
+				<dl class="metric-row">
+					<div>
+						<dt>Chuỗi ngày học</dt>
+						<dd>{{ statistics.currentStreakDays }} ngày</dd>
+					</div>
+					<div>
+						<dt>Chuỗi dài nhất</dt>
+						<dd>{{ statistics.longestStreakDays }} ngày</dd>
+					</div>
+					<div>
+						<dt>Đề đã làm</dt>
+						<dd>{{ statistics.gradedDeliveries }}</dd>
+					</div>
+					<div>
+						<dt>Câu đúng</dt>
+						<dd>
+							{{ statistics.correctAnswers }}/{{ statistics.answeredQuestions }}
+						</dd>
+					</div>
+				</dl>
+				@if (statistics.currentStreakDays && !statistics.practisedToday) {
+					<p>Hôm nay chưa làm đề nào. Làm một đề để giữ chuỗi.</p>
+				}
+				<div class="table-scroll">
+					<table class="data-table">
+						<caption class="visually-hidden">
+							7 ngày gần nhất
+						</caption>
+						<thead>
+							<tr>
+								<th scope="col">Ngày</th>
+								<th scope="col">Đã trả lời</th>
+								<th scope="col">Đúng</th>
+							</tr>
+						</thead>
+						<tbody>
+							@for (day of statistics.lastSevenDays; track day.date) {
+								<tr>
+									<td>{{ day.date | date: "dd/MM" }}</td>
+									@if (day.questions) {
+										<td>{{ day.questions }} câu</td>
+										<td>{{ day.correct }} câu</td>
+									} @else {
+										<td class="muted" colspan="2">Không làm</td>
+									}
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+				<p class="muted mt-3">Ngày tính theo múi giờ {{ statistics.timezone }}.</p>
+			} @else {
+				<p class="muted">
+					Chưa có đề nào được chấm. Gõ <code>/hoc</code> trong bot để làm đề đầu
+					tiên.
+				</p>
+			}
+		</section>
+	}
 }
