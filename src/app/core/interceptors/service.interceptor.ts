@@ -16,7 +16,7 @@ export class ServiceInterceptor implements HttpInterceptor {
         return next.handle(request).pipe(catchError((error: unknown) => {
             if (ownApi && !publicAuth && error instanceof HttpErrorResponse && error.status === 401) {
                 const returnUrl = this.router.url;
-                this.session.clear();
+                this.session.clear(true);
                 if (!returnUrl.startsWith('/auth/'))
                     void this.router.navigate(['/auth/login'], { queryParams: { returnUrl } });
             }

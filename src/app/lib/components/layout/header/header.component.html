@@ -1,11 +1,41 @@
 <header class="learner-topbar">
-  <a routerLink="/today" class="brand">
-<span class="brand-mark" aria-hidden="true">e.</span> English Practice</a>
-  <div class="topbar-actions">
-@if (session.isAdmin) { <a routerLink="/admin/questions" class="btn btn-outline-primary">Quản trị</a> }
-<a routerLink="/profile" class="account-email">{{ session.account?.email }}</a>
-<button class="btn btn-outline-primary" [disabled]="busy" (click)="logout()">Đăng xuất</button>
-</div>
+  <a routerLink="/today" class="brand"><span class="brand-mark" aria-hidden="true">e.</span><span class="brand-name">English Practice</span></a>
+  @if (!focus) {
+    <nav class="main-nav" aria-label="Điều hướng chính">
+      @for (item of menuItems; track item.key) {
+        <a [routerLink]="item.url" routerLinkActive="active" ariaCurrentWhenActive="page">{{ item.label }}</a>
+      }
+    </nav>
+  }
+  <div class="account-menu" (keydown.escape)="close(true)">
+    <button #trigger type="button" class="avatar-button" aria-controls="account-panel" [attr.aria-expanded]="open" aria-label="Tài khoản" (click)="open = !open">
+      <img [src]="session.account | avatarSrc" alt="" width="40" height="40" />
+    </button>
+    @if (open) {
+      <div id="account-panel" class="account-panel">
+        <div class="account-summary">
+          <img [src]="session.account | avatarSrc" alt="" width="48" height="48" />
+          <div>
+            <span class="account-email">{{ session.account?.email }}</span>
+            <a routerLink="/profile" fragment="avatar" (click)="close()">Đổi avatar</a>
+          </div>
+        </div>
+        <nav aria-label="Tài khoản">
+          <a routerLink="/profile" (click)="close()">Hồ sơ và cấp độ</a>
+          <a routerLink="/profile/history" (click)="close()">Lịch sử</a>
+          <a routerLink="/profile/recordings" (click)="close()">Bản thu của tôi</a>
+          <a routerLink="/profile/telegram" (click)="close()">Telegram</a>
+        </nav>
+        @if (session.isAdmin) {
+          <nav aria-label="Quản trị nội dung">
+            <span class="panel-label">Quản trị</span>
+            <a routerLink="/admin/questions" (click)="close()">Câu hỏi và duyệt bài</a>
+            <a routerLink="/admin/lessons" (click)="close()">Ghép và xuất bản bài học</a>
+            <a routerLink="/admin/accounts" (click)="close()">Tài khoản quản trị</a>
+          </nav>
+        }
+        <button type="button" class="logout-button" [disabled]="busy" (click)="logout()">{{ busy ? 'Đang đăng xuất…' : 'Đăng xuất' }}</button>
+      </div>
+    }
+  </div>
 </header>
-@if (error) { <div class="logout-error" role="alert">{{ error }}</div>
-}

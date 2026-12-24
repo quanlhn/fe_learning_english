@@ -24,17 +24,6 @@ body {
   font-family: Roboto, sans-serif;
 }
 
-p {
-  font-size: 14px;
-  font-weight: 400 !important;
-}
-
-li {
-  font-size: 14px !important;
-}
-
-
-
 ::placeholder {
   color: #8f9bb3;
 }
@@ -242,10 +231,7 @@ input:checked+.slider:before {
 }
 
 a {
-  font-size: 14px;
   cursor: pointer;
-  text-decoration: none;
-  color: #1890ff;
 }
 
 .vali-text-false {
@@ -281,8 +267,8 @@ a {
 }
 
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 12px;
+  height: 12px;
   background-color: transparent;
 }
 
@@ -291,13 +277,12 @@ a {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d6d6d6;
+  background: #b4bfca;
   border-radius: 8px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3eaffa;
-  cursor: pointer;
+  background: #8b9aab;
 }
 
 .layout-size {

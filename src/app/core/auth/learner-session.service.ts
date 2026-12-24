@@ -27,11 +27,13 @@ export class LearnerSession {
     private currentAccount: Account | null = null;
     private accessToken = '';
     private expiresAt = 0;
+    /** True when the last session ended by expiry or revocation instead of a logout; the login page explains it. */
+    expired = false;
     constructor(private recent: RecentActivityService, @Inject(DOCUMENT) private document: Document) { this.restore(); }
     get account(): Account | null { return this.currentAccount; }
     set account(value: Account | null) { this.currentAccount = value; this.persist(); }
     get token(): string {
-        if (this.accessToken && Date.now() >= this.expiresAt) this.clear();
+        if (this.accessToken && Date.now() >= this.expiresAt) this.clear(true);
         return this.accessToken;
     }
     get authenticated(): boolean { return !!this.token; }
@@ -45,7 +47,8 @@ export class LearnerSession {
         this.currentAccount = auth.account;
         this.persist();
     }
-    clear(): void {
+    clear(expired = false): void {
+        this.expired = expired;
         this.accessToken = ''; this.expiresAt = 0; this.currentAccount = null; this.recent.clear();
         try { this.document.defaultView?.localStorage.removeItem(LEARNER_SESSION_KEY); } catch { /* Storage can be disabled. */ }
     }
@@ -64,7 +67,7 @@ export class LearnerSession {
             const saved = JSON.parse(raw);
             if (!saved || typeof saved.accessToken !== 'string' || !saved.accessToken.trim()
                 || typeof saved.expiresAt !== 'number' || !Number.isFinite(saved.expiresAt)
-                || saved.expiresAt <= Date.now() || !validAccount(saved.account)) { this.clear(); return; }
+                || saved.expiresAt <= Date.now() || !validAccount(saved.account)) { this.clear(typeof saved?.expiresAt === 'number' && saved.expiresAt <= Date.now()); return; }
             this.accessToken = saved.accessToken;
             this.expiresAt = saved.expiresAt;
             this.currentAccount = saved.account;

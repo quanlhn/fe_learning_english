@@ -6,6 +6,8 @@ import {
 } from '@angular/core';
 import { ApplicationComponent } from './application.component';
 import { ApplicationRouting } from './application.routes';
+import { TitleStrategy } from '@angular/router';
+import { PageTitleStrategy } from './core/services/page-title.strategy';
 import {
 	HTTP_INTERCEPTORS,
 	HttpClient,
@@ -59,6 +61,7 @@ const ANGULAR_LIB = [
 	providers: [
 		AppConfig,
 		AuthGuard,
+		{ provide: TitleStrategy, useClass: PageTitleStrategy },
 		{
 			provide: APP_INITIALIZER, // ✅ dùng lại cách cũ
 			useFactory: initializeAppliance,

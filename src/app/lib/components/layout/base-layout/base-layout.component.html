@@ -1,8 +1,16 @@
-<div class="learner-layout">
-<a class="skip-link" href="#main-content">Đến nội dung chính</a>
-<app-header />
-<app-sidebar [menuItems]="menu" />
-<main id="main-content" class="learner-main" tabindex="-1">
-<router-outlet />
-</main>
+<div class="learner-layout" [class.focus-mode]="focus">
+  <a class="skip-link" href="#main-content" (click)="skip($event)">Đến nội dung chính</a>
+  <app-header [menuItems]="menu" [focus]="focus" />
+  <main #main id="main-content" class="learner-main" tabindex="-1">
+    <router-outlet />
+  </main>
+  @if (!focus) {
+    <nav class="bottom-nav" aria-label="Điều hướng chính trên điện thoại">
+      @for (item of menu; track item.key) {
+        <a [routerLink]="item.url" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <app-nav-icon [name]="item.key" />{{ item.label }}
+        </a>
+      }
+    </nav>
+  }
 </div>

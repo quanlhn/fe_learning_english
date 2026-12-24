@@ -1,17 +1,26 @@
 // Shared controls extend the existing Bootstrap variants.
-.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:36px; height:auto; padding:8px 16px; border-radius:8px; font:400 14px/1.4 Roboto,sans-serif; text-decoration:none; white-space:normal; }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; height:auto; padding:9px 18px; border-radius:8px; font:500 16px/1.4 Roboto,sans-serif; text-decoration:none; white-space:normal; }
 .btn:disabled,.btn.disabled { opacity:.55; cursor:not-allowed; }
-.btn:focus-visible,a:focus-visible,button:focus-visible { outline:3px solid #88bda9; outline-offset:3px; }
-.btn-primary { --bs-btn-color:#fff; --bs-btn-bg:#147657; --bs-btn-border-color:#147657; --bs-btn-hover-bg:#0e6046; --bs-btn-hover-border-color:#0e6046; --bs-btn-active-bg:#0e6046; --bs-btn-disabled-bg:#147657; --bs-btn-disabled-border-color:#147657; }
-.btn-outline-primary { --bs-btn-color:#147657; --bs-btn-border-color:#b7d4c8; --bs-btn-hover-bg:#eaf6f0; --bs-btn-hover-color:#0e6046; --bs-btn-hover-border-color:#147657; --bs-btn-active-bg:#eaf6f0; --bs-btn-active-color:#0e6046; }
-.form-control,.form-select { min-height:40px; height:auto; border:1px solid #d7dfe7; border-radius:8px; padding:9px 12px; font:400 14px/1.5 Roboto,sans-serif; color:#253447; background-color:#fff; }
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,[tabindex]:focus-visible { outline:3px solid #0f6b4f; outline-offset:2px; }
+.btn:focus-visible { outline:3px solid #0f6b4f; outline-offset:2px; box-shadow:none; }
+.btn-primary { --bs-btn-color:#fff; --bs-btn-bg:#0f6b4f; --bs-btn-border-color:#0f6b4f; --bs-btn-hover-color:#fff; --bs-btn-hover-bg:#0a5039; --bs-btn-hover-border-color:#0a5039; --bs-btn-active-color:#fff; --bs-btn-active-bg:#0a5039; --bs-btn-active-border-color:#0a5039; --bs-btn-disabled-color:#fff; --bs-btn-disabled-bg:#0f6b4f; --bs-btn-disabled-border-color:#0f6b4f; }
+.btn-outline-primary { --bs-btn-color:#0f6b4f; --bs-btn-bg:#fff; --bs-btn-border-color:#7fb3a0; --bs-btn-hover-bg:#e3f2ec; --bs-btn-hover-color:#0a5039; --bs-btn-hover-border-color:#0f6b4f; --bs-btn-active-bg:#e3f2ec; --bs-btn-active-color:#0a5039; --bs-btn-active-border-color:#0f6b4f; --bs-btn-disabled-color:#0f6b4f; --bs-btn-disabled-border-color:#7fb3a0; }
+.btn-danger { --bs-btn-bg:#b3261e; --bs-btn-border-color:#b3261e; --bs-btn-hover-bg:#8c1d17; --bs-btn-hover-border-color:#8c1d17; }
+.btn-outline-danger { --bs-btn-color:#b3261e; --bs-btn-bg:#fff; --bs-btn-border-color:#dd9a95; --bs-btn-hover-bg:#fdeceb; --bs-btn-hover-color:#8c1d17; --bs-btn-hover-border-color:#b3261e; --bs-btn-disabled-color:#b3261e; --bs-btn-disabled-border-color:#dd9a95; }
+.btn-link,.btn-quiet { --bs-btn-color:#0f6b4f; --bs-btn-hover-color:#0a5039; --bs-btn-active-color:#0a5039; text-decoration:underline; text-underline-offset:3px; padding-inline:12px; }
+.btn-quiet { background:none; border-color:transparent; } .btn-quiet:hover { background:#e3f2ec; }
+.btn-large { min-height:52px; padding-inline:28px; font-size:17px; }
+.form-control,.form-select { min-height:46px; height:auto; border:1px solid #8b9aab; border-radius:8px; padding:9px 12px; font:400 16px/1.5 Roboto,sans-serif; color:#1f2d3a; background-color:#fff; }
 .form-select { padding-right:36px; } textarea.form-control { min-height:96px; resize:vertical; }
-.form-control:focus,.form-select:focus { border-color:#147657; box-shadow:0 0 0 3px #14765718; outline:0; }
-.form-control:disabled,.form-select:disabled { background:#f1f5f9; color:#64748b; }
-.form-control.is-invalid,.form-select.is-invalid { border-color:#dc3545; }
-.field { display:grid; gap:7px; margin-bottom:20px; } .field label { font-weight:400; color:#344256; }
-.field-error { display:block; font-size:14px; color:#b42338; margin:4px 0; }
-.password-field { position:relative; } .password-field input { padding-right:60px; } .password-toggle { position:absolute; right:8px; top:8px; background:none; border:0; padding:3px 8px; color:#147657; }
+.form-control:focus,.form-select:focus { border-color:#0f6b4f; box-shadow:0 0 0 3px #0f6b4f40; outline:0; }
+.form-control:disabled,.form-select:disabled { background:#eef2f5; color:#55647a; }
+.form-control[readonly] { background:#f3f6f8; }
+.form-control.is-invalid,.form-select.is-invalid { border-color:#b3261e; }
+.field { display:grid; align-content:start; gap:6px; margin-bottom:20px; } .field label { font-weight:500; color:#1f2d3a; } .field small { font-size:15px; }
+.field-error { display:block; font-size:15px; color:#b3261e; margin:4px 0; }
+.password-field { position:relative; } .password-field input { padding-right:68px; } .password-toggle { position:absolute; right:2px; top:1px; min-width:52px; min-height:44px; background:none; border:0; padding:3px 8px; color:#0f6b4f; }
 .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 20px; }
-.actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:20px; }
+.actions + p,.table-scroll + p { margin-top:14px; }
+.page-heading .actions,.public-nav .actions,.alert .actions { margin-top:0; }
 @media(max-width:600px) { .form-grid { grid-template-columns:1fr; } }
