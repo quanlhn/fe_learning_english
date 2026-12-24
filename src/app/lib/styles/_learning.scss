@@ -268,6 +268,9 @@ button.back-link { padding-left: 0; }
 .command-list dt { font-weight: 400; }
 .command-list dd { margin: 0; }
 .weekday-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 20px; }
+.time-list { display: flex; flex-wrap: wrap; gap: 8px 12px; list-style: none; margin: 8px 0 20px; padding: 0; }
+.time-list li { display: flex; align-items: center; gap: 4px; }
+.time-list .form-control { width: 132px; }
 .weekday-list label { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; }
 input[type='checkbox'], input[type='radio']:not(.visually-hidden) { width: 20px; height: 20px; accent-color: var(--brand); }
 

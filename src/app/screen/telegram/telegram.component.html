@@ -39,19 +39,46 @@
 							>
 						}
 					</div>
+					<span id="times-label">Giờ gửi mỗi ngày</span>
+					<ul class="time-list" aria-labelledby="times-label">
+						@for (time of schedule.times; track $index) {
+							<li>
+								<input
+									[id]="'telegram-time-' + $index"
+									class="form-control"
+									type="time"
+									[name]="'time-' + $index"
+									step="60"
+									[ngModel]="time"
+									(ngModelChange)="setTime($index, $event)"
+									[attr.aria-label]="'Giờ gửi ' + ($index + 1)"
+									required
+								/>
+								@if (schedule.times.length > 1) {
+									<button
+										type="button"
+										class="btn btn-link"
+										(click)="removeTime($index)"
+										[attr.aria-label]="'Bỏ giờ gửi ' + ($index + 1)"
+									>
+										Bỏ
+									</button>
+								}
+							</li>
+						}
+						@if (schedule.times.length < maxTimes) {
+							<li>
+								<button
+									type="button"
+									class="btn btn-outline-primary"
+									(click)="addTime()"
+								>
+									Thêm giờ
+								</button>
+							</li>
+						}
+					</ul>
 					<div class="form-grid">
-						<app-field label="Giờ gửi" inputId="telegram-time">
-							<input
-								id="telegram-time"
-								class="form-control"
-								type="time"
-								name="time"
-								step="60"
-								[(ngModel)]="schedule.time"
-								(ngModelChange)="changed()"
-								required
-							/>
-						</app-field>
 						<app-field
 							label="Múi giờ"
 							inputId="telegram-zone"
@@ -103,7 +130,11 @@
 								<option value="REVIEW">Ôn mục đến hạn</option>
 							</select>
 						</app-field>
-						<app-field label="Số câu mỗi lượt" inputId="telegram-count">
+						<app-field
+							label="Số câu mỗi lượt"
+							inputId="telegram-count"
+							hint="Mỗi câu là một tin nhắn riêng."
+						>
 							<select
 								id="telegram-count"
 								class="form-select"
@@ -118,7 +149,66 @@
 								}
 							</select>
 						</app-field>
+						<app-field
+							label="Nhắc khi chưa làm xong"
+							inputId="telegram-reminder"
+							hint="Mỗi đề theo lịch chỉ nhắc một lần."
+						>
+							<select
+								id="telegram-reminder"
+								class="form-select"
+								name="reminder"
+								[(ngModel)]="schedule.reminderMinutes"
+							>
+								<option [ngValue]="null">Không nhắc</option>
+								@for (reminder of reminders; track reminder.value) {
+									<option [ngValue]="reminder.value">
+										{{ reminder.label }}
+									</option>
+								}
+							</select>
+						</app-field>
 					</div>
+					<label class="mb-3 d-block">
+						<input
+							#quietBox
+							type="checkbox"
+							[checked]="schedule.quietFrom !== null"
+							(change)="toggleQuiet(quietBox.checked)"
+						/>
+						Đặt giờ yên lặng</label
+					>
+					@if (schedule.quietFrom !== null) {
+						<div class="form-grid">
+							<app-field label="Yên lặng từ" inputId="telegram-quiet-from">
+								<input
+									id="telegram-quiet-from"
+									class="form-control"
+									type="time"
+									name="quietFrom"
+									step="60"
+									[(ngModel)]="schedule.quietFrom"
+									(ngModelChange)="changed()"
+								/>
+							</app-field>
+							<app-field label="Đến" inputId="telegram-quiet-to">
+								<input
+									id="telegram-quiet-to"
+									class="form-control"
+									type="time"
+									name="quietTo"
+									step="60"
+									[(ngModel)]="schedule.quietTo"
+									(ngModelChange)="changed()"
+								/>
+							</app-field>
+						</div>
+						<p class="muted">
+							Trong khoảng này bot không tự gửi bài hay nhắc, tin đến hạn sẽ đợi
+							tới khi hết giờ yên lặng. Lệnh và đáp án của bạn vẫn được trả lời
+							ngay.
+						</p>
+					}
 					@if (webOnly) {
 						<p class="alert alert-warning" role="status">
 							Phần Nghe và Phát âm hiện chỉ học được trên web, vì bot chưa gửi
@@ -134,10 +224,8 @@
 						/>
 						Bật lịch gửi</label
 					>
-					@if (!valid) {
-						<p class="field-error">
-							Hãy chọn ít nhất một ngày và giờ gửi.
-						</p>
+					@if (problem) {
+						<p class="field-error" role="alert">{{ problem }}</p>
 					}
 					<div class="actions">
 						<button class="btn btn-primary" [disabled]="!valid || busy">

@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { TelegramSettings, TelegramStatistics } from '../../common/models/learning-api.model';
+import { TelegramSettings, TelegramStatistics, Weekday } from '../../common/models/learning-api.model';
 import { TelegramManagement } from '../../data/management/telegram-management';
 import { ApiFailure } from '../../data/services/learner/api-client.service';
-import { TelegramComponent } from './telegram.component';
+import { ScheduleForm, scheduleProblem, TelegramComponent } from './telegram.component';
 describe('Telegram page', () => {
     const settings: TelegramSettings = { available: true, linked: true, botUsername: 'learn_test_bot', telegramUsername: 'mai', linkedAt: '2030-01-01T00:00:00Z', schedule: null };
     const day = (date: string, questions: number, correct: number) => ({ date, questions, correct });
@@ -58,10 +58,49 @@ describe('Telegram page', () => {
         api.statistics.and.rejectWith(new ApiFailure(404, { title: 'Không tìm thấy.' }));
         let page = await open();
         expect(page.querySelector('.alert-danger')).toBeNull();
-        expect(page.querySelector('#telegram-time')).not.toBeNull();
+        expect(page.querySelector('#telegram-time-0')).not.toBeNull();
         api.statistics.and.rejectWith(new ApiFailure(500, { title: 'Máy chủ lỗi.' }));
         page = await open();
         expect(page.querySelector('.alert-danger')?.textContent).toContain('Thử lại');
-        expect(page.querySelector('#telegram-time')).not.toBeNull();
+        expect(page.querySelector('#telegram-time-0')).not.toBeNull();
+    });
+    const saved = { daysOfWeek: ['MONDAY'] as Weekday[], time: '07:00:00', times: ['07:00:00', '20:30:00'], timezone: 'Asia/Ho_Chi_Minh', area: 'GRAMMAR' as const, level: 'B2' as const, purpose: 'REVIEW' as const, questionCount: 7, enabled: true, reminderMinutes: 90, quietFrom: '22:00:00', quietTo: '06:30:00' };
+    it('shows and saves several times, the reminder and quiet hours', async () => {
+        api.settings.and.resolveTo({ ...settings, schedule: saved });
+        api.save.and.resolveTo(settings);
+        const page = await open();
+        const values = (selector: string) => [...page.querySelectorAll<HTMLInputElement>(selector)].map(input => input.value);
+        expect(values('.time-list input')).toEqual(['07:00', '20:30']);
+        expect(page.querySelector<HTMLSelectElement>('#telegram-reminder')!.selectedOptions[0].textContent).toContain('1 giờ 30 phút');
+        expect(page.querySelector<HTMLSelectElement>('#telegram-count')!.selectedOptions[0].textContent).toContain('7 câu');
+        expect([...values('#telegram-quiet-from'), ...values('#telegram-quiet-to')]).toEqual(['22:00', '06:30']);
+        page.querySelector<HTMLButtonElement>('.time-list li:last-child button')!.click();
+        fixture.componentInstance.setTime(2, '06:45');
+        await fixture.componentInstance.save();
+        expect(api.save).toHaveBeenCalledWith(jasmine.objectContaining({ time: '06:45', times: ['06:45', '07:00', '20:30'], reminderMinutes: 90, quietFrom: '22:00', quietTo: '06:30' }));
+    });
+    it('reads a schedule from a server that knows one time only', async () => {
+        const { times, reminderMinutes, quietFrom, quietTo, ...old } = saved;
+        api.settings.and.resolveTo({ ...settings, schedule: old });
+        const page = await open();
+        expect([...page.querySelectorAll<HTMLInputElement>('.time-list input')].map(input => input.value)).toEqual(['07:00']);
+        expect(page.querySelector('#telegram-quiet-from')).toBeNull();
+        expect(fixture.componentInstance.valid).toBeTrue();
+    });
+    it('explains what blocks saving', () => {
+        const problem = (change: Partial<ScheduleForm>) => scheduleProblem({ ...saved, times: ['07:00', '20:30'], quietFrom: '22:00', quietTo: '06:30', ...change });
+        expect(problem({})).toBe('');
+        expect(problem({ times: ['06:30', '21:59'] })).toBe('');
+        expect(problem({ quietFrom: null, quietTo: null, times: ['23:00'] })).toBe('');
+        expect(problem({ daysOfWeek: [] })).toContain('một ngày');
+        expect(problem({ times: [] })).toContain('giờ gửi');
+        expect(problem({ times: ['07:00', ''] })).toContain('để trống');
+        expect(problem({ times: ['07:00', '07:00'] })).toContain('trùng');
+        expect(problem({ times: ['07:00', '22:00', '03:00'] })).toContain('22:00, 03:00 nằm trong giờ yên lặng');
+        expect(problem({ quietFrom: '12:00', quietTo: '13:00', times: ['12:30'] })).toContain('12:30');
+        expect(problem({ quietTo: '' })).toContain('bắt đầu và kết thúc');
+        expect(problem({ quietTo: '22:00' })).toContain('khác nhau');
+        expect(problem({ questionCount: 11 })).not.toBe('');
+        expect(problem({ timezone: 'bad/zone' })).toContain('Múi giờ');
     });
 });

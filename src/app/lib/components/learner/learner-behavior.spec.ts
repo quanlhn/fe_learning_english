@@ -1,14 +1,14 @@
 import { LEARNER_SESSION_KEY } from '../../../core/auth/learner-session.service';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, provideRouter, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
-import { Authentication, Question, TelegramSchedule } from '../../../common/models/learning-api.model';
+import { Authentication, Question } from '../../../common/models/learning-api.model';
 import { LearnerSession, internalDestination } from '../../../core/auth/learner-session.service';
 import { AuthGuard } from '../../../core/guards/auth.guard';
 import { PendingOperation } from '../../../core/state/pending-operation';
 import { RecentActivityService } from '../../../core/state/recent-activity.service';
 import { QuestionComponent, answerValid } from './question.component';
 import { deadlineRemaining } from '../../../screen/play/room.component';
-import { scheduleValid } from '../../../screen/telegram/telegram.component';
+import { ScheduleForm, scheduleProblem } from '../../../screen/telegram/telegram.component';
 import { ApiFailure } from '../../../data/services/learner/api-client.service';
 const auth: Authentication = { account: { id: 'self', email: 'test@example.com', defaultLevel: 'B2', areaLevels: { READING: 'C1' }, effectiveLevels: { READING: 'C1' }, levelConfigured: true }, accessToken: 'fake', tokenType: 'Bearer', nextStep: 'TODAY', expiresIn: 60, expiresAt: '2099-01-01T00:00:00Z' };
 const question: Question = { position: 1, questionVersionId: 'version-1', type: 'READING_EVIDENCE', prompt: { instruction: 'Choose', text: 'A passage', options: [{ id: 'a', text: 'A' }], sentences: [{ id: 's1', text: 'Evidence' }], tiles: [{ id: 't1', text: 'made' }, { id: 't2', text: 'it' }], errorSegments: [{ id: 'e1', text: 'since' }] } };
@@ -97,9 +97,9 @@ describe('Server timeline and Telegram schedules', () => {
     afterEach(() => localStorage.removeItem(LEARNER_SESSION_KEY));
     it('uses elapsed local time from a server snapshot and clamps expired questions to zero', () => { expect(deadlineRemaining('2030-01-01T00:00:20Z', '2030-01-01T00:00:00Z', 100000, 105000)).toBe(15); expect(deadlineRemaining('2030-01-01T00:00:20Z', '2030-01-01T00:00:00Z', 100000, 125000)).toBe(0); });
     it('validates IANA timezone, whole-minute times and supported test sizes', () => {
-        const s: TelegramSchedule = { daysOfWeek: ['MONDAY'], time: '20:30', timezone: 'Asia/Ho_Chi_Minh', area: 'READING', level: 'B2', purpose: 'REVIEW', questionCount: 1, enabled: true };
-        expect(scheduleValid(s)).toBeTrue();
-        for (const invalid of [{ questionCount: 2 }, { daysOfWeek: [] }, { timezone: 'Not/AZone' }, { time: '20:30:01' }, { time: '25:30' }])
-            expect(scheduleValid({ ...s, ...invalid })).toBeFalse();
+        const s: ScheduleForm = { daysOfWeek: ['MONDAY'], time: '20:30', times: ['20:30'], timezone: 'Asia/Ho_Chi_Minh', area: 'READING', level: 'B2', purpose: 'REVIEW', questionCount: 1, enabled: true };
+        expect(scheduleProblem(s)).toBe('');
+        for (const invalid of [{ questionCount: 0 }, { questionCount: 11 }, { daysOfWeek: [] }, { timezone: 'Not/AZone' }, { times: ['20:30:01'] }, { times: ['25:30'] }])
+            expect(scheduleProblem({ ...s, ...invalid })).not.toBe('');
     });
 });

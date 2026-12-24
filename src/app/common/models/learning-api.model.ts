@@ -364,13 +364,20 @@ export interface MyMatchResult {
 export type Weekday = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
 export interface TelegramSchedule {
     daysOfWeek: Weekday[];
+    /** First of times; the only one a server without several times a day knows. */
     time: string;
+    times?: string[];
     timezone: string;
     area: Area;
     level: Level;
     purpose: 'NEW_LEARNING' | 'REVIEW';
     questionCount: number;
     enabled: boolean;
+    /** Minutes until one reminder about unanswered questions; null turns it off. */
+    reminderMinutes?: number | null;
+    /** Hours without lessons or reminders, may cross midnight; null turns them off. */
+    quietFrom?: string | null;
+    quietTo?: string | null;
     nextRunAt?: string | null;
 }
 export interface TelegramSettings {
