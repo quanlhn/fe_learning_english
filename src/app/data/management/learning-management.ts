@@ -7,6 +7,8 @@ export class LearningManagement {
     catalog(...args: Parameters<LearningApi['catalog']>): ReturnType<LearningApi['catalog']> { return this.service.catalog(...args); }
     overview(...args: Parameters<LearningApi['overview']>): ReturnType<LearningApi['overview']> { return this.service.overview(...args); }
     topics(...args: Parameters<LearningApi['topics']>): ReturnType<LearningApi['topics']> { return this.service.topics(...args); }
+    vocabularyTopics(...args: Parameters<LearningApi['vocabularyTopics']>): ReturnType<LearningApi['vocabularyTopics']> { return this.service.vocabularyTopics(...args); }
+    vocabularyLessons(...args: Parameters<LearningApi['vocabularyLessons']>): ReturnType<LearningApi['vocabularyLessons']> { return this.service.vocabularyLessons(...args); }
     recommendations(...args: Parameters<LearningApi['recommendations']>): ReturnType<LearningApi['recommendations']> { return this.service.recommendations(...args); }
     theory(...args: Parameters<LearningApi['theory']>): ReturnType<LearningApi['theory']> { return this.service.theory(...args); }
     note(...args: Parameters<LearningApi['note']>): ReturnType<LearningApi['note']> { return this.service.note(...args); }

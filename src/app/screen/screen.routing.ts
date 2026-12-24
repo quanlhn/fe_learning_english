@@ -18,6 +18,7 @@ export const ScreenRouting: Routes = [{
             { path: 'learn/lessons/:lessonId', title: 'Bài học', canActivate: [AuthGuard], loadComponent: () => import('./learn/lesson.component').then(m => m.LessonComponent) },
             { path: 'learn/attempts/:id', title: 'Làm bài', canActivate: [AuthGuard], loadComponent: () => import('./practice/practice.component').then(m => m.PracticeComponent), data: { review: false, focus: true } },
             { path: 'learn/attempts/:id/result', title: 'Kết quả bài học', canActivate: [AuthGuard], loadComponent: () => import('./practice/result.component').then(m => m.ResultComponent), data: { review: false } },
+            { path: 'dictionary', title: 'Tra cứu', canActivate: [AuthGuard], loadComponent: () => import('./dictionary/dictionary.component').then(m => m.DictionaryComponent) },
             { path: 'review', title: 'Ôn tập', canActivate: [AuthGuard], loadComponent: () => import('./review/review.component').then(m => m.ReviewComponent) },
             { path: 'review/items/:id/history', title: 'Lịch sử mục ôn', canActivate: [AuthGuard], loadComponent: () => import('./review/item-history.component').then(m => m.ItemHistoryComponent) },
             { path: 'review/sessions/:id', title: 'Lượt ôn', canActivate: [AuthGuard], loadComponent: () => import('./practice/practice.component').then(m => m.PracticeComponent), data: { review: true, focus: true } },

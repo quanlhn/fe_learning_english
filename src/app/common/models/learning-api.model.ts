@@ -1,7 +1,7 @@
 /** Browser contracts from be_learning_english/docs/swagger.json. IDs are server-owned. */
 export type Level = 'B1' | 'B2' | 'C1' | 'C2';
 export type Area = 'VOCABULARY' | 'GRAMMAR' | 'PRONUNCIATION' | 'READING' | 'LISTENING';
-export type QuestionType = 'WORD_ASSEMBLY' | 'SINGLE_CHOICE' | 'TEXT_INPUT' | 'SENTENCE_ORDER' | 'ERROR_CORRECTION' | 'READING_EVIDENCE' | 'SELF_RECORDING';
+export type QuestionType = 'WORD_ASSEMBLY' | 'SINGLE_CHOICE' | 'TEXT_INPUT' | 'SENTENCE_ORDER' | 'ERROR_CORRECTION' | 'READING_EVIDENCE' | 'SELF_RECORDING' | 'MATCHING';
 export type AvatarKey = 'FOX' | 'OWL' | 'CAT' | 'BEAR' | 'FROG' | 'RABBIT' | 'PENGUIN' | 'WHALE';
 export interface Account {
     id: string;
@@ -112,12 +112,22 @@ export interface Lesson {
     latestAttemptId: number | null;
     estimatedMinutes?: number | null;
     hasTheory?: boolean;
+    topicTitle?: string | null;
+    parentTopicTitle?: string | null;
 }
+export interface TheoryWord { term: string; ipa: string | null; meaning: string; partOfSpeech?: string; example?: string; }
+export type LessonKind = 'WORD' | 'IDIOM' | 'COLLOCATION';
+export interface VocabularyCategory { key: string; title: string; lessons: number; completedLessons: number; }
+export interface VocabularyTopic extends VocabularyCategory { categories: VocabularyCategory[]; }
+/** title is empty for lessons that belong to no topic group. */
+export interface VocabularyGroup { title: string; topics: VocabularyTopic[]; }
+export interface VocabularyOutline { kind: LessonKind; level: Level | null; levels: { level: Level; lessons: number }[]; groups: VocabularyGroup[]; }
+export interface VocabularyFilter { kind: LessonKind; level?: Level; topic?: string; category?: string; q?: string; page?: number; }
 export interface Theory {
     points: { title: string; body: string }[];
     examples: { english: string; vietnamese: string }[];
     pitfalls: { wrong: string; right: string; reason: string }[];
-    words: { term: string; ipa: string | null; meaning: string }[];
+    words: TheoryWord[];
 }
 export interface LessonTheory {
     lessonId: string;

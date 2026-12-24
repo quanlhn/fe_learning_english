@@ -1,5 +1,7 @@
 # Learning catalog and attempts
 
+2026-12-24 VOCABULARY-DICTIONARY-004: the Vocabulary tab is VocabularyBrowserComponent (kind, topic, category, optional level, text; all in the URL). Question type MATCHING in question.component; flashcards on vocabulary lesson pages. [Result](../../tasks/VOCABULARY-DICTIONARY-004/RESULT.md).
+
 2026-12-23 LEARNING-MODULE-002: Learn page by topic, lesson theory, listening speed controls and notes, recommendations with a reason. [Result](../../tasks/LEARNING-MODULE-002/RESULT.md).
 
 2026-12-01 SHADOWING-001: practice selects the dedicated segmented shadowing activity for imported SELF_RECORDING versions, retaining the original submit/retry/unscored result contract. Added recording-history entry points. [Module](../shadowing/SUMMARY.md), [result](../../tasks/SHADOWING-001/RESULT.md).

@@ -31,6 +31,22 @@ export class HasTextPipe implements PipeTransform {
 export class AcceptedPartPipe implements PipeTransform {
     transform(id: string, accepted: string[] | null | undefined): boolean { return !!accepted?.includes(id); }
 }
+const WORD_TYPES: Record<string, string> = { phrasal_verb: 'cụm động từ', idiom: 'thành ngữ', collocation: 'kết hợp từ', phrase: 'cụm từ', proverb: 'tục ngữ' };
+const PARTS_OF_SPEECH: Record<string, string> = {
+    noun: 'danh từ', verb: 'động từ', adjective: 'tính từ', adverb: 'trạng từ', preposition: 'giới từ', conjunction: 'liên từ', pronoun: 'đại từ', determiner: 'từ hạn định',
+    interjection: 'thán từ', exclamation: 'thán từ', unknown: '',
+};
+/** The type names a phrase; a single word is described by its part of speech. */
+export function wordClass(type: string, partOfSpeech = ''): string { return WORD_TYPES[type] ?? PARTS_OF_SPEECH[partOfSpeech] ?? partOfSpeech.replaceAll('_', ' '); }
+@Pipe({ name: 'wordClass', standalone: true })
+export class WordClassPipe implements PipeTransform {
+    transform(type: string, partOfSpeech = ''): string { return wordClass(type, partOfSpeech); }
+}
+/** Matching answers list one option for each tile, in tile order. */
+function pairs(ids: string[], prompt?: Prompt | null): string | null {
+    if (!prompt?.tiles?.length || !prompt.options?.length || !ids.length || !ids.every(id => prompt.options.some(option => option.id === id))) return null;
+    return ids.map((id, index) => `${prompt.tiles[index]?.text} = ${part(id, prompt)}`).join('; ');
+}
 function part(id: string, prompt?: Prompt | null): string { return [...(prompt?.options || []), ...(prompt?.tiles || []), ...(prompt?.sentences || []), ...(prompt?.errorSegments || [])].find(p => p.id === id)?.text || id; }
 @Pipe({ name: 'answerText', standalone: true })
 export class AnswerTextPipe implements PipeTransform {
@@ -39,7 +55,7 @@ export class AnswerTextPipe implements PipeTransform {
             return 'Chưa trả lời';
         if (answer.activityStatus)
             return LABELS[answer.activityStatus] || answer.activityStatus;
-        return [answer.optionId ? part(answer.optionId, prompt) : '', answer.tileIds?.map(id => part(id, prompt)).join(' '), answer.segmentId ? part(answer.segmentId, prompt) + ' đổi thành' : '', answer.text, answer.evidenceId ? '(bằng chứng: ' + part(answer.evidenceId, prompt) + ')' : ''].filter(Boolean).join(' ');
+        return [answer.optionId ? part(answer.optionId, prompt) : '', answer.tileIds ? pairs(answer.tileIds, prompt) ?? answer.tileIds.map(id => part(id, prompt)).join(' ') : '', answer.segmentId ? part(answer.segmentId, prompt) + ' đổi thành' : '', answer.text, answer.evidenceId ? '(bằng chứng: ' + part(answer.evidenceId, prompt) + ')' : ''].filter(Boolean).join(' ');
     }
 }
 @Pipe({ name: 'expectedAnswer', standalone: true })
@@ -47,7 +63,7 @@ export class ExpectedAnswerPipe implements PipeTransform {
     transform(feedback: Feedback | null | undefined, prompt?: Prompt | null): string {
         if (!feedback)
             return '';
-        return [...(feedback.correctOptionIds || []).map(id => part(id, prompt)), ...(feedback.acceptedOrders?.length ? [] : feedback.acceptedText || []), ...(feedback.acceptedOrders || []).map(ids => ids.map(id => part(id, prompt)).join(' ')), ...(feedback.correctEvidenceIds || []).map(id => 'Bằng chứng: ' + part(id, prompt)), ...(feedback.errorSegmentId ? ['Phần cần sửa: ' + part(feedback.errorSegmentId, prompt)] : [])].join(' / ');
+        return [...(feedback.correctOptionIds || []).map(id => part(id, prompt)), ...(feedback.acceptedOrders?.length ? [] : feedback.acceptedText || []), ...(feedback.acceptedOrders || []).map(ids => pairs(ids, prompt) ?? ids.map(id => part(id, prompt)).join(' ')), ...(feedback.correctEvidenceIds || []).map(id => 'Bằng chứng: ' + part(id, prompt)), ...(feedback.errorSegmentId ? ['Phần cần sửa: ' + part(feedback.errorSegmentId, prompt)] : [])].join(' / ');
     }
 }
 /** Splits a transcript around the sentence that proves the answer. */

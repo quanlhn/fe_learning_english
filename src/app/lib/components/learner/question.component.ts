@@ -3,6 +3,8 @@ import { Answer, Feedback, Part, Question } from '../../../common/models/learnin
 import { UI } from './shared-ui';
 import { PublishedAudioComponent } from './published-audio.component';
 import { AudioPlayerComponent } from './audio-player.component';
+/** One word of a matching question with the meaning the learner gave it. */
+interface MatchRow { tile: Part; option?: Part; expected?: Part; right: boolean; }
 export function answerValid(question: Question, answer: Answer): boolean {
     switch (question.type) {
         case 'SINGLE_CHOICE': return !!answer.optionId;
@@ -11,6 +13,7 @@ export function answerValid(question: Question, answer: Answer): boolean {
         case 'ERROR_CORRECTION': return !!answer.segmentId && !!answer.text?.trim() && answer.text.length <= 2000;
         case 'WORD_ASSEMBLY':
         case 'SENTENCE_ORDER': return !!question.prompt.tiles.length && answer.tileIds?.length === question.prompt.tiles.length && new Set(answer.tileIds).size === question.prompt.tiles.length && answer.tileIds.every(id => question.prompt.tiles.some(tile => tile.id === id));
+        case 'MATCHING': return !!question.prompt.tiles.length && answer.tileIds?.length === question.prompt.tiles.length && new Set(answer.tileIds).size === answer.tileIds.length && answer.tileIds.every(id => question.prompt.options.some(option => option.id === id));
         case 'SELF_RECORDING': return answer.activityStatus === 'COMPLETED' || answer.activityStatus === 'SKIPPED';
     }
 }
@@ -35,12 +38,17 @@ export class QuestionComponent implements OnChanges, OnDestroy {
     answerSubmit = new EventEmitter<Answer>();
     @ViewChild('heading')
     heading?: ElementRef<HTMLElement>;
+    @ViewChild('matchList')
+    matchList?: ElementRef<HTMLElement>;
     /** Labels follow the displayed order; stored option IDs arrive shuffled. */
     readonly letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     answer: Answer = {};
     valid = false;
     selected: Part[] = [];
     available: Part[] = [];
+    matches: MatchRow[] = [];
+    /** The word that takes the next meaning. */
+    activeTile = '';
     audioError = false;
     privateAudio = false;
     mediaError = '';
@@ -60,7 +68,10 @@ export class QuestionComponent implements OnChanges, OnDestroy {
             this.available = [...(this.question.prompt.tiles || [])];
             this.audioError = false;
             this.listened = false;
+            this.matches = this.question.type === 'MATCHING' ? this.question.prompt.tiles.map(tile => ({ tile, right: false })) : [];
+            this.showMatches();
         }
+        else if (changes['feedback'] && this.matches.length) this.showMatches();
     }
     focusHeading() { this.heading?.nativeElement.focus(); }
     @HostListener('document:keydown', ['$event'])
@@ -81,6 +92,26 @@ export class QuestionComponent implements OnChanges, OnDestroy {
     choose(id: string) { this.answer.optionId = id; this.update(); }
     add(tile: Part) { this.selected = [...this.selected, tile]; this.available = this.available.filter(t => t.id !== tile.id); this.order(); }
     remove(tile: Part) { this.selected = this.selected.filter(t => t.id !== tile.id); this.available = this.question.prompt.tiles.filter(t => !this.selected.some(s => s.id === t.id)); this.order(); }
+    /** Choosing a matched word again frees its meaning. */
+    pickWord(row: MatchRow) { row.option = undefined; this.showMatches(row.tile.id); }
+    pickMeaning(option: Part) {
+        const row = this.matches.find(item => item.tile.id === this.activeTile);
+        if (!row) return;
+        row.option = option;
+        this.showMatches();
+        // The chosen button leaves the page and would take the keyboard position with it.
+        const index = this.matches.findIndex(item => item.tile.id === (this.activeTile || row.tile.id));
+        setTimeout(() => this.matchList?.nativeElement.querySelectorAll('button')[index]?.focus({ preventScroll: true }));
+    }
+    private showMatches(active?: string) {
+        const expected = this.feedback?.acceptedOrders?.[0];
+        this.matches = this.matches.map((row, index) => ({ ...row, right: !!expected && expected[index] === row.option?.id, expected: this.question.prompt.options.find(option => option.id === expected?.[index]) }));
+        this.available = this.question.type === 'MATCHING' ? this.question.prompt.options.filter(option => !this.matches.some(row => row.option?.id === option.id)) : this.available;
+        this.activeTile = active || this.matches.find(row => !row.option)?.tile.id || '';
+        if (this.question.type !== 'MATCHING') return;
+        this.answer.tileIds = this.activeTile ? undefined : this.matches.map(row => row.option!.id);
+        this.update();
+    }
     private order() { this.answer.tileIds = this.selected.map(t => t.id); this.update(); }
     submit() { if (this.valid && !this.disabled && !this.busy)
         this.answerSubmit.emit(structuredClone(this.answer)); }

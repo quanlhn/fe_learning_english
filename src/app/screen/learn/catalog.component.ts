@@ -8,8 +8,9 @@ import { RecentActivityService } from '../../core/state/recent-activity.service'
 import { UI } from '../../lib/components/learner/shared-ui';
 import { PageController } from '../../lib/components/learner/page-controller';
 import { AREAS, LABELS, LEVELS, lessonTitle } from '../../lib/pipes/learner-label.pipe';
+import { VocabularyBrowserComponent } from './vocabulary-browser.component';
 interface TopicRow { key: string; title: string; summary: string; lessons: number; completed: number; inProgress: boolean; suggested: boolean; }
-@Component({ standalone: true, imports: [...UI], templateUrl: './catalog.component.html' })
+@Component({ standalone: true, imports: [...UI, VocabularyBrowserComponent], templateUrl: './catalog.component.html' })
 export class CatalogComponent extends PageController implements OnInit {
     private readonly destroyRef = inject(DestroyRef);
     readonly areas = AREAS;
@@ -32,11 +33,13 @@ export class CatalogComponent extends PageController implements OnInit {
     constructor(private route: ActivatedRoute, private router: Router, private api: LearningManagement, private recent: RecentActivityService) { super(); }
     ngOnInit() {
         // The URL owns the filters, so Back, reload and shared links all show the same list.
-        this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => { this.read(params); void this.load(); });
+        this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => { this.read(params); if (this.area !== 'VOCABULARY') void this.load(); });
     }
     private read(params: ParamMap) {
         this.area = AREAS.find(item => item.value === params.get('area'))?.value || 'GRAMMAR';
         this.areaLabel = LABELS[this.area];
+        // Vocabulary has its own filters and keeps them in the URL itself.
+        if (this.area === 'VOCABULARY') { ++this.generation; this.catalog = undefined; this.topics = []; this.loading = false; this.error = ''; return; }
         this.level = LEVELS.find(item => item === params.get('level'));
         this.topic = params.get('topic') || '';
         this.page = Math.max(0, Number.parseInt(params.get('page') || '1', 10) - 1 || 0);
@@ -69,7 +72,7 @@ export class CatalogComponent extends PageController implements OnInit {
             summary: `${topic.lessons} bài` + (topic.completedLessons ? `, xong ${topic.completedLessons}` : '') + (topic.gradedAnswers ? `, đúng ${Math.round(topic.correctAnswers / topic.gradedAnswers * 100)}%` : ''),
         }));
     }
-    go(change: Record<string, string | number | null>) { return this.router.navigate([], { relativeTo: this.route, queryParams: { ...this.recent.catalogParams, page: null, ...change }, replaceUrl: true }); }
+    go(change: Record<string, string | number | null>) { return this.router.navigate([], { relativeTo: this.route, queryParams: { area: this.area, level: this.level || null, topic: this.topic || null, page: null, ...change }, replaceUrl: true }); }
     changePage(page: number) { return this.go({ page: page ? page + 1 : null }).then(() => window.scrollTo({ top: 0 })); }
     open(lesson: Lesson) {
         this.startingId = lesson.id;

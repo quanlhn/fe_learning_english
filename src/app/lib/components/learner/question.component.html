@@ -17,6 +17,24 @@
       @switch (question.type) {
         @case ('WORD_ASSEMBLY') { <ng-container *ngTemplateOutlet="tiles" /> }
         @case ('SENTENCE_ORDER') { <ng-container *ngTemplateOutlet="tiles" /> }
+        @case ('MATCHING') {
+          <ul class="match-list" #matchList>
+            @for (row of matches; track row.tile.id) {
+              <li>
+                <button type="button" class="answer-option" [class.selected]="activeTile === row.tile.id" [class.correct-answer]="!!feedback && row.right" [class.wrong-answer]="!!feedback && !row.right" [attr.aria-pressed]="activeTile === row.tile.id" (click)="pickWord(row)">
+                  <strong lang="en">{{ row.tile.text }}</strong>
+                  <span class="option-text" [class.muted]="!row.option">{{ row.option ? row.option.text : activeTile === row.tile.id ? 'Chọn nghĩa bên dưới' : 'Chưa nối' }}</span>
+                  @if (feedback) { <span class="option-verdict">{{ row.right ? '✓ Đúng' : '✕ Sai' }}</span> }
+                </button>
+                @if (feedback && !row.right && row.expected) { <p class="match-fix">Đáp án đúng: {{ row.expected.text }}</p> }
+              </li>
+            }
+          </ul>
+          @if (!feedback && available.length) {
+            <p id="match-meanings">Chọn nghĩa cho từ đang được đánh dấu</p>
+            <div class="tile-bank" role="group" aria-labelledby="match-meanings">@for (option of available; track option.id) { <button type="button" class="answer-option" (click)="pickMeaning(option)">{{ option.text }}</button> }</div>
+          }
+        }
         @case ('TEXT_INPUT') {
           <label for="question-text-answer">Câu trả lời của bạn</label>
           <textarea id="question-text-answer" class="form-control" lang="en" [(ngModel)]="answer.text" (ngModelChange)="update()" maxlength="2000" rows="3"></textarea>

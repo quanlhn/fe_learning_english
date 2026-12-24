@@ -1,14 +1,15 @@
 import { Component, Input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Theory } from '../../../common/models/learning-api.model';
 
 /** What to know before (or while) practising a lesson. */
-@Component({ selector: 'app-theory', standalone: true, template: `
+@Component({ selector: 'app-theory', standalone: true, imports: [RouterLink], template: `
 @if (theory.points.length) {
     <dl class="theory-points">@for (point of theory.points; track point.title) { <div><dt>{{ point.title }}</dt><dd>{{ point.body }}</dd></div> }</dl>
 }
 @if (theory.words.length) {
     @if (theory.points.length) { <h3>Từ nên biết trước</h3> }
-    <ul class="theory-words">@for (word of theory.words; track word.term) { <li><strong lang="en">{{ word.term }}</strong>@if (word.ipa) { <span class="muted">{{ word.ipa }}</span> }<span>{{ word.meaning }}</span></li> }</ul>
+    <ul class="theory-words">@for (word of theory.words; track word.term) { <li><a lang="en" routerLink="/dictionary" [queryParams]="{ q: word.term }"><strong>{{ word.term }}</strong></a>@if (word.ipa) { <span class="muted">{{ word.ipa }}</span> }@if (word.partOfSpeech) { <span class="muted">({{ word.partOfSpeech }})</span> }<span>{{ word.meaning }}</span></li> }</ul>
 }
 @if (theory.examples.length) {
     <h3>Ví dụ</h3>

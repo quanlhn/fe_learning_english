@@ -1,0 +1,59 @@
+<div class="segments" role="group" aria-label="Loại bài từ vựng">
+  @for (item of kinds; track item.value) { <button type="button" [attr.aria-pressed]="kind === item.value" (click)="go({ kind: item.value, topic: null, category: null, level: null })">{{ item.label }}</button> }
+</div>
+<div class="filters">
+  <div class="field">
+    <label for="lesson-search">Tìm bài theo chủ đề</label>
+    <input id="lesson-search" type="search" class="form-control" maxlength="100" autocomplete="off" placeholder="Ví dụ: động vật, giáo dục" [(ngModel)]="search" (ngModelChange)="typed.next($event)" />
+  </div>
+  <div class="level-picker" role="group" aria-label="Cấp độ">
+    <button type="button" [attr.aria-pressed]="!level" (click)="go({ level: null })"><strong>Tất cả</strong><span>{{ allLessons }} bài</span></button>
+    @for (item of levels; track item.level) {
+      <button type="button" [attr.aria-pressed]="item.level === level" (click)="go({ level: item.level })"><strong>{{ item.level }}</strong><span>{{ item.lessons ? item.lessons + ' bài' : 'chưa có' }}</span></button>
+    }
+  </div>
+</div>
+<app-page-state [loading]="loading && !groups.length" [error]="error" (retry)="load()" />
+@if (lessons) {
+  @if (topic) {
+    <button type="button" class="btn btn-link back-link" (click)="go({ topic: null, category: null })">Tất cả chủ đề</button>
+    <h2>{{ topic.title }}</h2>
+    @if (topic.categories.length > 1) {
+      <div class="chips" role="group" aria-label="Danh mục">
+        <button type="button" [attr.aria-pressed]="!category" (click)="go({ category: null })">Tất cả ({{ topic.lessons }})</button>
+        @for (item of topic.categories; track item.key) { <button type="button" [attr.aria-pressed]="category === item.key" (click)="go({ category: item.key })">{{ item.title }} ({{ item.lessons }})</button> }
+      </div>
+    }
+  }
+  <ul class="row-list lesson-list">
+    @for (lesson of lessons.items; track lesson.id) {
+      <li>
+        <div class="row-main">
+          <span class="title-line"><a class="row-title" [routerLink]="['/learn/lessons', lesson.id]">{{ lesson.title | lessonTitle }}</a><span class="level-tag">{{ lesson.level }}</span>
+            @if (lesson.status !== 'NOT_STARTED') { <span class="tag" [class.tag-done]="lesson.status === 'COMPLETED'" [class.tag-progress]="lesson.status === 'IN_PROGRESS'">{{ lesson.status | learnerLabel }}</span> }</span>
+          <span class="muted">{{ !topic && lesson.parentTopicTitle ? lesson.parentTopicTitle + '. ' : '' }}{{ lesson.objective | lessonObjective }} {{ lesson.questionCount }} câu.</span>
+        </div>
+        <a class="btn btn-outline-primary" [routerLink]="['/learn/lessons', lesson.id]" [attr.aria-label]="'Mở bài ' + lesson.title">{{ lesson.status === 'COMPLETED' ? 'Xem lại' : lesson.status === 'IN_PROGRESS' ? 'Làm tiếp' : 'Học' }}</a>
+      </li>
+    } @empty {
+      <li class="empty-state"><h2>Không có bài phù hợp</h2><p>Thử bỏ bớt bộ lọc hoặc tìm bằng từ khác.</p>
+        <div class="actions"><button type="button" class="btn btn-outline-primary" (click)="go({ level: null, topic: null, category: null, q: null })">Bỏ các bộ lọc</button></div></li>
+    }
+  </ul>
+  <app-paginator [page]="lessons.page" [size]="lessons.size" [total]="lessons.totalElements" [busy]="loading" (pageChange)="changePage($event)" />
+}
+@else {
+  @for (group of groups; track group.title) {
+    <h2 class="section-title">{{ group.title }}</h2>
+    <ul class="skill-list topic-list">
+      @for (item of group.topics; track item.key) {
+        <li data-area="VOCABULARY">
+          <button type="button" class="topic-row" (click)="go({ topic: item.key, category: null })">
+            <span class="skill-name"><strong>{{ item.title }}</strong><span class="muted">{{ item.summary }}</span></span>
+            <span class="skill-progress"><app-progress [value]="item.completed" [max]="item.lessons" [label]="'Bài đã xong, ' + item.title" /></span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+}

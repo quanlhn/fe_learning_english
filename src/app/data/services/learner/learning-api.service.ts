@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Area, Attempt, AttemptSummary, Catalog, LearningOverview, LearningQuestion, Lesson, LessonNote, LessonResult, LessonTheory, Level, Page, Recommendation, Submission, SubmitRequest, TopicOutline } from '../../../common/models/learning-api.model';
+import { Area, Attempt, AttemptSummary, Catalog, LearningOverview, LearningQuestion, Lesson, LessonNote, LessonResult, LessonTheory, Level, Page, Recommendation, Submission, SubmitRequest, TopicOutline, LessonKind, VocabularyFilter, VocabularyOutline } from '../../../common/models/learning-api.model';
 import { ApiClient } from './api-client.service';
 @Injectable({ providedIn: 'root' })
 export class LearningApi {
@@ -7,6 +7,8 @@ export class LearningApi {
     catalog(area: Area, level?: Level, topic?: string, page = 0) { return this.api.request<Catalog>('GET', '/api/learning/lessons', undefined, { area, level, topic, page, size: 12 }); }
     overview() { return this.api.request<LearningOverview>('GET', '/api/learning/overview'); }
     topics(area: Area, level?: Level) { return this.api.request<TopicOutline>('GET', '/api/learning/topics', undefined, { area, level }); }
+    vocabularyTopics(kind: LessonKind, level?: Level) { return this.api.request<VocabularyOutline>('GET', '/api/learning/vocabulary/topics', undefined, { kind, level }); }
+    vocabularyLessons(filter: VocabularyFilter) { return this.api.request<Page<Lesson>>('GET', '/api/learning/vocabulary/lessons', undefined, { ...filter, size: 12 }); }
     recommendations() { return this.api.request<{ items: Recommendation[] }>('GET', '/api/learning/recommendations'); }
     theory(id: string) { return this.api.request<LessonTheory>('GET', `/api/learning/lessons/${id}/theory`); }
     note(id: string) { return this.api.request<LessonNote>('GET', `/api/learning/lessons/${id}/note`); }

@@ -9,14 +9,16 @@ import { PageTitleStrategy } from '../../core/services/page-title.strategy';
 import { lessonTitle } from '../../lib/pipes/learner-label.pipe';
 import { UI } from '../../lib/components/learner/shared-ui';
 import { TheoryComponent } from '../../lib/components/learner/theory.component';
+import { FlashcardsComponent } from '../../lib/components/learner/flashcards.component';
 import { LessonNoteComponent } from '../../lib/components/learner/lesson-note.component';
-@Component({ standalone: true, imports: [...UI, TheoryComponent, LessonNoteComponent], templateUrl: './lesson.component.html' })
+@Component({ standalone: true, imports: [...UI, TheoryComponent, FlashcardsComponent, LessonNoteComponent], templateUrl: './lesson.component.html' })
 export class LessonComponent extends PageController implements OnInit {
     private readonly route = inject(ActivatedRoute);
     private readonly pageTitle = inject(PageTitleStrategy);
     readonly recent = inject(RecentActivityService);
     lesson?: Lesson;
     guide?: LessonTheory;
+    cards = false;
     readonly pending = new PendingOperation<string>();
     private id = this.route.snapshot.paramMap.get('lessonId')!;
     constructor(private router: Router, private api: LearningManagement) { super(); }

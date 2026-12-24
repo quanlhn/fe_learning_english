@@ -1,5 +1,7 @@
 # Learner API index
 
+2026-12-24 VOCABULARY-DICTIONARY-004: dictionary-api.service.ts covers `/api/dictionary/search` and `/api/dictionary/entries/{id}`; learning-api.service.ts adds `/api/learning/vocabulary/topics` and `/api/learning/vocabulary/lessons`. [Result](tasks/VOCABULARY-DICTIONARY-004/RESULT.md).
+
 Verified 2026-11-27, TASK-20261127-FIVE-FLOWS against ../be_learning_english/docs/swagger.json (OpenAPI 3.1.0). All 40 learner operations are represented in service contract tests. Services live in `src/app/data/services/learner/`; DTOs in `src/app/common/models/learning-api.model.ts`.
 
 Base from AppConfig, default same-origin `/api`, local development proxy to 127.0.0.1:8080. Register/login public; other rows use Authorization Bearer. Logout/unlink return empty 204. No CSRF/OTP/refresh call. API errors are ProblemDetail, normalized to ApiFailure.

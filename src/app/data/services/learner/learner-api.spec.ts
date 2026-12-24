@@ -5,6 +5,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { provideRouter, Router } from '@angular/router';
 import { AccountApi } from './account-api.service';
 import { LearningApi } from './learning-api.service';
+import { DictionaryApi } from './dictionary-api.service';
 import { ReviewApi } from './review-api.service';
 import { MatchApi } from './match-api.service';
 import { TelegramApi } from './telegram-api.service';
@@ -47,6 +48,10 @@ describe('Learner API contracts', () => {
         public?: boolean;
         query?: Record<string, string>;
     }[] = [
+        { name: 'dictionary search', method: 'GET', path: '/api/dictionary/search', call: () => TestBed.inject(DictionaryApi).search('bar', 'IDIOM'), query: { q: 'bar', kind: 'IDIOM' } },
+        { name: 'dictionary entry', method: 'GET', path: '/api/dictionary/entries/' + uuid, call: () => TestBed.inject(DictionaryApi).entry(uuid) },
+        { name: 'vocabulary topics', method: 'GET', path: '/api/learning/vocabulary/topics', call: () => learning.vocabularyTopics('WORD', 'B2'), query: { kind: 'WORD', level: 'B2' } },
+        { name: 'vocabulary lessons', method: 'GET', path: '/api/learning/vocabulary/lessons', call: () => learning.vocabularyLessons({ kind: 'WORD', topic: 'animals', category: 'birds', page: 1 }), query: { kind: 'WORD', topic: 'animals', category: 'birds', page: '1', size: '12' } },
         { name: 'login', method: 'POST', path: '/api/auth/login', call: () => account.login({ email: 'learner@example.com', password: 'example-pass' }), body: { email: 'learner@example.com', password: 'example-pass' }, public: true },
         { name: 'register', method: 'POST', path: '/api/auth/register', call: () => account.register({ email: 'new@example.com', password: 'example-pass' }), body: { email: 'new@example.com', password: 'example-pass' }, public: true },
         { name: 'logout', method: 'POST', path: '/api/auth/logout', call: () => account.logout() },

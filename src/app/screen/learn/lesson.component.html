@@ -6,7 +6,11 @@
     <p class="lesson-facts" [attr.data-area]="lesson.area"><app-skill-glyph class="skill-mark" [area]="lesson.area" /> {{ lesson.area | learnerLabel }} {{ lesson.level }}, {{ lesson.questionCount }} câu{{ lesson.estimatedMinutes ? ', khoảng ' + lesson.estimatedMinutes + ' phút' : '' }}
       @if (lesson.status !== 'NOT_STARTED') { <span class="tag" [class.tag-done]="lesson.status === 'COMPLETED'" [class.tag-progress]="lesson.status === 'IN_PROGRESS'">{{ lesson.status | learnerLabel }}</span> }
     </p>
-    @if (guide?.theory; as theory) { <h2>{{ theory.points.length ? 'Kiến thức cần nắm' : 'Từ nên biết trước' }}</h2><app-theory [theory]="theory" /> }
+    @if (guide?.theory; as theory) { 
+      <div class="title-line"><h2>{{ theory.points.length ? 'Kiến thức cần nắm' : 'Từ nên biết trước' }}</h2>
+        @if (lesson.area === 'VOCABULARY' && theory.words.length) { <button type="button" class="btn btn-link" [attr.aria-pressed]="cards" (click)="cards = !cards">{{ cards ? 'Xem danh sách từ' : 'Học bằng thẻ' }}</button> }</div>
+      @if (cards) { <app-flashcards [words]="theory.words" /> } @else { <app-theory [theory]="theory" /> }
+    }
     @else if (lesson.example) { <h2>Ví dụ</h2><blockquote lang="en">{{ lesson.example }}</blockquote> }
     <div class="actions">
       @if (lesson.latestAttemptId) { <button type="button" class="btn btn-primary" [disabled]="busy" (click)="resume()">{{ lesson.status === 'COMPLETED' ? 'Xem kết quả gần nhất' : 'Làm tiếp' }}</button> }

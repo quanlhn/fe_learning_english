@@ -37,6 +37,7 @@ export class AdminQuestionEditorComponent implements OnInit, OnDestroy {
             this.draft = draft; this.area = draft?.content.area || (this.areas.some(area => area.value === requestedArea) ? requestedArea as Area : 'VOCABULARY');
             this.skillTemplates = this.templates.filter(template => template.area === this.area); this.template = this.templates.find(template => template.key === draft?.content.templateKey) || this.skillTemplates[0];
             this.state = draft ? loadEditor(draft.content) : newEditor(this.template); this.editable = !draft || draft.status === 'DRAFT' || draft.status === 'REJECTED'; this.dirty = false; this.reviewNote = ''; this.events = []; this.media = undefined;
+            if (draft && this.template?.key !== draft.content.templateKey) { this.state = undefined; this.editable = false; this.notice = 'Dạng câu hỏi này được tạo từ gói bài học và không sửa được bằng mẫu. Hãy sửa trong gói rồi nhập lại.'; return; }
             if (draft) { const events = await this.api.events(draft.id); if (this.destroyed || generation !== this.generation) return; this.events = events; }
             if (this.state.mediaId) {
                 const media = await this.api.media(this.state.mediaId); const blob = await this.api.audio(media.id);

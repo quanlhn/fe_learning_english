@@ -41,7 +41,7 @@ describe('Learner shell', () => {
         fixture.detectChanges();
         const element: HTMLElement = fixture.nativeElement;
         const button = element.querySelector<HTMLButtonElement>('.avatar-button')!;
-        expect(element.querySelector('.main-nav')?.textContent).toMatch(/Hôm nay.*Học.*Ôn tập.*Chơi/);
+        expect(element.querySelector('.main-nav')?.textContent).toMatch(/Hôm nay.*Học.*Tra cứu.*Ôn tập.*Chơi/);
         expect(element.textContent).not.toContain(account.email);
         button.click(); fixture.detectChanges();
         expect(button.getAttribute('aria-expanded')).toBe('true');

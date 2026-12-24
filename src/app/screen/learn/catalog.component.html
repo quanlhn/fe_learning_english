@@ -8,6 +8,8 @@
     </button>
   }
 </div>
+@if (area === 'VOCABULARY') { <app-vocabulary-browser /> }
+@else {
 <div class="filters">
   @if (levels.length) {
     <div class="level-picker" role="group" aria-label="Cấp độ">
@@ -65,4 +67,5 @@
     }
   </ul>
   <app-paginator [page]="catalog.page" [size]="catalog.size" [total]="catalog.totalElements" [busy]="loading" (pageChange)="changePage($event)" />
+}
 }
