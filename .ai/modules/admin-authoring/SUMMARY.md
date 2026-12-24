@@ -1,5 +1,7 @@
 # Admin authoring — 2026-12-01
 
+2026-12-23 LEARNING-MODULE-002: bulk approve/publish in the question and lesson lists; `/admin/sources` lists used material. [Result](../../tasks/LEARNING-MODULE-002/RESULT.md).
+
 2026-12-03 AUTH-API-LAYERS-001: Admin screens now call AdminManagement; private published audio calls LearningManagement → LearningApi. All use ApiClient → HttpCore; existing authorization and media-path validation remain. [Result](../../tasks/AUTH-API-LAYERS-001/RESULT.md).
 
 ADMIN-AUTHORING-001 implements /admin/questions, /admin/questions/new, /admin/questions/:id, /admin/lessons and /admin/accounts. AdminGuard requires authenticated account.roles containing ADMIN independently of learner level setup; admin navigation is conditional. Login redirects admins to question management by default. BE remains the authorization boundary; no bootstrap secret or bootstrap form in FE.

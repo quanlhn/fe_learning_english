@@ -7,24 +7,24 @@ import { PronunciationFeedbackComponent } from './pronunciation-feedback.compone
 
 @Component({ selector: 'app-recording-list', standalone: true, imports: [...UI, PronunciationFeedbackComponent], template: `
 @if (error) { <p class="field-error" role="alert">{{ error }}</p> }
-@if (assessmentEnabled && takes.length) { <p class="muted">Khi bấm Chấm phát âm, bản thu sẽ được gửi đến dịch vụ đánh giá giọng nói.</p> }
+@if (assessmentEnabled && takes.length) { <p class="muted">Khi bạn bấm Chấm phát âm, bản thu được gửi tới một dịch vụ chấm giọng nói.</p> }
 @for (take of takes; track take.id) {
     <article class="surface mb-3">
-        <p>{{ take.createdAt | date:'dd/MM/yyyy HH:mm' }} · {{ take.durationMs / 1000 | number:'1.0-1' }} giây · {{ take.playbackRate }}×</p>
-        <p>{{ take.referenceText }}</p>
-        <p class="muted">{{ take.mode === 'SHADOWING' ? 'Nói bám theo mẫu' : 'Nghe và nhắc lại' }} · {{ take.available ? 'Lưu đến ' + (take.expiresAt | date:'dd/MM/yyyy HH:mm') : 'Bản thu đã hết hạn hoặc đã xóa' }}</p>
+        <p>{{ take.createdAt | date:'dd/MM/yyyy HH:mm' }}, dài {{ take.durationMs / 1000 | number:'1.0-1' }} giây</p>
+        <p lang="en">{{ take.referenceText }}</p>
+        <p class="muted">{{ take.mode === 'SHADOWING' ? 'Nói bám theo mẫu' : 'Nghe và nhắc lại' }}. {{ take.available ? 'Lưu đến ' + (take.expiresAt | date:'dd/MM/yyyy HH:mm') : 'Bản thu đã hết hạn hoặc đã xóa' }}</p>
         <div class="actions">
             <button type="button" class="btn btn-outline-primary" [disabled]="!take.available || busy" (click)="play(take)">Nghe bản thu</button>
             @if (!take.assessment && assessmentEnabled) { <button type="button" class="btn btn-outline-primary" [disabled]="!take.available || busy" (click)="assess(take)">Chấm phát âm</button> }
             @if (take.available) { <button type="button" class="btn btn-link text-danger" [disabled]="busy" (click)="deleteId = take.id">Xóa bản thu</button> }
         </div>
-        @if (deleteId === take.id) { <div class="alert alert-warning mt-2">Xóa bản thu và kết quả đánh giá này?
+        @if (deleteId === take.id) { <div class="alert alert-warning mt-2">Xóa hẳn bản thu này cùng điểm chấm?
             <button type="button" class="btn btn-danger ms-2" [disabled]="busy" (click)="remove(take)">Xóa</button>
             <button type="button" class="btn btn-link" (click)="deleteId = ''">Giữ lại</button></div> }
-        @if (playingId === take.id && audioUrl) { <audio controls autoplay [src]="audioUrl" class="w-100 mt-2"></audio> }
+        @if (playingId === take.id && audioUrl) { <app-audio-player [src]="audioUrl" [autoplay]="true" label="bản thu của bạn" /> }
         <app-pronunciation-feedback [assessment]="take.assessment" />
     </article>
-} @empty { <p class="muted">Chưa có bản thu đã lưu.</p> }
+} @empty { <p class="muted">Chưa có bản thu nào.</p> }
 ` })
 export class RecordingListComponent implements OnInit, OnDestroy {
     @Input() takes: ShadowingTake[] = [];

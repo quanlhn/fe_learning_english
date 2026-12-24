@@ -41,5 +41,5 @@ Chưa có lint/E2E package script. Bằng chứng của task (68 Jasmine tests, 
 - [PROJECT_INDEX](.ai/PROJECT_INDEX.md), [màn hình/API theo SRS](.ai/tasks/TASK-20261127-FIVE-FLOWS/SCREEN_API_MAPPING.md).
 - Typed DTO: `src/app/common/models/learning-api.model.ts`; API services: `src/app/data/services/learner/`.
 - Form/question/feedback/state/paginator: `src/app/lib/components/learner/`; pure pipes: `lib/pipes/learner-label.pipe.ts`.
-- Style chung: `lib/styles/_controls.scss`, `_learning.scss`, import từ styles.scss; Roboto 14px/400 và typography header thống nhất.
+- Style chung: `lib/styles/_controls.scss`, `_learning.scss`, import từ styles.scss; Roboto 16px cho nội dung, màu và khoảng cách lấy từ biến ở đầu `_learning.scss`.
 - Các auth/dashboard/DTO CRM cũ còn giữ làm mẫu, không nằm trong route của ứng dụng mới.

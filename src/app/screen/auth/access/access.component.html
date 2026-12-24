@@ -1,19 +1,17 @@
 <main class="auth-page">
 	<a routerLink="/" class="brand">
-		<span class="brand-mark">Q.</span> English Practice</a
+		<span class="brand-mark" aria-hidden="true">e.</span> English Practice</a
 	>
 	<section class="surface auth-card">
-		<p class="eyebrow">
-			{{ register ? "BẮT ĐẦU HÀNH TRÌNH" : "CHÀO MỪNG TRỞ LẠI" }}
-		</p>
 		<h1>{{ register ? "Tạo tài khoản" : "Đăng nhập" }}</h1>
-		<p class="muted">
-			{{
-				register
-					? "Chọn cấp độ và bắt đầu luyện tập theo cách của bạn."
-					: "Tiếp tục những bước tiến của bạn hôm nay."
-			}}
-		</p>
+		@if (register) {
+			<p class="muted">Bước tiếp theo là chọn cấp độ, không cần làm bài kiểm tra.</p>
+		}
+		@if (expired) {
+			<p class="alert alert-warning" role="status">
+				Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại để tiếp tục.
+			</p>
+		}
 		<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
 			<app-field
 				label="Email"
@@ -37,7 +35,7 @@
 			<app-field
 				label="Mật khẩu"
 				inputId="access-password"
-				[hint]="register ? 'Từ 8 đến 128 ký tự.' : ''"
+				[hint]="register ? 'Ít nhất 8 ký tự.' : ''"
 				[error]="
 					form.controls.password.errors
 						| fieldError: submitted || form.controls.password.touched
@@ -82,8 +80,17 @@
 			@if (error) {
 				<p class="alert alert-danger" role="alert">{{ error }}</p>
 			}
+			@if (!register) {
+				<details class="forgot-password">
+					<summary>Quên mật khẩu?</summary>
+					<p>
+						Trang chưa có chức năng tự đặt lại mật khẩu. Hãy nhờ người quản lý
+						trang hỗ trợ, hoặc tạo tài khoản mới bằng email khác.
+					</p>
+				</details>
+			}
 			<button class="btn btn-primary w-100" [disabled]="busy">
-				{{ busy ? "Đang xử lý…" : register ? "Đăng ký" : "Đăng nhập" }}
+				{{ busy ? "Đang xử lý…" : register ? "Tạo tài khoản" : "Đăng nhập" }}
 			</button>
 		</form>
 		<p class="auth-switch">
@@ -91,9 +98,8 @@
 			<a
 				[routerLink]="register ? '/auth/login' : '/auth/register'"
 				[queryParams]="{ returnUrl: returnUrl }"
-				>{{ register ? "Đăng nhập" : "Đăng ký ngay" }}</a
+				>{{ register ? "Đăng nhập" : "Tạo tài khoản" }}</a
 			>
 		</p>
 	</section>
-	<p class="muted">Học đều đặn, tiến bộ bền vững.</p>
 </main>

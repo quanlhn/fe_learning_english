@@ -18,6 +18,11 @@ export class AdminManagement {
     upload(...args: Parameters<AdminApi['upload']>): ReturnType<AdminApi['upload']> { return this.service.upload(...args); }
     media(...args: Parameters<AdminApi['media']>): ReturnType<AdminApi['media']> { return this.service.media(...args); }
     audio(...args: Parameters<AdminApi['audio']>): ReturnType<AdminApi['audio']> { return this.service.audio(...args); }
+    questionIds(...args: Parameters<AdminApi['questionIds']>): ReturnType<AdminApi['questionIds']> { return this.service.questionIds(...args); }
+    approveAll(...args: Parameters<AdminApi['approveAll']>): ReturnType<AdminApi['approveAll']> { return this.service.approveAll(...args); }
+    lessonIds(...args: Parameters<AdminApi['lessonIds']>): ReturnType<AdminApi['lessonIds']> { return this.service.lessonIds(...args); }
+    publishAll(...args: Parameters<AdminApi['publishAll']>): ReturnType<AdminApi['publishAll']> { return this.service.publishAll(...args); }
+    sources(...args: Parameters<AdminApi['sources']>): ReturnType<AdminApi['sources']> { return this.service.sources(...args); }
     lessons(...args: Parameters<AdminApi['lessons']>): ReturnType<AdminApi['lessons']> { return this.service.lessons(...args); }
     lesson(...args: Parameters<AdminApi['lesson']>): ReturnType<AdminApi['lesson']> { return this.service.lesson(...args); }
     saveLesson(...args: Parameters<AdminApi['saveLesson']>): ReturnType<AdminApi['saveLesson']> { return this.service.saveLesson(...args); }

@@ -12,5 +12,11 @@ export interface VocabularyWord { senseId: string; entryId: string; term: string
 export interface AdminMedia { id: string; title: string; sourceCredit: string; durationMs: number; sizeBytes: number; }
 export interface AdminLessonContent { title: string; objective: string; area: Area; level: Level; topicKey: string; topicTitle: string; questionIds: string[]; }
 export interface AdminLesson { id: string; version: number; status: 'DRAFT' | 'PUBLISHED'; content: AdminLessonContent; publishedLessonId: string | null; updatedAt: string; }
+/** code is null on success. */
+export interface AdminBulkItem { id: string; title: string | null; success: boolean; code: string | null; }
+export interface AdminBulkResult { succeeded: number; failed: number; items: AdminBulkItem[]; }
+export type SourceKind = 'WORD' | 'AUDIO' | 'TEXT';
+export interface AdminUsedSource { kind: SourceKind; key: string; title: string; credit: string | null; url: string | null; lessonId: string; lessonTitle: string; area: Area; level: Level; usedAt: string; }
+export const SOURCE_LABELS: Record<SourceKind, string> = { WORD: 'Từ', AUDIO: 'Bài nghe', TEXT: 'Bài đọc' };
 export interface AdminPreview { definition: AdminDefinition; grade: { graded: boolean; correct: boolean | null } | null; }
 export const DRAFT_LABELS: Record<DraftStatus, string> = { DRAFT: 'Nháp', PENDING_REVIEW: 'Chờ duyệt', APPROVED: 'Đã duyệt', REJECTED: 'Cần chỉnh sửa' };

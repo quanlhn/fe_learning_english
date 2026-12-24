@@ -12,6 +12,6 @@
 | Stable retries | src/app/core/state/pending-operation.ts; screen/practice/practice.component.ts | Freeze ID+answer through a lost response; server result is authoritative |
 | Match polling | src/app/screen/play/room.component.ts | Server-time countdown, reconnect receipts, original-position retry, timer cleanup |
 | Pure template pipes | src/app/lib/pipes/learner-label.pipe.ts | Domain labels, answer text, validation, accepted evidence/choice highlighting |
-| Shared styles | src/app/lib/styles/_controls.scss; _learning.scss | Extend Bootstrap, Roboto 14px/400, surfaces and responsive shell |
+| Shared styles | src/app/lib/styles/_controls.scss; _learning.scss | Extend Bootstrap, Roboto 16px body, tokens, surfaces and responsive shell |
 
 Legacy dashboard/CRM examples are not the active API/auth reference.

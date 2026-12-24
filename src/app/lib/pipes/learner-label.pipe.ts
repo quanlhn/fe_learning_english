@@ -1,13 +1,21 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { Answer, Feedback, Prompt } from '../../common/models/learning-api.model';
-export const AREAS = [{ value: 'VOCABULARY', label: 'Từ vựng', symbol: 'Aa', description: 'Tích lũy từ, dùng đúng ngữ cảnh.' }, { value: 'GRAMMAR', label: 'Ngữ pháp', symbol: '{}', description: 'Xây nền tảng, diễn đạt rõ ràng.' }, { value: 'PRONUNCIATION', label: 'Phát âm', symbol: '♫', description: 'Nghe và luyện từng âm chuẩn.' }, { value: 'READING', label: 'Reading', symbol: '≡', description: 'Đọc hiểu và tìm bằng chứng.' }, { value: 'LISTENING', label: 'Listening', symbol: '◉', description: 'Lắng nghe và nắm ý chính.' }] as const;
+export const AREAS = [
+    { value: 'VOCABULARY', label: 'Từ vựng', description: 'Nghĩa của từ và cụm từ trong câu' },
+    { value: 'GRAMMAR', label: 'Ngữ pháp', description: 'Chọn cấu trúc đúng cho câu' },
+    { value: 'PRONUNCIATION', label: 'Phát âm', description: 'Trọng âm và cách đọc' },
+    { value: 'READING', label: 'Đọc', description: 'Đọc đoạn văn, tìm ý và bằng chứng' },
+    { value: 'LISTENING', label: 'Nghe', description: 'Nghe bản ghi, nắm ý chính' },
+] as const;
 export const LEVELS = ['B1', 'B2', 'C1', 'C2'] as const;
 export const LABELS: Record<string, string> = {
     ...Object.fromEntries(AREAS.map(x => [x.value, x.label])),
-    NOT_STARTED: 'Chưa học', IN_PROGRESS: 'Đang học', COMPLETED: 'Đã hoàn thành', WAITING: 'Phòng chờ', RUNNING: 'Đang đấu', FINISHED: 'Kết thúc',
-    WEB_LESSON: 'Bài học web', QUICK_MATCH: 'Đấu nhanh', REVIEW: 'Ôn tập', TELEGRAM: 'Telegram', NEW_LEARNING: 'Học mới',
-    INDEPENDENT_CORRECT: 'Đúng độc lập', ASSISTED_CORRECT: 'Đúng có gợi ý', WRONG: 'Sai', SKIPPED: 'Bỏ qua',
+    NOT_STARTED: 'Chưa học', IN_PROGRESS: 'Đang học', COMPLETED: 'Đã xong', WAITING: 'Phòng chờ', RUNNING: 'Đang đấu', FINISHED: 'Kết thúc',
+    WEB_LESSON: 'Bài học', QUICK_MATCH: 'Trận đấu', REVIEW: 'Ôn tập', TELEGRAM: 'Telegram', NEW_LEARNING: 'Học mới',
+    INDEPENDENT_CORRECT: 'Tự làm đúng', ASSISTED_CORRECT: 'Đúng nhờ gợi ý', WRONG: 'Sai', SKIPPED: 'Bỏ qua',
     GRADED: 'Đã chấm', SENT: 'Đã gửi', FAILED: 'Gửi thất bại', UNCERTAIN: 'Chưa xác nhận gửi', PENDING: 'Đang chờ', CANCELLED: 'Đã hủy',
+    ACKNOWLEDGEMENT_UNKNOWN: 'Chưa rõ Telegram đã nhận tin hay chưa', DELIVERY_STOPPED: 'Lượt gửi đã dừng', INSUFFICIENT_NEW_CONTENT: 'Hết bài mới phù hợp',
+    NO_MATCHING_DUE_ITEMS: 'Không có mục nào đến hạn ôn', PAUSED_OR_UNLINKED: 'Lịch đang tạm dừng hoặc đã ngắt liên kết', PROVIDER_REJECTED: 'Telegram từ chối tin nhắn', SCHEDULE_CHANGED: 'Lịch đã được đổi trước giờ gửi',
     MONDAY: 'Thứ Hai', TUESDAY: 'Thứ Ba', WEDNESDAY: 'Thứ Tư', THURSDAY: 'Thứ Năm', FRIDAY: 'Thứ Sáu', SATURDAY: 'Thứ Bảy', SUNDAY: 'Chủ nhật',
 };
 @Pipe({ name: 'learnerLabel', standalone: true })
@@ -30,7 +38,7 @@ export class AnswerTextPipe implements PipeTransform {
             return 'Chưa trả lời';
         if (answer.activityStatus)
             return LABELS[answer.activityStatus] || answer.activityStatus;
-        return [answer.optionId ? part(answer.optionId, prompt) : '', answer.tileIds?.map(id => part(id, prompt)).join(' '), answer.segmentId ? part(answer.segmentId, prompt) + ' →' : '', answer.text, answer.evidenceId ? 'Bằng chứng: ' + part(answer.evidenceId, prompt) : ''].filter(Boolean).join(' · ');
+        return [answer.optionId ? part(answer.optionId, prompt) : '', answer.tileIds?.map(id => part(id, prompt)).join(' '), answer.segmentId ? part(answer.segmentId, prompt) + ' đổi thành' : '', answer.text, answer.evidenceId ? '(bằng chứng: ' + part(answer.evidenceId, prompt) + ')' : ''].filter(Boolean).join(' ');
     }
 }
 @Pipe({ name: 'expectedAnswer', standalone: true })
@@ -38,8 +46,21 @@ export class ExpectedAnswerPipe implements PipeTransform {
     transform(feedback: Feedback | null | undefined, prompt?: Prompt | null): string {
         if (!feedback)
             return '';
-        return [...(feedback.correctOptionIds || []).map(id => part(id, prompt)), ...(feedback.acceptedText || []), ...(feedback.acceptedOrders || []).map(ids => ids.map(id => part(id, prompt)).join(' ')), ...(feedback.correctEvidenceIds || []).map(id => 'Bằng chứng: ' + part(id, prompt)), ...(feedback.errorSegmentId ? ['Phần cần sửa: ' + part(feedback.errorSegmentId, prompt)] : [])].join(' / ');
+        return [...(feedback.correctOptionIds || []).map(id => part(id, prompt)), ...(feedback.acceptedOrders?.length ? [] : feedback.acceptedText || []), ...(feedback.acceptedOrders || []).map(ids => ids.map(id => part(id, prompt)).join(' ')), ...(feedback.correctEvidenceIds || []).map(id => 'Bằng chứng: ' + part(id, prompt)), ...(feedback.errorSegmentId ? ['Phần cần sửa: ' + part(feedback.errorSegmentId, prompt)] : [])].join(' / ');
     }
+}
+/** Splits a transcript around the sentence that proves the answer. */
+@Pipe({ name: 'evidence', standalone: true })
+export class EvidencePipe implements PipeTransform {
+    transform(text: string, sentence: string | null | undefined): { before: string; match: string; after: string } {
+        const at = sentence ? text.indexOf(sentence) : -1;
+        return at < 0 ? { before: text, match: '', after: '' } : { before: text.slice(0, at), match: sentence!, after: text.slice(at + sentence!.length) };
+    }
+}
+/** Some questions are asked in Vietnamese; screen readers need the right voice. */
+@Pipe({ name: 'textLanguage', standalone: true })
+export class TextLanguagePipe implements PipeTransform {
+    transform(value: string | null | undefined): 'vi' | 'en' { return /[ăâđêôơư\u1ea0-\u1ef9]/i.test(value || '') ? 'vi' : 'en'; }
 }
 @Pipe({ name: 'fieldError', standalone: true })
 export class FieldErrorPipe implements PipeTransform {
@@ -47,17 +68,45 @@ export class FieldErrorPipe implements PipeTransform {
         if (!show || !errors)
             return '';
         if (errors['required'])
-            return 'Vui lòng điền thông tin này.';
+            return 'Hãy điền ô này.';
         if (errors['email'])
-            return 'Email không đúng định dạng.';
+            return 'Email chưa đúng, ví dụ: ten@gmail.com.';
         if (errors['minlength'])
-            return 'Thông tin chưa đủ độ dài yêu cầu.';
+            return `Cần ít nhất ${(errors['minlength'] as { requiredLength: number }).requiredLength} ký tự.`;
         if (errors['maxlength'])
-            return 'Thông tin vượt quá độ dài cho phép.';
+            return `Tối đa ${(errors['maxlength'] as { requiredLength: number }).requiredLength} ký tự.`;
         if (errors['mismatch'])
-            return 'Mật khẩu xác nhận chưa khớp.';
+            return 'Hai mật khẩu chưa giống nhau.';
         if (errors['min'] || errors['max'])
             return 'Giá trị nằm ngoài giới hạn cho phép.';
         return 'Vui lòng kiểm tra lại giá trị.';
     }
+}
+
+const GENERATED_LESSON = /^(?:B1|B2|C1|C2) (Vocabulary|Grammar|Pronunciation|Reading|Listening) Mix 0*(\d+) \[(.+)\]$/;
+const GENERATED_TOPIC = /^(B1|B2|C1|C2) Mixed (Vocabulary|Grammar|Pronunciation|Reading|Listening)$/;
+/** Older generated lessons carry a run code and seed in their stored text; show learner wording instead. */
+export function lessonTitle(value: string | null | undefined): string {
+    if (!value) return '';
+    const lesson = GENERATED_LESSON.exec(value);
+    if (lesson) return `${LABELS[lesson[1].toUpperCase()]} ${lesson[3].endsWith('v1') ? 'luyện nhanh' : 'tổng hợp'} ${lesson[2]}`;
+    const topic = GENERATED_TOPIC.exec(value);
+    if (topic) return `${LABELS[topic[2].toUpperCase()]} tổng hợp`;
+    return value.replace(/ · (\d+)$/, ', phần $1');
+}
+export function lessonObjective(value: string | null | undefined): string {
+    return /^Mixed .+ practice; seed /.test(value || '') ? '' : value || '';
+}
+@Pipe({ name: 'lessonTitle', standalone: true })
+export class LessonTitlePipe implements PipeTransform {
+    transform(value: string | null | undefined): string { return lessonTitle(value); }
+}
+@Pipe({ name: 'lessonObjective', standalone: true })
+export class LessonObjectivePipe implements PipeTransform {
+    transform(value: string | null | undefined): string { return lessonObjective(value); }
+}
+/** ABCDEF0123456789 -> ABCD EF01 2345 6789, easier to read aloud and to type. */
+@Pipe({ name: 'roomCode', standalone: true })
+export class RoomCodePipe implements PipeTransform {
+    transform(value: string | null | undefined): string { return value?.match(/.{1,4}/g)?.join(' ') || ''; }
 }

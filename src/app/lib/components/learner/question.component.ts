@@ -1,7 +1,8 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { Answer, Feedback, Part, Question } from '../../../common/models/learning-api.model';
 import { UI } from './shared-ui';
 import { PublishedAudioComponent } from './published-audio.component';
+import { AudioPlayerComponent } from './audio-player.component';
 export function answerValid(question: Question, answer: Answer): boolean {
     switch (question.type) {
         case 'SINGLE_CHOICE': return !!answer.optionId;
@@ -25,8 +26,17 @@ export class QuestionComponent implements OnChanges, OnDestroy {
     retryPending = false;
     @Input()
     feedback: Feedback | null = null;
+    /** The result takes the place of the submit button. */
+    @Input()
+    answered = false;
+    @Input()
+    shortcuts = false;
     @Output()
     answerSubmit = new EventEmitter<Answer>();
+    @ViewChild('heading')
+    heading?: ElementRef<HTMLElement>;
+    /** Labels follow the displayed order; stored option IDs arrive shuffled. */
+    readonly letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     answer: Answer = {};
     valid = false;
     selected: Part[] = [];
@@ -50,6 +60,21 @@ export class QuestionComponent implements OnChanges, OnDestroy {
             this.available = [...(this.question.prompt.tiles || [])];
             this.audioError = false;
             this.listened = false;
+        }
+    }
+    focusHeading() { this.heading?.nativeElement.focus(); }
+    @HostListener('document:keydown', ['$event'])
+    onKey(event: KeyboardEvent) {
+        if (!this.shortcuts || this.disabled || this.busy || this.retryPending || event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
+        const target = event.target instanceof HTMLElement ? event.target : null;
+        if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+        const options = this.question.type === 'SINGLE_CHOICE' ? this.question.prompt.options : [];
+        const option = /^[1-9]$/.test(event.key) ? options[Number(event.key) - 1] : undefined;
+        if (option) { event.preventDefault(); this.choose(option.id); return; }
+        // Enter on another control keeps its own meaning; on an option it checks the current choice.
+        if (event.key === 'Enter' && options.length && this.valid && (!target?.closest('button, a, summary') || target.closest('.answer-option.selected'))) {
+            event.preventDefault();
+            this.submit();
         }
     }
     update() { this.valid = answerValid(this.question, this.answer); }
@@ -88,14 +113,14 @@ export class QuestionComponent implements OnChanges, OnDestroy {
             this.recording = true;
         }
         catch {
-            this.mediaError = 'Không thể sử dụng mic. Bạn vẫn có thể nghe mẫu và bỏ qua hoạt động này.';
+            this.mediaError = 'Không dùng được micro. Hãy cho phép trang dùng micro, hoặc bỏ qua câu này.';
         }
     }
     stop() { if (this.recorder?.state === 'recording')
         this.recorder.stop(); this.recording = false; }
     playbackComplete() { this.listened = true; this.answer.activityStatus = 'COMPLETED'; this.update(); }
     skip() { this.stop(); this.answer = { activityStatus: 'SKIPPED' }; this.update(); this.submit(); }
-    reloadAudio(audio: HTMLAudioElement) { this.audioError = false; audio.load(); }
+    reloadAudio(audio: AudioPlayerComponent) { this.audioError = false; audio.reload(); }
     private cleanup() {
         const recorder = this.recorder;
         this.recorder = undefined;

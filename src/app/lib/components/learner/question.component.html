@@ -1,72 +1,87 @@
-<section class="question-card">
-  <p class="eyebrow">CÂU {{ question.position }}</p>
-<h2>{{ question.prompt.instruction }}</h2>
-  @if (question.prompt.context) { <p class="question-context">{{ question.prompt.context }}</p>
-}
-  @if (question.prompt.text) { <p class="question-text">{{ question.prompt.text }}</p>
-}
-  @if (question.prompt.audioUrl) {
-    @if (privateAudio) { <app-published-audio [path]="question.prompt.audioUrl" /> } @else {
-    <audio #sample controls preload="metadata" [src]="question.prompt.audioUrl" (error)="audioError = true">Trình duyệt không hỗ trợ audio.</audio>
-    @if (audioError) { <p class="field-error">Không tải được tệp nghe. Đáp án bạn đang nhập được giữ nguyên.</p>
-<button class="btn btn-outline-primary" (click)="reloadAudio(sample)">Thử tải lại audio</button>
-}
-    }
-  }
-  <fieldset [disabled]="disabled || busy || retryPending" class="question-fields">
-    @switch (question.type) {
-      @case ('WORD_ASSEMBLY') { <ng-container *ngTemplateOutlet="tiles" />
-}
-      @case ('SENTENCE_ORDER') { <ng-container *ngTemplateOutlet="tiles" />
-}
-      @case ('TEXT_INPUT') { <label for="question-text-answer">Câu trả lời của bạn</label>
-<textarea id="question-text-answer" class="form-control" [(ngModel)]="answer.text" (ngModelChange)="update()" maxlength="2000" rows="3">
-</textarea>
-}
-      @case ('ERROR_CORRECTION') {
-        <p>Chọn phần cần sửa</p>
-<div class="tile-bank">@for (segment of question.prompt.errorSegments; track segment.id) { <button type="button" class="answer-option" [class.selected]="answer.segmentId === segment.id" [class.correct-answer]="segment.id === feedback?.errorSegmentId" [attr.aria-pressed]="answer.segmentId === segment.id" (click)="answer.segmentId = segment.id; update()">{{ segment.text }}</button>
-}</div>
-        <label for="correction-answer">Thay bằng</label>
-<input id="correction-answer" class="form-control" [(ngModel)]="answer.text" (ngModelChange)="update()" maxlength="2000" />
-      }
-      @case ('SELF_RECORDING') {
-        <p>Bản thu chỉ ở trên thiết bị của bạn, không được tải lên máy chủ và không tính vào điểm.</p>
-        <div class="actions">
-<button type="button" class="btn btn-outline-primary" [disabled]="recording" (click)="record()">{{ recordingUrl ? 'Thu lại' : 'Ghi âm' }}</button>
-<button type="button" class="btn btn-outline-danger" [disabled]="!recording" (click)="stop()">Dừng thu</button>
-</div>
-        @if (mediaError) { <p class="field-error" role="alert">{{ mediaError }}</p>
-}
-        @if (recordingUrl) { <p>Nghe lại bản thu trước khi hoàn thành:</p>
-<audio controls [src]="recordingUrl" (ended)="playbackComplete()">
-</audio>
-}
-        <button type="button" class="btn btn-link" (click)="skip()">Bỏ qua hoạt động</button>
+<section class="question-card" [class.with-passage]="!!question.prompt.context && question.prompt.context.length > 240">
+  @if (question.prompt.context) { <p class="question-context" lang="en">{{ question.prompt.context }}</p> }
+  <div class="question-body">
+    <h2 #heading class="question-instruction" tabindex="-1">{{ question.prompt.instruction }}</h2>
+    @if (question.prompt.audioUrl) {
+      @if (privateAudio) { <app-published-audio [path]="question.prompt.audioUrl" /> } @else {
+        <app-audio-player #sample [src]="question.prompt.audioUrl" label="bài nghe" (failed)="audioError = true" />
+        @if (audioError) {
+          <p class="field-error">Không tải được bài nghe. Đáp án bạn đang chọn vẫn được giữ.</p>
+          <button type="button" class="btn btn-outline-primary" (click)="reloadAudio(sample)">Tải lại bài nghe</button>
+        }
       }
     }
-    @if (question.type === 'SINGLE_CHOICE' || question.type === 'READING_EVIDENCE') {
-      <div class="option-list" role="group" aria-label="Chọn đáp án">@for (option of question.prompt.options; track option.id) { <button type="button" class="answer-option" [class.selected]="answer.optionId === option.id" [class.correct-answer]="option.id | acceptedPart:feedback?.correctOptionIds" [attr.aria-pressed]="answer.optionId === option.id" (click)="choose(option.id)">
-<span class="option-code">{{ option.id }}</span>{{ option.text }}</button>
-}</div>
+    @if (question.prompt.text) { <p class="question-text" [lang]="question.prompt.text | textLanguage">{{ question.prompt.text }}</p> }
+    <fieldset [disabled]="disabled || busy || retryPending" class="question-fields">
+      <legend class="visually-hidden">Câu trả lời</legend>
+      @switch (question.type) {
+        @case ('WORD_ASSEMBLY') { <ng-container *ngTemplateOutlet="tiles" /> }
+        @case ('SENTENCE_ORDER') { <ng-container *ngTemplateOutlet="tiles" /> }
+        @case ('TEXT_INPUT') {
+          <label for="question-text-answer">Câu trả lời của bạn</label>
+          <textarea id="question-text-answer" class="form-control" lang="en" [(ngModel)]="answer.text" (ngModelChange)="update()" maxlength="2000" rows="3"></textarea>
+        }
+        @case ('ERROR_CORRECTION') {
+          <p>Chọn phần sai trong câu</p>
+          <div class="tile-bank">
+            @for (segment of question.prompt.errorSegments; track segment.id) {
+              <button type="button" class="answer-option" lang="en" [class.selected]="answer.segmentId === segment.id" [class.correct-answer]="segment.id === feedback?.errorSegmentId" [class.wrong-answer]="!!feedback && answer.segmentId === segment.id && segment.id !== feedback.errorSegmentId" [attr.aria-pressed]="answer.segmentId === segment.id" (click)="answer.segmentId = segment.id; update()">{{ segment.text }}</button>
+            }
+          </div>
+          <label for="correction-answer">Sửa thành</label>
+          <input id="correction-answer" class="form-control" lang="en" [(ngModel)]="answer.text" (ngModelChange)="update()" maxlength="2000" />
+        }
+        @case ('SELF_RECORDING') {
+          <p>Bản thu chỉ nằm trên thiết bị của bạn và không tính điểm.</p>
+          <div class="actions">
+            <button type="button" class="btn btn-outline-primary" [disabled]="recording" (click)="record()">{{ recordingUrl ? 'Thu lại' : 'Ghi âm' }}</button>
+            <button type="button" class="btn btn-outline-danger" [disabled]="!recording" (click)="stop()">Dừng thu</button>
+          </div>
+          @if (mediaError) { <p class="field-error" role="alert">{{ mediaError }}</p> }
+          @if (recordingUrl) {
+            <p>Nghe lại hết bản thu để hoàn thành:</p>
+            <app-audio-player [src]="recordingUrl" label="bản thu của bạn" (ended)="playbackComplete()" />
+          }
+          <button type="button" class="btn btn-link" (click)="skip()">Bỏ qua câu này</button>
+        }
+      }
+      @if (question.type === 'SINGLE_CHOICE' || question.type === 'READING_EVIDENCE') {
+        <div class="option-list" role="group" aria-label="Chọn đáp án">
+          @for (option of question.prompt.options; track option.id; let index = $index) {
+            <button type="button" class="answer-option" [class.selected]="answer.optionId === option.id" [class.correct-answer]="option.id | acceptedPart:feedback?.correctOptionIds" [class.wrong-answer]="!!feedback && answer.optionId === option.id && !(option.id | acceptedPart:feedback.correctOptionIds)" [attr.aria-pressed]="answer.optionId === option.id" (click)="choose(option.id)">
+              <span class="option-code">{{ letters[index] }}</span>
+              <span class="option-text">{{ option.text }}</span>
+              @if (feedback) {
+                @if (option.id | acceptedPart:feedback.correctOptionIds) { <span class="option-verdict"><span aria-hidden="true">✓</span> Đáp án đúng</span> }
+                @else if (answer.optionId === option.id) { <span class="option-verdict"><span aria-hidden="true">✕</span> Bạn chọn</span> }
+              }
+            </button>
+          }
+        </div>
+      }
+      @if (question.type === 'READING_EVIDENCE') {
+        <h3>Chọn câu làm bằng chứng</h3>
+        <div class="option-list evidence-list">
+          @for (sentence of question.prompt.sentences; track sentence.id) {
+            <button type="button" class="answer-option passage" lang="en" [class.selected]="answer.evidenceId === sentence.id" [class.correct-answer]="sentence.id | acceptedPart:feedback?.correctEvidenceIds" [class.wrong-answer]="!!feedback && answer.evidenceId === sentence.id && !(sentence.id | acceptedPart:feedback.correctEvidenceIds)" [attr.aria-pressed]="answer.evidenceId === sentence.id" (click)="answer.evidenceId = sentence.id; update()">{{ sentence.text }}</button>
+          }
+        </div>
+      }
+      <ng-template #tiles>
+        <div class="tile-answer" role="group" aria-label="Câu đã ghép">
+          @for (tile of selected; track tile.id) { <button type="button" class="answer-option selected" [attr.aria-label]="'Bỏ ' + tile.text" (click)="remove(tile)">{{ tile.text }} <span aria-hidden="true">×</span></button> }
+          @empty { <span class="muted">Bấm các từ bên dưới theo đúng thứ tự</span> }
+        </div>
+        <div class="tile-bank">@for (tile of available; track tile.id) { <button type="button" class="answer-option" (click)="add(tile)">{{ tile.text }}</button> }</div>
+      </ng-template>
+    </fieldset>
+    @if (!answered) {
+      <div class="actions question-actions">
+        <button type="button" class="btn btn-primary" [disabled]="(!valid && !retryPending) || disabled || busy || recording" (click)="retryPending ? answerSubmit.emit(answer) : submit()">{{ busy ? 'Đang gửi…' : retryPending ? 'Gửi lại' : question.type === 'SELF_RECORDING' ? 'Hoàn thành' : 'Kiểm tra' }}</button>
+        <ng-content />
+        @if (shortcuts && question.type === 'SINGLE_CHOICE') { <span class="muted key-hint">Phím 1–{{ question.prompt.options.length }} để chọn, Enter để kiểm tra</span> }
+      </div>
     }
-    @if (question.type === 'READING_EVIDENCE') {
-      <h3>Chọn câu làm bằng chứng</h3>
-<div class="option-list">@for (sentence of question.prompt.sentences; track sentence.id) { <button type="button" class="answer-option passage" [class.selected]="answer.evidenceId === sentence.id" [class.correct-answer]="sentence.id | acceptedPart:feedback?.correctEvidenceIds" [attr.aria-pressed]="answer.evidenceId === sentence.id" (click)="answer.evidenceId = sentence.id; update()">{{ sentence.text }}</button>
-}</div>
-    }
-    <ng-template #tiles>
-<div class="tile-answer" aria-label="Câu đã ghép">@for (tile of selected; track tile.id) { <button type="button" class="answer-option selected" (click)="remove(tile)">{{ tile.text }} <span aria-hidden="true">×</span>
-</button>
-}
-@empty { <span class="muted">Chọn các thẻ theo đúng thứ tự…</span>
-}</div>
-<div class="tile-bank">@for (tile of available; track tile.id) { <button type="button" class="answer-option" (click)="add(tile)">{{ tile.text }}</button>
-}</div>
-</ng-template>
-  </fieldset>
-  <div class="actions mt-1">
-<button type="button" class="btn btn-primary" [disabled]="(!valid && !retryPending) || disabled || busy || recording" (click)="retryPending ? answerSubmit.emit(answer) : submit()">{{ busy ? 'Đang gửi…' : retryPending ? 'Thử gửi lại đáp án đã gửi' : question.type === 'SELF_RECORDING' ? 'Hoàn thành' : 'Kiểm tra' }}</button>
-<ng-content />
-</div>
+    <ng-content select="[questionResult]" />
+  </div>
 </section>

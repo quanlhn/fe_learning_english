@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ApiClient } from './api-client.service';
 import { Account, Answer, Area, Credentials, Level } from '../../../common/models/learning-api.model';
-import { AdminContent, AdminDraft, AdminEvent, AdminLesson, AdminLessonContent, AdminMedia, AdminPage, AdminPreview, AdminTemplate, DraftStatus, VocabularyWord } from '../../../common/models/admin-authoring.model';
+import { AdminBulkResult, AdminContent, AdminDraft, AdminEvent, AdminLesson, AdminLessonContent, AdminMedia, AdminPage, AdminPreview, AdminTemplate, AdminUsedSource, DraftStatus, SourceKind, VocabularyWord } from '../../../common/models/admin-authoring.model';
 
 @Injectable({ providedIn: 'root' })
 export class AdminApi {
@@ -23,7 +23,12 @@ export class AdminApi {
         if (!/^[a-f0-9-]{36}$/.test(id)) throw new Error('Invalid media ID');
         return this.api.blob(`/api/admin/media/${id}/audio`);
     }
-    lessons(page = 0) { return this.api.request<AdminPage<AdminLesson>>('GET', '/api/admin/lessons', undefined, { page, size: 20 }); }
+    questionIds(query: { area?: Area; level?: Level; status?: DraftStatus; q?: string }) { return this.api.request<string[]>('GET', '/api/admin/questions/ids', undefined, query); }
+    approveAll(ids: string[]) { return this.api.request<AdminBulkResult>('POST', '/api/admin/questions/bulk-approve', { ids }); }
+    lessonIds(query: { area?: Area; level?: Level; status?: AdminLesson['status'] }) { return this.api.request<string[]>('GET', '/api/admin/lessons/ids', undefined, query); }
+    publishAll(ids: string[]) { return this.api.request<AdminBulkResult>('POST', '/api/admin/lessons/bulk-publish', { ids }); }
+    sources(kind?: SourceKind, q?: string, page = 0) { return this.api.request<AdminPage<AdminUsedSource>>('GET', '/api/admin/content-sources', undefined, { kind, q, page, size: 20 }); }
+    lessons(page = 0, filter: { area?: Area; level?: Level; status?: AdminLesson['status'] } = {}) { return this.api.request<AdminPage<AdminLesson>>('GET', '/api/admin/lessons', undefined, { ...filter, page, size: 20 }); }
     lesson(id: string) { return this.api.request<AdminLesson>('GET', `/api/admin/lessons/${id}`); }
     saveLesson(content: AdminLessonContent, lesson?: AdminLesson) { return this.api.request<AdminLesson>(lesson ? 'PUT' : 'POST', lesson ? `/api/admin/lessons/${lesson.id}` : '/api/admin/lessons', { version: lesson?.version || 0, content }); }
     publishLesson(lesson: AdminLesson) { return this.api.request<AdminLesson>('POST', `/api/admin/lessons/${lesson.id}/publish`, { version: lesson.version }); }

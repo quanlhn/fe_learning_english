@@ -3,7 +3,7 @@
 Verified 2026-11-27, TASK-20261127-FIVE-FLOWS; working tree.
 
 ## Bootstrap and routes
-src/main.ts still bootstraps ApplicationModule; APP_INITIALIZER loads assets/config.json through AppConfig. ApplicationRouting mounts public landing and email auth plus ScreenRouting. ScreenComponent retains BaseLayoutComponent; updated header/sidebar provide learner navigation. Feature pages use loadComponent, not a new state/UI framework. /setup is authenticated but allowed before level configuration; other learner routes require configured account state.
+src/main.ts still bootstraps ApplicationModule; APP_INITIALIZER loads assets/config.json through AppConfig. ApplicationRouting mounts public landing and email auth plus ScreenRouting. ScreenComponent retains BaseLayoutComponent; the header provides learner navigation and the avatar menu (sidebar removed in UI-OVERHAUL-001). Feature pages use loadComponent, not a new state/UI framework. /setup is authenticated but allowed before level configuration; other learner routes require configured account state.
 
 ## Transport and auth
 Page -> domain API service in data/services/learner -> ApiClient -> HttpClient -> existing DI ServiceInterceptor -> BE. API uses typed DTOs in common/models/learning-api.model.ts. Promise/firstValueFrom convention retained. ProblemDetail becomes ApiFailure; errors map into inline form/page messages. Payload strings are preserved rather than globally HTML-unescaped.

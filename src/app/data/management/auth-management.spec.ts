@@ -62,7 +62,7 @@ describe('Current auth management and Access controller', () => {
         page.form.patchValue(credentials);
         const pending = page.submit();
         http.expectOne('/api/auth/login').flush({ code: 'INVALID_CREDENTIALS', errors: [{ field: 'email', message: 'Check email' }] }, { status: 401, statusText: 'Unauthorized' });
-        await pending; expect(page.error).toContain('Email'); expect(page.fieldErrors['email']).toBe('Check email');
+        await pending; expect(page.error).toContain('Email'); expect(page.fieldErrors['email']).toBe('Hãy kiểm tra lại ô này.');
         expect(navigate).not.toHaveBeenCalled(); expect(localStorage.getItem(LEARNER_SESSION_KEY)).toBeNull();
     });
     for (const status of [204, 503]) {

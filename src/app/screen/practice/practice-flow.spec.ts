@@ -22,9 +22,10 @@ describe('Practice orchestration with server snapshots', () => {
         TestBed.configureTestingModule({ providers: [{ provide: ActivatedRoute, useValue: { snapshot: { data: { review: isReview }, paramMap: convertToParamMap({ id: '7' }) } } }] });
         router = jasmine.createSpyObj<Router>('Router', ['navigate']);
         router.navigate.and.resolveTo(true);
-        learning = jasmine.createSpyObj<LearningManagement>('LearningManagement', ['attempt', 'submit']);
+        learning = jasmine.createSpyObj<LearningManagement>('LearningManagement', ['attempt', 'submit', 'theory']);
         review = jasmine.createSpyObj<ReviewManagement>('ReviewManagement', ['session', 'submit', 'hint']);
         learning.attempt.and.resolveTo(structuredClone(attempt));
+        learning.theory.and.rejectWith(new ApiFailure(0, {}));
         review.session.and.resolveTo(structuredClone(reviewSession));
         return TestBed.runInInjectionContext(() => new PracticeComponent(router, learning, review, new RecentActivityService()));
     }

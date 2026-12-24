@@ -12,6 +12,7 @@ export class ReviewComponent extends PageController implements OnInit {
     summary?: DueSummary;
     inbox?: Page<ReviewItem>;
     resume: ReviewSession | null = null;
+    minutes = 0;
     readonly areas = AREAS;
     readonly levels = LEVELS;
     area?: Area;
@@ -23,7 +24,8 @@ export class ReviewComponent extends PageController implements OnInit {
     }>();
     constructor(private api: ReviewManagement, private router: Router, private route: ActivatedRoute) { super(); }
     async ngOnInit() { await this.load(); if (this.route.snapshot.queryParamMap.get('start') && this.summary?.dueItems)
-        await this.start(); }
-    load(page = 0) { return this.loadTask(async () => { [this.summary, this.inbox, this.resume] = await Promise.all([this.api.summary(), this.api.items(page), optionalResource(this.api.resume())]); }); }
-    start() { return this.action(async () => { const request = this.pending.obtain(() => ({ requestId: crypto.randomUUID(), area: this.area, level: this.level })); const session = await this.api.start(request.requestId, request.area, request.level); this.pending.clear(); await this.router.navigate(['/review/sessions', session.id]); }, error => this.pending.reject(error)); }
+        await this.start(true); }
+    load(page = 0) { return this.loadTask(async () => { [this.summary, this.inbox, this.resume] = await Promise.all([this.api.summary(), this.api.items(page), optionalResource(this.api.resume())]); this.minutes = Math.max(1, Math.round(Math.min(this.summary.dueItems, 20) / 2)); }); }
+    /** Opened from Today: replace that history entry, otherwise Back would start another session. */
+    start(replaceUrl = false) { return this.action(async () => { const request = this.pending.obtain(() => ({ requestId: crypto.randomUUID(), area: this.area, level: this.level })); const session = await this.api.start(request.requestId, request.area, request.level); this.pending.clear(); await this.router.navigate(['/review/sessions', session.id], { replaceUrl }); }, error => this.pending.reject(error)); }
 }

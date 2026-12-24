@@ -1,44 +1,71 @@
-<app-page-header title="Một bước tiến đã hoàn thành" subtitle="Xem lại những điều vừa học và tiếp tục xây nền tảng.">
-<a routerLink="/review" class="btn btn-primary">Đến Ôn tập →</a>
-<a routerLink="/learn" class="btn btn-outline-primary">Tiếp tục học</a>
-</app-page-header>
-<app-page-state [loading]="loading" [error]="error" (retry)="load()" />
-@if (lesson) { <section class="surface">
-<h2>{{ lesson.lessonTitle }}</h2>
-<div class="metric-row">
-<div>
-<div class="metric">{{ lesson.correctAnswers }}/{{ lesson.gradedQuestions }}</div>
-<span class="muted">Câu trả lời đúng / câu có chấm</span>
-</div>
-<div>
-<div class="metric">{{ lesson.activities.length }}</div>
-<span class="muted">Hoạt động tự đánh giá, không tính điểm</span>
-</div>
-</div>
-<p>{{ lesson.mistakes.length }} câu cần luyện thêm. Các lỗi được liên kết vào danh sách ôn của bạn.</p>
-</section>
-<h2 class="mt-4">Chi tiết từng câu</h2>
-<div class="result-list">@for (answer of lesson.answers; track answer.position) { <article class="surface">
-<h3>Câu {{ answer.position }} · {{ answer.graded ? (answer.correct ? 'Đúng' : 'Cần ôn thêm') : 'Tự đánh giá' }}</h3>@if (questions[answer.position]; as question) { <p>{{ question.prompt.text }}</p>
-}<app-feedback [answer]="answer.answer" [correct]="answer.correct" [feedback]="answer.feedback" [prompt]="questions[answer.position]?.prompt || null" />
-</article>
-}</div>
+<app-page-state [loading]="loading" [error]="error" [missing]="missing" [exitLink]="review ? '/review' : '/learn'" [exitLabel]="review ? 'Về Ôn tập' : 'Về danh sách bài'" (retry)="load()" />
+@if (lesson) {
+  <section class="result-head">
+    <h1>{{ lesson.lessonTitle | lessonTitle }}</h1>
+    @if (lesson.gradedQuestions) {
+      <p class="score"><strong>{{ lesson.correctAnswers }}/{{ lesson.gradedQuestions }}</strong> câu đúng</p>
+    }
+    @if (mistakes.length) { <p>{{ mistakes.length }} câu sai đã được thêm vào Ôn tập.</p> }
+    @else if (lesson.gradedQuestions) { <p>Bạn làm đúng tất cả, không có câu nào cần ôn.</p> }
+    @if (lesson.activities.length) { <p>{{ lesson.activities.length }} hoạt động tự luyện, không tính điểm. <a routerLink="/profile/recordings">Nghe lại bản thu</a></p> }
+    <div class="actions">
+      @if (nextLesson) { <a [routerLink]="['/learn/lessons', nextLesson.id]" class="btn btn-primary">Học tiếp: {{ nextLesson.title | lessonTitle }}</a> }
+      <a routerLink="/learn" [queryParams]="recent.catalogParams" class="btn" [class.btn-primary]="!nextLesson" [class.btn-outline-primary]="!!nextLesson">Chọn bài khác</a>
+      @if (mistakes.length) { <a routerLink="/review" class="btn btn-outline-primary">Đến Ôn tập</a> }
+      <a [routerLink]="['/learn/lessons', lesson.lessonId]" class="btn btn-quiet">Làm lại bài này</a>
+    </div>
+  </section>
+  @if (mistakes.length) {
+    <h2>Câu cần xem lại</h2>
+    <div class="answer-list">@for (answer of mistakes; track answer.position) { <ng-container *ngTemplateOutlet="lessonAnswer; context: { $implicit: answer }" /> }</div>
+  }
+  @if (others.length) {
+    <details class="more-answers" [open]="!mistakes.length">
+      <summary>{{ others.length }} câu {{ lesson.activities.length ? 'còn lại' : 'đúng' }}</summary>
+      <div class="answer-list">@for (answer of others; track answer.position) { <ng-container *ngTemplateOutlet="lessonAnswer; context: { $implicit: answer }" /> }</div>
+    </details>
+  }
 }
-@if (lesson?.activities?.length) { <p class="surface mt-3"><a routerLink="/profile/recordings">Nghe lại bản thu và xem đánh giá phát âm</a></p> }
-@if (reviewResult) { <section class="surface">
-<div class="metric-row">
-<div>
-<div class="metric">{{ reviewResult.reviewedItems }}</div>Đã ôn</div>
-<div>
-<div class="metric">{{ reviewResult.independentCorrect }}</div>Đúng độc lập</div>
-<div>
-<div class="metric">{{ reviewResult.assistedCorrect }}</div>Đúng có gợi ý</div>
-<div>
-<div class="metric">{{ reviewResult.wrong }}</div>Còn sai</div>
-</div>
-</section>
-<h2 class="mt-4">Lịch ôn tiếp theo</h2>@for (answer of reviewResult.answers; track answer.position) { <article class="surface mb-3">
-<h3>Mục {{ answer.position }} · {{ answer.outcome | learnerLabel }}</h3>
-<app-feedback [answer]="answer.answer" [correct]="answer.correct" [feedback]="answer.feedback" [nextDueAt]="answer.nextDueAt" />@if (answer.lessonId) { <a [routerLink]="['/learn/lessons',answer.lessonId]" class="text-link">Mở bài gốc →</a>
-}</article>
-} }
+@if (reviewResult) {
+  <section class="result-head">
+    <h1>Kết quả lượt ôn</h1>
+    <p class="score"><strong>{{ reviewResult.independentCorrect + reviewResult.assistedCorrect }}/{{ reviewResult.reviewedItems }}</strong> mục nhớ đúng</p>
+    @if (reviewResult.assistedCorrect) { <p>Trong đó {{ reviewResult.assistedCorrect }} mục có dùng gợi ý.</p> }
+    @if (reviewResult.wrong) { <p>{{ reviewResult.wrong }} mục còn sai sẽ được hẹn ôn lại sớm hơn.</p> }
+    <div class="actions">
+      <a routerLink="/review" class="btn btn-primary">Về Ôn tập</a>
+      <a routerLink="/learn" class="btn btn-outline-primary">Học bài mới</a>
+    </div>
+  </section>
+  @if (reviewMistakes.length) {
+    <h2>Mục còn sai</h2>
+    <div class="answer-list">@for (answer of reviewMistakes; track answer.position) { <ng-container *ngTemplateOutlet="reviewAnswer; context: { $implicit: answer }" /> }</div>
+  }
+  @if (reviewOthers.length) {
+    <details class="more-answers" [open]="!reviewMistakes.length">
+      <summary>{{ reviewOthers.length }} mục đã nhớ đúng</summary>
+      <div class="answer-list">@for (answer of reviewOthers; track answer.position) { <ng-container *ngTemplateOutlet="reviewAnswer; context: { $implicit: answer }" /> }</div>
+    </details>
+  }
+}
+<ng-template #lessonAnswer let-answer>
+  <article class="answer-item">
+    <h3>Câu {{ answer.position }}</h3>
+    @if (questions[answer.position]; as question) {
+      @if (question.prompt.context) {
+        @if (question.prompt.context.length > 240) { <details><summary>Xem lại đoạn văn</summary><p class="passage" lang="en">{{ question.prompt.context }}</p></details> }
+        @else { <p class="passage" lang="en">{{ question.prompt.context }}</p> }
+      }
+      <p class="answer-question" [lang]="(question.prompt.text || question.prompt.instruction) | textLanguage">{{ question.prompt.text || question.prompt.instruction }}</p>
+    }
+    <app-feedback [answer]="answer.answer" [correct]="answer.correct" [feedback]="answer.feedback" [prompt]="questions[answer.position]?.prompt || null" [heading]="false" />
+  </article>
+</ng-template>
+<ng-template #reviewAnswer let-answer>
+  <article class="answer-item">
+    <h3>Mục {{ answer.position }} <span class="muted">{{ answer.outcome | learnerLabel }}</span></h3>
+    @if (questions[answer.position]; as question) { <p class="answer-question" [lang]="(question.prompt.text || question.prompt.instruction) | textLanguage">{{ question.prompt.text || question.prompt.instruction }}</p> }
+    <app-feedback [answer]="answer.answer" [correct]="answer.correct" [feedback]="answer.feedback" [prompt]="questions[answer.position]?.prompt || null" [nextDueAt]="answer.nextDueAt" [heading]="false" />
+    @if (answer.lessonId) { <a [routerLink]="['/learn/lessons', answer.lessonId]">Mở bài gốc</a> }
+  </article>
+</ng-template>

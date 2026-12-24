@@ -1,18 +1,22 @@
-<app-page-header [title]="lesson?.title || 'Chi tiết bài học'" subtitle="Hiểu mục tiêu trước khi bắt đầu." >
-<a routerLink="/learn" class="btn btn-outline-primary">← Khu học</a>
-</app-page-header>
-<app-page-state [loading]="loading" [error]="error" (retry)="load()" />
-@if (lesson) { <section class="surface">
-<div class="actions mb-4">
-<span class="level-tag">{{ lesson.area | learnerLabel }} · {{ lesson.level }}</span>
-<span class="status-tag">{{ lesson.status | learnerLabel }}</span>
-<span class="muted">{{ lesson.questionCount }} câu</span>
-</div>
-<h2>Mục tiêu bài học</h2>
-<p>{{ lesson.objective }}</p>@if (lesson.example) { <h3>Ví dụ</h3>
-<blockquote>{{ lesson.example }}</blockquote>
-}<div class="actions mt-4">@if (lesson.latestAttemptId) { <button class="btn btn-primary" [disabled]="busy" (click)="resume()">{{ lesson.status === 'COMPLETED' ? 'Xem lượt gần nhất' : 'Tiếp tục' }}</button>
-}<button class="btn" [class.btn-primary]="!lesson.latestAttemptId" [class.btn-outline-primary]="!!lesson.latestAttemptId" [disabled]="busy" (click)="start()">{{ busy ? 'Đang mở…' : pending.pending ? 'Thử mở lại lượt vừa tạo' : lesson.latestAttemptId ? 'Làm một lượt mới' : 'Bắt đầu luyện' }}</button>
-</div>
-</section>
+<a routerLink="/learn" [queryParams]="recent.catalogParams" class="back-link">Danh sách bài</a>
+<app-page-header [title]="(lesson?.title | lessonTitle) || 'Bài học'" [subtitle]="lesson?.objective | lessonObjective" />
+<app-page-state [loading]="loading" [error]="error" [missing]="missing" exitLink="/learn" exitLabel="Về danh sách bài" (retry)="load()" />
+@if (lesson) {
+  <section class="surface">
+    <p class="lesson-facts" [attr.data-area]="lesson.area"><app-skill-glyph class="skill-mark" [area]="lesson.area" /> {{ lesson.area | learnerLabel }} {{ lesson.level }}, {{ lesson.questionCount }} câu{{ lesson.estimatedMinutes ? ', khoảng ' + lesson.estimatedMinutes + ' phút' : '' }}
+      @if (lesson.status !== 'NOT_STARTED') { <span class="tag" [class.tag-done]="lesson.status === 'COMPLETED'" [class.tag-progress]="lesson.status === 'IN_PROGRESS'">{{ lesson.status | learnerLabel }}</span> }
+    </p>
+    @if (guide?.theory; as theory) { <h2>{{ theory.points.length ? 'Kiến thức cần nắm' : 'Từ nên biết trước' }}</h2><app-theory [theory]="theory" /> }
+    @else if (lesson.example) { <h2>Ví dụ</h2><blockquote lang="en">{{ lesson.example }}</blockquote> }
+    <div class="actions">
+      @if (lesson.latestAttemptId) { <button type="button" class="btn btn-primary" [disabled]="busy" (click)="resume()">{{ lesson.status === 'COMPLETED' ? 'Xem kết quả gần nhất' : 'Làm tiếp' }}</button> }
+      <button type="button" class="btn" [class.btn-primary]="!lesson.latestAttemptId" [class.btn-outline-primary]="!!lesson.latestAttemptId" [disabled]="busy" (click)="start()">{{ busy ? 'Đang mở…' : pending.pending ? 'Thử lại' : lesson.latestAttemptId ? 'Làm lại từ đầu' : 'Bắt đầu' }}</button>
+    </div>
+  </section>
+  @if (lesson.area === 'LISTENING' && lesson.latestAttemptId) { <div class="surface"><app-lesson-note [lessonId]="lesson.id" /></div> }
+  @if (guide?.sources?.length) {
+    <p class="muted source-credit">Nguồn:
+      @for (source of guide?.sources; track source.title) { @if (source.url) { <a [href]="source.url" target="_blank" rel="noopener noreferrer" lang="en">{{ source.title }}</a> } @else { <span lang="en">{{ source.title }}</span> }, {{ source.credit }} }
+    </p>
+  }
 }

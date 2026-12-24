@@ -87,8 +87,8 @@ describe('Seven question interactions', () => {
         const fixture = TestBed.createComponent(QuestionComponent);
         fixture.componentRef.setInput('question', question);
         fixture.detectChanges();
-        expect(fixture.nativeElement.textContent).not.toContain('Đáp án được chấp nhận');
-        expect(fixture.nativeElement.textContent).not.toContain('Bản chép lời');
+        expect(fixture.nativeElement.textContent).not.toContain('Đáp án đúng');
+        expect(fixture.nativeElement.textContent).not.toContain('Lời bản ghi');
         fixture.destroy();
     });
 });

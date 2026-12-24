@@ -1,46 +1,41 @@
-<app-page-header title="Nhìn lại hành trình" subtitle="Kết quả của bạn được lưu tại máy chủ theo từng lượt làm." />
-<section class="surface mb-4">
-<h2>Lượt vừa mở trong phiên này</h2>
-<p class="muted">Danh sách điều hướng trong phiên hiện tại. Để tìm bài cũ, mở khu Học và chọn bài có tiến độ; xem nguồn lỗi trong Ôn tập.</p>
-<div class="actions">
-<a routerLink="/learn" class="btn btn-outline-primary">Bài học & tiến độ</a>
-<a routerLink="/review" class="btn btn-outline-primary">Lịch sử từng mục ôn</a>
-</div>@for (item of recent.items; track item.url) { <p class="mt-3 mb-0">
-<a [routerLink]="item.url">{{ item.title }} →</a>
-<span class="muted"> · {{ item.at | date:'dd/MM HH:mm' }}</span>
-</p>
-}</section>
-<section class="surface">
-<h2>Bài gửi qua Telegram</h2>
-<app-page-state [loading]="loading" [error]="error" (retry)="load(history?.page || 0)" />@if (history) { <div class="table-scroll">
-<table class="data-table">
-<thead>
-<tr>
-<th>Thời gian</th>
-<th>Mục đích</th>
-<th>Trạng thái</th>
-<th>Kết quả</th>
-<th>
-</th>
-</tr>
-</thead>
-<tbody>@for (item of history.items; track item.id) { <tr>
-<td>{{ item.scheduledAt | date:'dd/MM/yyyy HH:mm' }}</td>
-<td>{{ item.purpose | learnerLabel }}</td>
-<td>{{ item.status | learnerLabel }}@if (item.reason) { <br>
-<small class="muted">{{ item.reason }}</small>
-}</td>
-<td>{{ item.result ? item.result.correctAnswers + '/' + item.result.totalQuestions : '—' }}</td>
-<td>
-<a [routerLink]="['/profile/telegram/deliveries',item.id]">Chi tiết →</a>
-</td>
-</tr>
+<app-page-header title="Lịch sử" [subtitle]="week" />
+<h2 class="section-title">Bài học đã làm</h2>
+<app-page-state [loading]="loading && !attempts" [error]="error" (retry)="load(attempts?.page || 0)" />
+@if (attempts) {
+  <ul class="row-list">
+    @for (item of attempts.items; track item.id) {
+      <li [attr.data-area]="item.area">
+        <app-skill-glyph class="skill-mark" [area]="item.area" />
+        <div class="row-main">
+          <span class="row-title">{{ item.lessonTitle | lessonTitle }}</span>
+          <span class="muted">{{ item.area | learnerLabel }} {{ item.level }}, {{ item.startedAt | date: 'HH:mm dd/MM/yyyy' }}</span>
+        </div>
+        @if (item.status === 'COMPLETED') {
+          <span class="row-date">Đúng {{ item.correctAnswers }}/{{ item.gradedQuestions }}</span>
+          <a [routerLink]="['/learn/attempts', item.id, 'result']" [attr.aria-label]="'Xem kết quả ' + (item.lessonTitle | lessonTitle)">Xem kết quả</a>
+        } @else {
+          <span class="tag tag-progress">Đã làm {{ item.answeredQuestions }}/{{ item.totalQuestions }}</span>
+          <a [routerLink]="['/learn/attempts', item.id]" [attr.aria-label]="'Làm tiếp ' + (item.lessonTitle | lessonTitle)">Làm tiếp</a>
+        }
+      </li>
+    } @empty { <li class="empty-state"><p>Bạn chưa làm bài nào.</p><a routerLink="/learn" class="btn btn-primary">Chọn bài đầu tiên</a></li> }
+  </ul>
+  <app-paginator [page]="attempts.page" [size]="attempts.size" [total]="attempts.totalElements" [busy]="loading" (pageChange)="load($event)" />
 }
-@empty { <tr>
-<td colspan="5" class="empty-state">Chưa có lượt gửi Telegram. Bạn có thể liên kết bot và đặt lịch trong Cài đặt Telegram.</td>
-</tr>
-}</tbody>
-</table>
-</div>
-<app-paginator [page]="history.page" [size]="history.size" [total]="history.totalElements" [busy]="loading" (pageChange)="load($event)" />
-}</section>
+<h2 class="section-title">Bài gửi qua Telegram</h2>
+@if (deliveryError) { <app-page-state [error]="deliveryError" (retry)="loadDeliveries(deliveries?.page || 0)" /> }
+@if (deliveries) {
+  <ul class="row-list">
+    @for (item of deliveries.items; track item.id) {
+      <li>
+        <div class="row-main">
+          <span class="row-title">{{ item.purpose | learnerLabel }}, {{ item.scheduledAt | date: 'HH:mm dd/MM/yyyy' }}</span>
+          <span class="muted">{{ item.status | learnerLabel }}{{ item.reason ? ': ' + (item.reason | learnerLabel) : '' }}</span>
+        </div>
+        @if (item.result) { <span class="row-date">Đúng {{ item.result.correctAnswers }}/{{ item.result.totalQuestions }}</span> }
+        <a [routerLink]="['/profile/telegram/deliveries', item.id]">Chi tiết</a>
+      </li>
+    } @empty { <li class="empty-state"><p>Chưa có bài nào được gửi qua Telegram. <a routerLink="/profile/telegram">Đặt lịch nhận bài</a></p></li> }
+  </ul>
+  <app-paginator [page]="deliveries.page" [size]="deliveries.size" [total]="deliveries.totalElements" (pageChange)="loadDeliveries($event)" />
+}

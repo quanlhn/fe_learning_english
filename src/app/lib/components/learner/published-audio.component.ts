@@ -1,10 +1,11 @@
 import { Component, Input, OnChanges, OnDestroy } from '@angular/core';
+import { AudioPlayerComponent } from './audio-player.component';
 import { LearningManagement } from '../../../data/management/learning-management';
 
-@Component({ selector: 'app-published-audio', standalone: true, template: `
-@if (loading) { <p role="status">Đang tải audio…</p> }
-@if (url) { <audio controls preload="metadata" [src]="url" class="w-100" (error)="error=true"></audio> }
-@if (error) { <p class="field-error" role="alert">Không tải được tệp nghe. Lựa chọn đang nhập được giữ nguyên. <button type="button" class="btn btn-outline-primary" (click)="load()">Thử tải lại</button></p> }
+@Component({ selector: 'app-published-audio', standalone: true, imports: [AudioPlayerComponent], template: `
+@if (loading) { <p role="status">Đang tải bài nghe…</p> }
+@if (url) { <app-audio-player [src]="url" label="bài nghe" (failed)="error = true" /> }
+@if (error) { <p class="field-error" role="alert">Không tải được bài nghe. Đáp án bạn đang chọn vẫn được giữ. <button type="button" class="btn btn-outline-primary" (click)="load()">Tải lại bài nghe</button></p> }
 ` })
 export class PublishedAudioComponent implements OnChanges, OnDestroy {
     @Input({ required: true }) path!: string;

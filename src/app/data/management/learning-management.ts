@@ -5,6 +5,13 @@ import { LearningApi } from '../services/learner/learning-api.service';
 export class LearningManagement {
     constructor(private service: LearningApi) { }
     catalog(...args: Parameters<LearningApi['catalog']>): ReturnType<LearningApi['catalog']> { return this.service.catalog(...args); }
+    overview(...args: Parameters<LearningApi['overview']>): ReturnType<LearningApi['overview']> { return this.service.overview(...args); }
+    topics(...args: Parameters<LearningApi['topics']>): ReturnType<LearningApi['topics']> { return this.service.topics(...args); }
+    recommendations(...args: Parameters<LearningApi['recommendations']>): ReturnType<LearningApi['recommendations']> { return this.service.recommendations(...args); }
+    theory(...args: Parameters<LearningApi['theory']>): ReturnType<LearningApi['theory']> { return this.service.theory(...args); }
+    note(...args: Parameters<LearningApi['note']>): ReturnType<LearningApi['note']> { return this.service.note(...args); }
+    saveNote(...args: Parameters<LearningApi['saveNote']>): ReturnType<LearningApi['saveNote']> { return this.service.saveNote(...args); }
+    history(...args: Parameters<LearningApi['history']>): ReturnType<LearningApi['history']> { return this.service.history(...args); }
     lesson(...args: Parameters<LearningApi['lesson']>): ReturnType<LearningApi['lesson']> { return this.service.lesson(...args); }
     start(...args: Parameters<LearningApi['start']>): ReturnType<LearningApi['start']> { return this.service.start(...args); }
     continueLesson(...args: Parameters<LearningApi['continueLesson']>): ReturnType<LearningApi['continueLesson']> { return this.service.continueLesson(...args); }

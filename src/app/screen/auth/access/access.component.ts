@@ -61,11 +61,15 @@ export class AccessComponent {
 	error = '';
 	fieldErrors: Record<string, string> = {};
 	passwordVisible = false;
+	/** Read once: signing in or out later must not change this message. */
+	readonly expired: boolean;
 	constructor(
 		private router: Router,
 		private api: AuthManagement,
 		private session: LearnerSession,
-	) {}
+	) {
+		this.expired = !this.register && !this.session.authenticated && this.session.expired;
+	}
 	async submit() {
 		this.submitted = true;
 		this.error = '';
@@ -91,10 +95,15 @@ export class AccessComponent {
 						: '/setup?returnUrl=' + encodeURIComponent(this.returnUrl),
 			);
 		} catch (e) {
+			if (e instanceof ApiFailure && e.problem.code === 'EMAIL_ALREADY_REGISTERED') {
+				this.fieldErrors['email'] = errorMessage(e);
+				return;
+			}
 			this.error = errorMessage(e);
+			// The server names the field in English; say what to fix in Vietnamese.
 			if (e instanceof ApiFailure)
 				for (const violation of e.problem.errors || [])
-					this.fieldErrors[violation.field] = violation.message;
+					this.fieldErrors[violation.field] = 'Hãy kiểm tra lại ô này.';
 		} finally {
 			this.busy = false;
 		}

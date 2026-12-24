@@ -19,8 +19,10 @@ export class AuthManagement {
         return auth;
     }
     async logout() {
+        const token = this.session.token;
         try { await this.service.logout(); }
-        finally { this.session.clear(); }
+        // The login page is already open, so never clear a session created meanwhile.
+        finally { if (this.session.token === token) this.session.clear(); }
     }
     // Unrouted sample reset screens still compile. The current API has no OTP/reset contract.
     requestResetPassword(_phone: string): Promise<TokenModel> { return this.unsupportedReset(); }

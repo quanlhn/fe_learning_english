@@ -10,10 +10,10 @@ Verified 2026-11-27, TASK-20261127-FIVE-FLOWS (working tree; base 8b6a5a58d7fbc0
 
 - Angular core 19.2.20/CLI 19.2.22, TS 5.7.3, RxJS 7.8.2; no dependencies changed.
 - src/main.ts -> ApplicationModule (NgModule) -> ApplicationRouting; feature pages remain standalone and lazy-loaded.
-- Shell: ScreenComponent -> existing BaseLayoutComponent -> updated header/sidebar/outlet. Public landing/login/register sit outside it. AuthGuard protects learner pages and routes unconfigured accounts to setup.
+- Shell: ScreenComponent -> existing BaseLayoutComponent -> header (menu + avatar menu)/outlet, bottom nav on mobile; no sidebar since UI-OVERHAUL-001. Public landing/login/register sit outside it. AuthGuard protects learner pages and routes unconfigured accounts to setup.
 - Active auth: email/password, JWT Bearer and account/expiry persisted by LearnerSession in localStorage; no OTP/cookies/password cache/refresh. Reload restores valid sessions. Legacy dashboard/signup/reset samples remain unmounted.
 - Source contract: ../be_learning_english/docs/swagger.json; 40 learner operations implemented under data/services/learner. Backend source/schema unchanged by frontend task.
-- UI: existing Bootstrap/custom layout, shared controls and question renderer, Roboto 14px/400, pure label/answer/error/accepted-part pipes; no computed function calls in new HTML bindings.
+- UI: existing Bootstrap/custom layout, shared controls and question renderer, Roboto 16px body, pure label/answer/error/accepted-part pipes; no computed function calls in new HTML bindings.
 
 | Boundary | Source | Memory |
 |---|---|---|

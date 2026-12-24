@@ -1,6 +1,6 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Answer, Attempt, Feedback, Question, ReviewQuestion, ReviewResponse, ReviewSession, Submission, SubmitRequest } from '../../common/models/learning-api.model';
+import { Answer, Attempt, Feedback, Question, ReviewQuestion, ReviewResponse, ReviewSession, Submission, SubmitRequest, Theory } from '../../common/models/learning-api.model';
 import { LearningManagement } from '../../data/management/learning-management';
 import { ReviewManagement } from '../../data/management/review-management';
 import { PendingOperation } from '../../core/state/pending-operation';
@@ -8,14 +8,27 @@ import { PageController } from '../../lib/components/learner/page-controller';
 import { UI } from '../../lib/components/learner/shared-ui';
 import { QuestionComponent } from '../../lib/components/learner/question.component';
 import { RecentActivityService } from '../../core/state/recent-activity.service';
+import { PageTitleStrategy } from '../../core/services/page-title.strategy';
+import { lessonTitle } from '../../lib/pipes/learner-label.pipe';
+import { TheoryComponent } from '../../lib/components/learner/theory.component';
+import { LessonNoteComponent } from '../../lib/components/learner/lesson-note.component';
 import { ShadowingActivityComponent } from '../../lib/components/learner/shadowing-activity.component';
-@Component({ standalone: true, imports: [...UI, QuestionComponent, ShadowingActivityComponent], templateUrl: './practice.component.html' })
+@Component({ standalone: true, imports: [...UI, QuestionComponent, ShadowingActivityComponent, TheoryComponent, LessonNoteComponent], templateUrl: './practice.component.html' })
 export class PracticeComponent extends PageController implements OnInit {
     private readonly route = inject(ActivatedRoute);
+    private readonly pageTitle = inject(PageTitleStrategy);
+    @ViewChild('nextButton')
+    nextButton?: ElementRef<HTMLButtonElement>;
+    @ViewChild(QuestionComponent)
+    questionView?: QuestionComponent;
     readonly review = !!this.route.snapshot.data['review'];
     readonly id = this.route.snapshot.paramMap.get('id')!;
     readonly pending = new PendingOperation<SubmitRequest>();
     question: Question | null = null;
+    lessonId = '';
+    /** Listening lessons keep a notepad beside the question. */
+    notes = false;
+    theory: Theory | null = null;
     shadowing = false;
     title = '';
     answered = 0;
@@ -29,7 +42,7 @@ export class PracticeComponent extends PageController implements OnInit {
     nextDueAt: string | null = null;
     evidenceWrong = false;
     segmentWrong = false;
-    constructor(private router: Router, private learning: LearningManagement, private reviews: ReviewManagement, private recent: RecentActivityService) { super(); }
+    constructor(private router: Router, private learning: LearningManagement, private reviews: ReviewManagement, readonly recent: RecentActivityService) { super(); }
     ngOnInit() { void this.load(); }
     load() {
         return this.loadTask(async () => {
@@ -40,15 +53,20 @@ export class PracticeComponent extends PageController implements OnInit {
             else {
                 const attempt = await this.learning.attempt(this.id);
                 this.applyAttempt(attempt);
+                if (this.lessonId !== attempt.lessonId) { this.lessonId = attempt.lessonId; this.notes = attempt.area === 'LISTENING'; void this.loadTheory(attempt.lessonId); }
             }
             if (this.complete && !this.response)
                 await this.result();
+            this.pageTitle.set(this.title);
             this.recent.remember((this.review ? '/review/sessions/' : '/learn/attempts/') + this.id, this.title);
         });
     }
-    private applyAttempt(attempt: Attempt) { this.title = attempt.lessonTitle; this.question = attempt.currentQuestion; this.shadowing = this.question?.type === 'SELF_RECORDING' && !!this.question.prompt.audioUrl?.startsWith('/api/shadowing/exercises/'); this.answered = attempt.progress.answeredQuestions; this.total = attempt.progress.totalQuestions; this.complete = attempt.progress.status === 'COMPLETED'; }
+    /** Help only: practice goes on without it. */
+    private async loadTheory(lessonId: string) { try { this.theory = (await this.learning.theory(lessonId)).theory; } catch { this.theory = null; } }
+    private applyAttempt(attempt: Attempt) { this.clearResponse(); this.title = lessonTitle(attempt.lessonTitle); this.question = attempt.currentQuestion; this.shadowing = this.question?.type === 'SELF_RECORDING' && !!this.question.prompt.audioUrl?.startsWith('/api/shadowing/exercises/'); this.answered = attempt.progress.answeredQuestions; this.total = attempt.progress.totalQuestions; this.complete = attempt.progress.status === 'COMPLETED'; }
     private applyReview(session: ReviewSession) {
-        this.title = 'Ôn lại, nhớ lâu hơn';
+        this.clearResponse();
+        this.title = 'Lượt ôn';
         this.question = session.currentQuestion;
         this.answered = session.answeredCount;
         this.total = session.totalCount;
@@ -80,13 +98,18 @@ export class PracticeComponent extends PageController implements OnInit {
             }
             this.feedback = this.response.feedback;
             this.pending.clear();
+            // The submit button is gone; continue from the button that replaced it.
+            setTimeout(() => this.nextButton?.nativeElement.focus());
         }, error => this.pending.reject(error));
     }
     requestHint() { if (!this.question || this.pending.pending || this.response)
         return Promise.resolve(); return this.action(async () => { const value = await this.reviews.hint(this.id, this.question!.position); this.hint = value.hint; this.hintUsed = value.hintUsed; }); }
-    async next() { this.response = null; this.feedback = null; this.nextDueAt = null; this.hint = ''; this.evidenceWrong = false; this.segmentWrong = false; if (this.complete)
-        await this.result();
-    else
-        await this.load(); }
+    async next() {
+        if (this.complete) { await this.result(); return; }
+        // The answered question stays visible until the next one has arrived.
+        await this.load();
+        if (!this.error) setTimeout(() => { window.scrollTo({ top: 0 }); this.questionView?.focusHeading(); });
+    }
+    private clearResponse() { this.response = null; this.feedback = null; this.nextDueAt = null; this.hint = ''; this.evidenceWrong = false; this.segmentWrong = false; }
     result() { return this.router.navigate([this.review ? '/review/sessions' : '/learn/attempts', this.id, 'result']); }
 }

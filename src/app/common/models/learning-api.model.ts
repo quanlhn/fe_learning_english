@@ -2,6 +2,7 @@
 export type Level = 'B1' | 'B2' | 'C1' | 'C2';
 export type Area = 'VOCABULARY' | 'GRAMMAR' | 'PRONUNCIATION' | 'READING' | 'LISTENING';
 export type QuestionType = 'WORD_ASSEMBLY' | 'SINGLE_CHOICE' | 'TEXT_INPUT' | 'SENTENCE_ORDER' | 'ERROR_CORRECTION' | 'READING_EVIDENCE' | 'SELF_RECORDING';
+export type AvatarKey = 'FOX' | 'OWL' | 'CAT' | 'BEAR' | 'FROG' | 'RABBIT' | 'PENGUIN' | 'WHALE';
 export interface Account {
     id: string;
     email: string;
@@ -10,6 +11,8 @@ export interface Account {
     effectiveLevels: Partial<Record<Area, Level>>;
     levelConfigured: boolean;
     roles?: ('LEARNER' | 'ADMIN')[];
+    /** Null or absent until the learner picks one of the built-in avatars. */
+    avatar?: AvatarKey | null;
 }
 export interface Preferences {
     defaultLevel: Level;
@@ -107,6 +110,54 @@ export interface Lesson {
     questionCount: number;
     status: string;
     latestAttemptId: number | null;
+    estimatedMinutes?: number | null;
+    hasTheory?: boolean;
+}
+export interface Theory {
+    points: { title: string; body: string }[];
+    examples: { english: string; vietnamese: string }[];
+    pitfalls: { wrong: string; right: string; reason: string }[];
+    words: { term: string; ipa: string | null; meaning: string }[];
+}
+export interface LessonTheory {
+    lessonId: string;
+    theory: Theory | null;
+    sources: { title: string; credit: string; url: string | null }[];
+}
+export interface LessonNote {
+    lessonId: string;
+    body: string;
+    updatedAt: string | null;
+}
+export interface TopicProgress {
+    key: string;
+    title: string;
+    lessons: number;
+    completedLessons: number;
+    inProgress: boolean;
+    gradedAnswers: number;
+    correctAnswers: number;
+}
+export interface TopicOutline {
+    area: Area;
+    selectedLevel: Level;
+    topics: TopicProgress[];
+}
+/** Only the fields that explain this kind are filled in. */
+export interface Recommendation {
+    kind: 'CONTINUE' | 'REVIEW' | 'PRACTISE_AGAIN' | 'NEXT';
+    area: Area | null;
+    level: Level | null;
+    lessonId: string | null;
+    lessonTitle: string | null;
+    topicTitle: string | null;
+    attemptId: number | null;
+    answeredQuestions: number | null;
+    totalQuestions: number | null;
+    gradedAnswers: number | null;
+    correctAnswers: number | null;
+    dueItems: number | null;
+    lastPractisedAt: string | null;
 }
 export interface Catalog extends Page<Lesson> {
     area: Area;
@@ -145,6 +196,28 @@ export interface Attempt {
     progress: Progress;
     currentQuestion: LearningQuestion | null;
     answers: Submission[];
+}
+export interface LevelOverview {
+    area: Area;
+    level: Level;
+    lessons: number;
+    completedLessons: number;
+}
+export interface LearningOverview {
+    levels: LevelOverview[];
+}
+export interface AttemptSummary {
+    id: number;
+    lessonId: string;
+    lessonTitle: string;
+    area: Area;
+    level: Level;
+    startedAt: string;
+    status: 'IN_PROGRESS' | 'COMPLETED';
+    answeredQuestions: number;
+    totalQuestions: number;
+    gradedQuestions: number;
+    correctAnswers: number;
 }
 export interface LessonResult {
     attemptId: number;
@@ -187,6 +260,8 @@ export interface ReviewHistory {
     answer: Answer;
     feedback: Feedback | null;
     lessonId: string | null;
+    /** Null when that question version is no longer visible. */
+    prompt?: Prompt | null;
 }
 export interface ReviewQuestion extends Question {
     reviewItemId: string;
@@ -227,6 +302,7 @@ export interface ReviewResult {
     assistedCorrect: number;
     wrong: number;
     answers: ReviewResponse[];
+    prompts?: { position: number; prompt: Prompt | null }[];
 }
 export interface MatchConfig {
     area: Area;

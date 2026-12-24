@@ -12,7 +12,7 @@ Verified 2026-11-27, TASK-20261127-FIVE-FLOWS. Preserve NgModule bootstrap + sta
 | Shared UI | One renderer for seven question kinds, feedback/state/pagination/config reused | src/app/lib/components/learner/question.component.ts |
 | Template work | View-model fields/pure pipes in bindings; handlers allowed for events | src/app/lib/pipes/learner-label.pipe.ts |
 | Retry | Snapshot requestId and payload together; retry original operation after ambiguous failure | src/app/core/state/pending-operation.ts |
-| Styles | Bootstrap variants, common controls; Roboto 14px/400; heading levels consistent | src/app/lib/styles/_controls.scss; _learning.scss |
+| Styles | Bootstrap variants, common controls; tokens at the top of _learning.scss; Roboto body 16px, hints 15px, prompts 18-20px; one main action per page; no all-caps labels | src/app/lib/styles/_controls.scss; _learning.scss |
 | Cleanup | Destroy timers/polling/media; stop tracks/revoke blob URL; no network under fake client timers | src/app/screen/play/room.component.ts; lib/components/learner/question.component.ts |
 | Tests | Jasmine/Karma, HttpTestingController contracts, page orchestration, headless local browser smoke | data/services/learner/learner-api.spec.ts; screen/practice/practice-flow.spec.ts |
 

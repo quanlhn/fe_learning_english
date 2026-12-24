@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import {
 	Account,
 	Authentication,
+	AvatarKey,
 	Credentials,
 	LearningOptions,
 	Preferences,
@@ -22,6 +23,9 @@ export class AccountApi {
 			'GET',
 			'/api/accounts/learning-options',
 		);
+	}
+	avatar(avatar: AvatarKey) {
+		return this.api.request<Account>('PUT', '/api/accounts/me/avatar', { avatar });
 	}
 	preferences(value: Preferences) {
 		return this.api.request<Account>(

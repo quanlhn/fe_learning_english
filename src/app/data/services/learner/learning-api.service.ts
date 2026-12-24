@@ -1,10 +1,17 @@
 import { Injectable } from '@angular/core';
-import { Area, Attempt, Catalog, LearningQuestion, Lesson, LessonResult, Level, Submission, SubmitRequest } from '../../../common/models/learning-api.model';
+import { Area, Attempt, AttemptSummary, Catalog, LearningOverview, LearningQuestion, Lesson, LessonNote, LessonResult, LessonTheory, Level, Page, Recommendation, Submission, SubmitRequest, TopicOutline } from '../../../common/models/learning-api.model';
 import { ApiClient } from './api-client.service';
 @Injectable({ providedIn: 'root' })
 export class LearningApi {
     constructor(private api: ApiClient) { }
     catalog(area: Area, level?: Level, topic?: string, page = 0) { return this.api.request<Catalog>('GET', '/api/learning/lessons', undefined, { area, level, topic, page, size: 12 }); }
+    overview() { return this.api.request<LearningOverview>('GET', '/api/learning/overview'); }
+    topics(area: Area, level?: Level) { return this.api.request<TopicOutline>('GET', '/api/learning/topics', undefined, { area, level }); }
+    recommendations() { return this.api.request<{ items: Recommendation[] }>('GET', '/api/learning/recommendations'); }
+    theory(id: string) { return this.api.request<LessonTheory>('GET', `/api/learning/lessons/${id}/theory`); }
+    note(id: string) { return this.api.request<LessonNote>('GET', `/api/learning/lessons/${id}/note`); }
+    saveNote(id: string, body: string) { return this.api.request<LessonNote>('PUT', `/api/learning/lessons/${id}/note`, { body }); }
+    history(page = 0, size = 10) { return this.api.request<Page<AttemptSummary>>('GET', '/api/learning/attempts', undefined, { page, size }); }
     lesson(id: string) { return this.api.request<Lesson>('GET', `/api/learning/lessons/${id}`); }
     start(id: string, requestId: string) { return this.api.request<Attempt>('POST', `/api/learning/lessons/${id}/attempts`, { requestId }); }
     continueLesson(id: string) { return this.api.request<Attempt>('GET', `/api/learning/lessons/${id}/continue`); }

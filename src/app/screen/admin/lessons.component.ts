@@ -3,11 +3,12 @@ import { Area, Level } from '../../common/models/learning-api.model';
 import { AdminDraft, AdminLesson, AdminLessonContent } from '../../common/models/admin-authoring.model';
 import { AdminManagement } from '../../data/management/admin-management';
 import { PageController } from '../../lib/components/learner/page-controller';
+import { BulkBarComponent, BulkSelection } from '../../lib/components/learner/bulk-selection';
 import { UI } from '../../lib/components/learner/shared-ui';
 import { AREAS, LEVELS } from '../../lib/pipes/learner-label.pipe';
 
-@Component({ standalone: true, imports: [...UI], template: `
-<app-page-header title="Ghép & xuất bản bài học" subtitle="Chọn câu đã duyệt, sắp thứ tự rồi xuất bản cho người học."><a routerLink="/admin/questions" class="btn btn-outline-primary">Ngân hàng câu hỏi</a></app-page-header>
+@Component({ standalone: true, imports: [...UI, BulkBarComponent], template: `
+<app-page-header title="Ghép & xuất bản bài học" subtitle="Chọn câu đã duyệt, sắp thứ tự rồi xuất bản cho người học."><a routerLink="/admin/questions" class="btn btn-outline-primary">Ngân hàng câu hỏi</a><a routerLink="/admin/sources" class="btn btn-outline-primary">Nguồn đã dùng</a></app-page-header>
 <app-page-state [loading]="loading" [error]="error" [retryable]="false" />@if (notice) { <p class="alert alert-success">{{ notice }}</p> }
 <section class="surface mb-4"><h2>{{ editing ? 'Bài học: '+editing.content.title : 'Bài học mới' }}</h2>
 <fieldset [disabled]="busy || editing?.status === 'PUBLISHED'" (input)="dirty=true" (change)="dirty=true">
@@ -22,17 +23,34 @@ import { AREAS, LEVELS } from '../../lib/pipes/learner-label.pipe';
 <div class="actions mt-3">@if (editing?.status!=='PUBLISHED') { <button class="btn btn-outline-primary" [disabled]="busy || !selected.length" (click)="save(false)">Lưu bài nháp</button><button class="btn btn-primary" [disabled]="busy || !selected.length" (click)="save(true)">Lưu & xuất bản</button> }<button class="btn btn-link" [disabled]="busy" (click)="newLesson()">Tạo bài khác</button></div>
 @if (editing?.publishedLessonId) { <a [routerLink]="['/learn/lessons',editing?.publishedLessonId]" class="text-link">Mở bài đã xuất bản</a> }
 </section>
-<h2>Các bài đã tạo</h2>@for (lesson of lessons; track lesson.id) { <article class="surface mb-2 d-flex justify-content-between gap-3"><div><strong>{{ lesson.content.title }}</strong><p>{{ lesson.content.area | learnerLabel }} · {{ lesson.content.level }} · {{ lesson.status==='PUBLISHED' ? 'Đã xuất bản' : 'Nháp' }}</p></div><button class="btn btn-outline-primary" [disabled]="busy" (click)="open(lesson)">Mở bài</button></article> }
+<h2>Các bài đã tạo</h2>
+<div class="filters">
+<app-field label="Kỹ năng" inputId="list-area"><select id="list-area" class="form-select" [(ngModel)]="listArea" (ngModelChange)="load()"><option [ngValue]="undefined">Tất cả kỹ năng</option>@for (item of areas; track item.value) { <option [value]="item.value">{{ item.label }}</option> }</select></app-field>
+<app-field label="Cấp độ" inputId="list-level"><select id="list-level" class="form-select" [(ngModel)]="listLevel" (ngModelChange)="load()"><option [ngValue]="undefined">Tất cả cấp độ</option>@for (item of levels; track item) { <option [value]="item">{{ item }}</option> }</select></app-field>
+<app-field label="Trạng thái" inputId="list-status"><select id="list-status" class="form-select" [(ngModel)]="listStatus" (ngModelChange)="load()"><option [ngValue]="undefined">Tất cả trạng thái</option><option value="DRAFT">Nháp</option><option value="PUBLISHED">Đã xuất bản</option></select></app-field>
+</div>
+<app-bulk-bar [bulk]="bulk" [matching]="lessonTotal" [busy]="busy" action="Xuất bản" (selectPage)="selectPage()" (selectAll)="selectAll()" (run)="publishAll()" />
+@for (lesson of lessons; track lesson.id) { <article class="surface mb-2 d-flex justify-content-between gap-3"><div><label class="select-item"><input type="checkbox" [checked]="!!bulk.selected[lesson.id]" [disabled]="bulk.running" (change)="toggle(lesson.id, $event)"><strong>{{ lesson.content.title }}</strong></label><p>{{ lesson.content.area | learnerLabel }} · {{ lesson.content.level }} · {{ lesson.status==='PUBLISHED' ? 'Đã xuất bản' : 'Nháp' }}</p></div><button class="btn btn-outline-primary" [disabled]="busy" (click)="open(lesson)">Mở bài</button></article> }
 <div class="actions"><button class="btn btn-link" [disabled]="lessonPage===0" (click)="load(lessonPage-1)">Trang trước</button><span>{{ lessonPage+1 }}</span><button class="btn btn-link" [disabled]="!hasMoreLessons" (click)="load(lessonPage+1)">Trang sau</button></div>
 ` })
 export class AdminLessonsComponent extends PageController implements OnInit {
     readonly areas = AREAS; readonly levels = LEVELS; content = this.blank(); available: AdminDraft[] = []; selected: AdminDraft[] = [];
     selectedIds: Record<string, boolean> = {}; lessons: AdminLesson[] = []; editing?: AdminLesson; searchText = ''; dirty = false;
     questionPage = 0; lessonPage = 0; hasMoreQuestions = false; hasMoreLessons = false; private generation = 0;
+    readonly bulk = new BulkSelection(); listArea?: Area; listLevel?: Level; listStatus?: AdminLesson['status']; lessonTotal = 0;
     constructor(private api: AdminManagement) { super(); }
     ngOnInit() { void this.load(); void this.search(); }
     private blank(): AdminLessonContent { return { title: '', objective: '', area: 'VOCABULARY', level: 'B1', topicKey: 'daily-life', topicTitle: 'Daily life', questionIds: [] }; }
-    load(page = 0) { return this.loadTask(async () => { const data = await this.api.lessons(page); this.lessons = data.items; this.lessonPage = page; this.hasMoreLessons = (page+1)*data.size<data.totalElements; }); }
+    load(page = 0) { return this.loadTask(async () => { const data = await this.api.lessons(page, this.filter()); this.lessons = data.items; this.lessonTotal = data.totalElements; this.lessonPage = page; this.hasMoreLessons = (page+1)*data.size<data.totalElements; }); }
+    private filter() { return { area: this.listArea, level: this.listLevel, status: this.listStatus }; }
+    toggle(id: string, event: Event) { this.bulk.set(id, (event.target as HTMLInputElement).checked); }
+    selectPage() { this.bulk.add(this.lessons.map(lesson => lesson.id)); }
+    selectAll() { return this.action(async () => { this.bulk.clear(); this.bulk.add(await this.api.lessonIds(this.filter())); }); }
+    async publishAll() {
+        if (!window.confirm(`Xuất bản ${this.bulk.count} bài học cho người học?`)) return;
+        await this.bulk.run(ids => this.api.publishAll(ids), 'xuất bản');
+        await this.load(this.lessonPage);
+    }
     async search(page = 0) { const generation = ++this.generation; try { const data = await this.api.questions({ area: this.content.area, level: this.content.level, status: 'APPROVED', q: this.searchText || undefined, page }); if (generation!==this.generation) return; this.available = data.items; this.questionPage = page; this.hasMoreQuestions = (page+1)*data.size<data.totalElements; } catch { this.error = 'Chưa tải được câu đã duyệt. Hãy thử tìm lại.'; } }
     changeFilter() { this.selected = []; this.sync(); void this.search(); }
     add(question: AdminDraft) { if (!this.selectedIds[question.id]) { this.selected.push(question); this.sync(); } }

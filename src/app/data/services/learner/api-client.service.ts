@@ -10,6 +10,27 @@ export function errorMessage(error: unknown): string {
     if (error instanceof ApiFailure) {
         const messages: Record<string, string> = {
             INVALID_CREDENTIALS: 'Email hoặc mật khẩu không đúng.', EMAIL_ALREADY_REGISTERED: 'Email này đã được đăng ký.',
+            LEVEL_REQUIRED: 'Hãy chọn cấp độ học trước khi bắt đầu.',
+            CONCURRENT_UPDATE: 'Hồ sơ vừa được thay đổi ở nơi khác. Hãy tải lại trang rồi thử lại.',
+            CONTENT_UNAVAILABLE: 'Bài này đang thiếu nội dung nên chưa mở được. Hãy chọn bài khác.',
+            INSUFFICIENT_CONTENT: 'Chưa đủ câu hỏi cho kỹ năng và cấp độ này. Hãy giảm số câu hoặc đổi cấp độ.',
+            REQUEST_ID_REUSED: 'Lần gửi này không khớp với lần gửi trước. Hãy tải lại trang rồi làm tiếp.',
+            QUESTION_ALREADY_ANSWERED: 'Câu này đã có đáp án được lưu. Hãy tải lại trang để làm câu tiếp theo.',
+            QUESTION_NOT_CURRENT: 'Bạn đã sang câu khác, có thể ở một tab khác. Hãy tải lại trang để tiếp tục.',
+            ATTEMPT_NOT_FINISHED: 'Bạn chưa làm hết bài nên chưa có kết quả.',
+            SESSION_NOT_FINISHED: 'Bạn chưa làm hết lượt ôn nên chưa có kết quả.',
+            INVALID_ANSWER: 'Đáp án chưa hợp lệ. Hãy chọn lại.',
+            HINT_UNAVAILABLE: 'Câu này không có gợi ý.',
+            ROOM_FULL: 'Phòng đã đủ người.',
+            ROOM_STARTED: 'Trận đã bắt đầu nên không thực hiện được thao tác này.',
+            ROOM_CAPACITY: 'Số người tối đa không được nhỏ hơn số người đang ở trong phòng.',
+            PLAYERS_NOT_READY: 'Cần ít nhất 2 người và tất cả đều sẵn sàng.',
+            HOST_REQUIRED: 'Chỉ chủ phòng mới làm được việc này.',
+            MATCH_NOT_FINISHED: 'Trận chưa kết thúc nên chưa có kết quả.',
+            MATCH_NOT_RUNNING: 'Trận này không còn nhận đáp án.',
+            ANSWER_DEADLINE_PASSED: 'Đã hết giờ cho câu này.',
+            TELEGRAM_NOT_LINKED: 'Hãy liên kết Telegram trước khi đặt lịch.',
+            TELEGRAM_ALREADY_LINKED: 'Tài khoản đã liên kết Telegram. Hãy ngắt liên kết cũ trước.',
             ACCESS_DENIED: 'Tài khoản của bạn không có quyền thực hiện thao tác này.',
             DRAFT_CHANGED: 'Nội dung đã thay đổi hoặc không còn cho sửa. Hãy tải lại trước khi tiếp tục.',
             AUTHENTICATION_REQUIRED: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', NO_DUE_ITEMS: 'Chưa có mục phù hợp đến hạn ôn.',
@@ -19,12 +40,21 @@ export function errorMessage(error: unknown): string {
             RECORDING_EXPIRED: 'Bản thu đã hết hạn lưu hoặc đã được xóa.',
             SHADOWING_NOT_FOUND: 'Không tìm thấy bài luyện hoặc bản thu của bạn.',
             SHADOWING_QUOTA: 'Bạn đã đạt giới hạn lưu hoặc chấm bản thu hôm nay. Hãy tiếp tục vào ngày mai.',
-            TELEGRAM_UNAVAILABLE: 'Telegram chưa được bật trên máy chủ.', LEVEL_NOT_CONFIGURED: 'Hãy chọn cấp độ trước khi bắt đầu.',
+            TELEGRAM_UNAVAILABLE: 'Tính năng Telegram hiện chưa được bật.', LEVEL_NOT_CONFIGURED: 'Hãy chọn cấp độ trước khi bắt đầu.',
         };
-        return messages[error.problem.code || ''] || error.message;
+        const known = messages[error.problem.code || ''];
+        if (known) return known;
+        // Server details are written in English; keep them only where no plain explanation exists.
+        if (error.status === 0) return 'Không kết nối được. Hãy kiểm tra mạng rồi thử lại.';
+        if (error.status === 404) return 'Không tìm thấy nội dung này. Có thể đường dẫn sai hoặc nội dung đã bị gỡ.';
+        if (error.status === 429) return 'Bạn thao tác quá nhanh. Hãy chờ một lát rồi thử lại.';
+        if (error.status >= 500 && error.status !== 501) return 'Hệ thống đang gặp sự cố. Hãy thử lại sau ít phút.';
+        if (error.status === 400 && !error.problem.code) return 'Thông tin gửi đi chưa hợp lệ. Hãy kiểm tra lại các ô đã nhập.';
+        return error.message;
     }
     return 'Không thể hoàn thành thao tác. Vui lòng thử lại.';
 }
+export function isMissing(error: unknown): boolean { return error instanceof ApiFailure && error.status === 404; }
 export async function optionalResource<T>(request: Promise<T>): Promise<T | null> {
     try {
         return await request;
