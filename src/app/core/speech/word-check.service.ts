@@ -9,7 +9,10 @@ interface Recognition extends EventTarget {
     onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
     start(track?: MediaStreamTrack): void; stop(): void; abort(): void;
 }
-interface RecognitionType { new(): Recognition; available?(options: { langs: string[]; processLocally: boolean }): Promise<string>; }
+interface LanguagePack { langs: string[]; processLocally: boolean; }
+interface RecognitionType { new(): Recognition; available?(options: LanguagePack): Promise<string>; install?(options: LanguagePack): Promise<boolean>; }
+/** missing: the browser can download the English pack when the learner asks for it. none: it cannot listen on this device. */
+export type PackState = 'ready' | 'missing' | 'none';
 interface Brands { mobile: boolean; brands: { brand: string; version: string }[]; }
 const PROBLEMS: Record<string, WordCheckProblem> = { 'not-allowed': 'microphone', 'audio-capture': 'microphone', 'service-not-allowed': 'service', network: 'offline', 'language-not-supported': 'language', 'no-speech': 'silence', aborted: 'cancelled' };
 /** Silence after the recording lets the recogniser finish the last word. */
@@ -26,9 +29,17 @@ export class WordCheckService {
         const scope = window as unknown as Record<string, RecognitionType | undefined>;
         return scope['SpeechRecognition'] || scope['webkitSpeechRecognition'];
     }
-    /** True only when the language pack is already on this device. It never downloads one. */
-    async onDevice(locale: string): Promise<boolean> {
-        try { return await this.type()?.available?.({ langs: [locale], processLocally: true }) === 'available'; } catch { return false; }
+    /** Whether the language pack is already on this device. Asking never downloads one. */
+    async pack(locale: string): Promise<PackState> {
+        const Type = this.type();
+        try {
+            const state = await Type?.available?.({ langs: [locale], processLocally: true });
+            return state === 'available' ? 'ready' : (state === 'downloadable' || state === 'downloading') && Type?.install ? 'missing' : 'none';
+        } catch { return 'none'; }
+    }
+    /** Downloads the language pack through the browser. Call it only when the learner pressed the button for it. */
+    async install(locale: string): Promise<boolean> {
+        try { return !!await this.type()?.install?.({ langs: [locale], processLocally: true }); } catch { return false; }
     }
     /** Resolves with the browser's guesses. A failed local check never turns into a remote one. */
     async check(options: { locale: string; local: boolean; recording?: Blob; seconds: number }): Promise<string[]> {

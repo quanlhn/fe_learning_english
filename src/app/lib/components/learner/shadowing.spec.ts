@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
+import { SpeechEngineService } from '../../../core/speech/speech-engine.service';
 import { LearnerSession } from '../../../core/auth/learner-session.service';
 import { SpeechPermissionService } from '../../../core/speech/speech-permission.service';
 import { SpeechCapabilities } from '../../../common/models/listening.model';
@@ -10,8 +11,9 @@ import { ListeningManagement } from '../../../data/management/listening-manageme
 import { AppConfig } from '../../../core/config/app.config';
 import { ShadowingManagement } from '../../../data/management/shadowing-management';
 import { ApiFailure } from '../../../data/services/learner/api-client.service';
-import { ShadowingExercise, ShadowingTake } from '../../../common/models/shadowing.model';
+import { ShadowingExercise, ShadowingTake, SpeechAssessment } from '../../../common/models/shadowing.model';
 import { AudioRecorder, encodePcmWav } from './audio-recorder.service';
+import { AzureCheckService, AzureFailure } from './azure-check.service';
 import { ShadowingActivityComponent } from './shadowing-activity.component';
 import { RecordingListComponent } from './recording-list.component';
 import { SpeechConsentComponent } from './speech-consent.component';
@@ -105,6 +107,73 @@ describe('Voice practice', () => {
         const box = document.body.appendChild(document.createElement('input')); press('r', box); press(' ', box); box.remove();
         expect(listen).toHaveBeenCalledTimes(1); expect(record).toHaveBeenCalledTimes(1);
     });
+});
+
+describe('Checking with Azure or with this device', () => {
+    let api: jasmine.SpyObj<ShadowingManagement>, listening: jasmine.SpyObj<ListeningManagement>, engines: SpeechEngineService, permission: SpeechPermissionService, fixture: ComponentFixture<VoicePracticeComponent>, component: VoicePracticeComponent, check: jasmine.Spy;
+    const job = (value: Partial<SpeechAssessment>): SpeechAssessment => ({ id: 'job', takeId: take.id, status: 'QUEUED', errorCode: null, scores: null, updatedAt: take.createdAt, ...value });
+    const scores = { overall: 78, accuracy: 74, fluency: 85, completeness: 100, prosody: null, recognizedText: 'good morning', words: [] };
+    const text = () => { fixture.detectChanges(); return fixture.nativeElement.textContent as string; };
+    beforeEach(async () => {
+        api = jasmine.createSpyObj('ShadowingManagement', ['upload', 'takes', 'assess', 'assessment']); listening = jasmine.createSpyObj('ListeningManagement', ['practise', 'capabilities', 'agree']);
+        api.upload.and.resolveTo(take); listening.capabilities.and.resolveTo({ consented: true, region: 'southeastasia', noticeVersion: 1 } as SpeechCapabilities); listening.agree.and.resolveTo();
+        TestBed.configureTestingModule({ imports: [VoicePracticeComponent], providers: [provideRouter([]), { provide: ShadowingManagement, useValue: api }, { provide: ListeningManagement, useValue: listening }, { provide: LearnerSession, useValue: { account: { id: 'spec' } } }] });
+        engines = TestBed.inject(SpeechEngineService); engines.choose('azure'); permission = TestBed.inject(SpeechPermissionService); permission.set('word-check', true);
+        fixture = TestBed.createComponent(VoicePracticeComponent); component = fixture.componentInstance;
+        (component.checker as { way: string }).way = 'recording'; check = spyOn(component.checker, 'check').and.resolveTo(['good morning']);
+        fixture.componentRef.setInput('sentence', { id: segment.id, text: 'Good morning.', note: null, locale: 'en-US', practised: false, progress: null, source: null, owner: { segmentId: segment.id } });
+        fixture.componentRef.setInput('limits', { ...exercise, assessmentEnabled: true }); fixture.detectChanges();
+        spyOn(component.recorder, 'start').and.callFake(async (_, complete) => complete(encodePcmWav(new Float32Array(16000).map((_, index) => Math.sin(index / 8) * 0.4))));
+        await component.record(); fixture.detectChanges();
+    });
+    afterEach(() => { localStorage.removeItem('speech-engine:spec'); permission.set('word-check', undefined); });
+    it('saves the recording once and shows the scores of Azure', async () => {
+        api.assess.and.resolveTo(job({ status: 'SUCCEEDED', scores })); await component.score();
+        expect(text()).toContain('78'); expect(component.recording!.saved).toBeTrue(); expect(check).not.toHaveBeenCalled();
+        await component.save(); expect(api.upload).toHaveBeenCalledTimes(1);
+    });
+    it('sends nothing when the learner says no to Azure, and does not change over behind their back', async () => {
+        listening.capabilities.and.resolveTo({ consented: false, region: 'southeastasia', noticeVersion: 1 } as SpeechCapabilities);
+        const ask = spyOn(component.consent!, 'ask').and.resolveTo(false); await component.score();
+        expect(ask).toHaveBeenCalledOnceWith('assessment', 'southeastasia'); expect(api.upload).not.toHaveBeenCalled(); expect(check).not.toHaveBeenCalled();
+    });
+    it('changes over to this device for every reason Azure cannot answer', async () => {
+        const reasons: [string, () => void][] = [
+            ['Không kết nối được', () => api.upload.and.rejectWith(new ApiFailure(0, {}))],
+            ['hết lượt chấm', () => api.assess.and.rejectWith(new ApiFailure(429, { code: 'SHADOWING_QUOTA' }))],
+            ['hết chỗ lưu', () => api.upload.and.rejectWith(new ApiFailure(409, { code: 'SHADOWING_STORAGE_TOTAL' }))],
+            ['hết hạn mức', () => api.assess.and.resolveTo(job({ status: 'FAILED', errorCode: 'PROVIDER_CONFIGURATION' }))],
+            ['hết hạn mức', () => api.assess.and.resolveTo(job({ status: 'QUEUED', errorCode: 'PROVIDER_BUSY' }))],
+            ['đang không dùng được', () => api.assess.and.resolveTo(job({ status: 'FAILED', errorCode: 'PROVIDER_UNAVAILABLE' }))],
+            ['đang không dùng được', () => api.assess.and.rejectWith(new ApiFailure(503, { code: 'ASSESSMENT_DISABLED' }))],
+        ];
+        for (const [reason, arrange] of reasons) {
+            engines.choose('azure'); component.recording!.take = undefined; component.recording!.heard = undefined; check.calls.reset();
+            api.upload.and.resolveTo(take); api.assess.and.resolveTo(job({})); arrange(); await component.score();
+            expect(component.recording!.notice).withContext(reason).toContain(reason); expect(check).withContext(reason).toHaveBeenCalledTimes(1);
+            expect(text()).withContext(reason).toContain('nghe rõ'); expect(component.engine).withContext(reason).toBe('device');
+        }
+        component.choose('azure'); expect(component.engine).toBe('azure');
+    });
+    it('reports a recording without a voice instead of changing over', async () => {
+        api.assess.and.resolveTo(job({ status: 'FAILED', errorCode: 'SPEECH_NOT_RECOGNIZED' })); await component.score();
+        expect(text()).toContain('Chưa nhận ra giọng nói'); expect(check).not.toHaveBeenCalled(); expect(component.engine).toBe('azure');
+    });
+    it('does not open the microphone or send the voice elsewhere by itself when changing over', async () => {
+        api.upload.and.rejectWith(new ApiFailure(0, {})); (component.checker as { way: string }).way = 'again'; await component.score();
+        expect(check).not.toHaveBeenCalled(); expect(text()).toContain('Đọc lại để máy nghe');
+        (component.checker as { way: string }).way = 'recording'; component.refused = true; component.local = false; engines.choose('azure'); const ask = spyOn(component.consent!, 'ask');
+        await component.score(); expect(check).not.toHaveBeenCalled(); expect(ask).not.toHaveBeenCalled();
+    });
+    it('uses this device from the start when the learner chose it', async () => {
+        component.choose('device'); expect(text()).toContain('Kiểm tra từ'); expect(text()).not.toContain('Chấm phát âm');
+        await component.checkWords(); expect(api.upload).not.toHaveBeenCalled(); expect(check).toHaveBeenCalledTimes(1);
+    });
+    it('stops waiting for a slow answer', fakeAsync(() => {
+        api.assess.and.resolveTo(job({})); api.assessment.and.resolveTo(job({ status: 'PROCESSING' })); let failure: unknown;
+        TestBed.inject(AzureCheckService).score(async () => take, () => true).catch(error => failure = error); tick(24000); expect(failure).toBeUndefined();
+        tick(2000); expect((failure as AzureFailure).problem).toBe('slow'); tick(3000); const calls = api.assessment.calls.count(); tick(10000); expect(api.assessment).toHaveBeenCalledTimes(calls);
+    }));
 });
 
 describe('Shadowing lesson activity', () => {

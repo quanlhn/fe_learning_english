@@ -85,8 +85,13 @@ describe('Word check by the browser', () => {
         expect(await check).toBe('cancelled'); expect(checker.checking).toBeFalse();
     });
     it('does nothing without the API, and only an installed pack counts as local', async () => {
-        const checker = service(); expect(await checker.onDevice('en-US')).toBeFalse(); FakeRecognition.state = 'available'; expect(await checker.onDevice('en-US')).toBeTrue();
+        const checker = service(); expect(await checker.pack('en-US')).toBe('none'); FakeRecognition.state = 'available'; expect(await checker.pack('en-US')).toBe('ready');
         use(undefined); expect(new WordCheckService(new NgZone({})).way).toBeNull();
+    });
+    it('offers the language pack only where the browser can download it, and downloads it only when asked', async () => {
+        const install = jasmine.createSpy('install').and.resolveTo(true); use(Object.assign(class extends FakeRecognition { }, { available: FakeRecognition.available, install }));
+        const checker = service(); expect(await checker.pack('en-US')).toBe('missing'); expect(install).not.toHaveBeenCalled();
+        expect(await checker.install('en-US')).toBeTrue(); expect(install).toHaveBeenCalledOnceWith({ langs: ['en-US'], processLocally: true });
     });
     it('never opens the microphone when the recording cannot be given to the browser', async () => {
         const before = FakeRecognition.last; expect(await problem(service('recording').check(options))).toBe('service'); expect(FakeRecognition.last).toBe(before);

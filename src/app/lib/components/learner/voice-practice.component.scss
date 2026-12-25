@@ -13,6 +13,8 @@
 .voice-live meter { flex: 1 1 160px; height: 16px; }
 .voice-review { display: grid; gap: 16px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
 .voice-review > p, .voice-review .actions { margin: 0; }
+.voice-engine { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.voice-engine .segments { margin: 0; }
 .voice-save { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .voice-save .btn { flex: none; }
 .voice-save .muted { flex: 1 1 260px; font-size: 15px; }

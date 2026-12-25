@@ -1,16 +1,19 @@
 import { Component, EventEmitter, HostListener, inject, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { SentenceProgress, SentenceRef } from '../../../common/models/listening.model';
-import { RecordingSource, RecordingUpload, ShadowingMode, ShadowingTake } from '../../../common/models/shadowing.model';
+import { RecordingSource, RecordingUpload, ShadowingMode, ShadowingTake, SpeechAssessment } from '../../../common/models/shadowing.model';
 import { closest, WordComparison } from '../../../core/speech/compare-words';
 import { PlaySource, SentencePlayer } from '../../../core/speech/sentence-player';
+import { SpeechEngine, SpeechEngineService } from '../../../core/speech/speech-engine.service';
 import { SpeechPermissionService } from '../../../core/speech/speech-permission.service';
 import { readVoice, VoiceShape } from '../../../core/speech/voice-analysis';
-import { WordCheckFailure, WordCheckProblem, WordCheckService } from '../../../core/speech/word-check.service';
+import { PackState, WordCheckFailure, WordCheckProblem, WordCheckService } from '../../../core/speech/word-check.service';
 import { ListeningManagement } from '../../../data/management/listening-management';
 import { ShadowingManagement } from '../../../data/management/shadowing-management';
 import { errorMessage } from '../../../data/services/learner/api-client.service';
 import { AudioRecorder } from './audio-recorder.service';
+import { AzureCheckService, AzureFailure, azureFailure, AzureProblem } from './azure-check.service';
 import { DictationComponent } from './dictation.component';
+import { PronunciationFeedbackComponent } from './pronunciation-feedback.component';
 import { RecordingListComponent } from './recording-list.component';
 import { UI } from './shared-ui';
 import { SpeechConsentComponent } from './speech-consent.component';
@@ -26,7 +29,14 @@ export interface VoiceSentence {
     owner: RecordingSource;
 }
 export interface RecordingLimits { maxDurationSeconds: number; maxBytes: number; retentionDays: number; assessmentEnabled: boolean; }
-interface Recording { url: string; upload: RecordingUpload; saved: boolean; shape: VoiceShape | null; heard?: WordComparison; }
+interface Recording {
+    url: string; upload: RecordingUpload; saved: boolean; shape: VoiceShape | null; heard?: WordComparison;
+    /** The upload under way or done: saving and scoring share one. */
+    take?: Promise<ShadowingTake>;
+    scoring?: boolean; assessment?: SpeechAssessment;
+    /** Why this device is checking although Azure was chosen. */
+    notice?: string;
+}
 type Playing = '' | 'model' | 'mine' | 'both';
 const HEARING: Record<WordCheckProblem, string> = {
     microphone: 'Trình duyệt chưa cho dùng micro để nghe từ. Hãy bật quyền micro rồi thử lại.',
@@ -35,8 +45,14 @@ const HEARING: Record<WordCheckProblem, string> = {
     language: 'Trình duyệt này không nghe được tiếng Anh. Bạn vẫn nghe lại và so sóng âm được.',
     silence: 'Máy chưa nghe được. Hãy thử lại, đọc to và gần micro hơn.', cancelled: '',
 };
+const AZURE: Record<AzureProblem, string> = {
+    offline: 'Không kết nối được tới máy chủ', quota: 'Đã hết lượt chấm hoặc hết chỗ lưu bản thu', refused: 'Azure không nhận yêu cầu (hết hạn mức hoặc cấu hình chưa đúng)',
+    unavailable: 'Chấm bằng Azure đang không dùng được', slow: 'Azure trả lời quá lâu',
+};
+/** How long the next sentences go straight to this device. A connection often comes back soon. */
+const OFFLINE_PAUSE_MS = 30_000, AZURE_PAUSE_MS = 300_000;
 /** One sentence: listen, record, compare. Recordings stay in this page until the learner saves them. */
-@Component({ selector: 'app-voice-practice', standalone: true, imports: [...UI, DictationComponent, RecordingListComponent, SpeechConsentComponent, VoiceCompareComponent, WordCheckResultComponent],
+@Component({ selector: 'app-voice-practice', standalone: true, imports: [...UI, DictationComponent, PronunciationFeedbackComponent, RecordingListComponent, SpeechConsentComponent, VoiceCompareComponent, WordCheckResultComponent],
     providers: [AudioRecorder, SentencePlayer, WordCheckService], templateUrl: './voice-practice.component.html', styleUrl: './voice-practice.component.scss' })
 export class VoicePracticeComponent implements OnChanges, OnDestroy {
     @ViewChild('consent')
@@ -70,6 +86,8 @@ export class VoicePracticeComponent implements OnChanges, OnDestroy {
     private readonly permission = inject(SpeechPermissionService);
     private readonly api = inject(ShadowingManagement);
     private readonly listening = inject(ListeningManagement);
+    private readonly engines = inject(SpeechEngineService);
+    private readonly azureCheck = inject(AzureCheckService);
     readonly rates = [{ value: 0.75, label: '0,75×' }, { value: 0.9, label: '0,9×' }, { value: 1, label: '1×' }];
     mode: ShadowingMode = 'LISTEN_REPEAT';
     options = false;
@@ -85,12 +103,17 @@ export class VoicePracticeComponent implements OnChanges, OnDestroy {
     /** The browser listens on this device, or the learner refused to let it send the voice. */
     local = false;
     refused = false;
+    pack: PackState = 'none';
+    installing = false;
+    private agreed = false;
     takes?: ShadowingTake[];
     /** The result of an earlier visit, not the one just written. */
     before: SentenceProgress | null = null;
     private readonly recordings = new Map<string, Recording>();
     private generation = 0;
     private destroyed = false;
+    get engine(): SpeechEngine { return this.limits.assessmentEnabled ? this.engines.current : 'device'; }
+    get azurePaused() { return this.limits.assessmentEnabled && this.engines.paused; }
     get busy() { return this.starting || this.recorder.recording || this.recorder.processing; }
     /** Leaving now would lose a recording. */
     get unsaved() { return this.busy || [...this.recordings.values()].some(recording => !recording.saved); }
@@ -107,9 +130,19 @@ export class VoicePracticeComponent implements OnChanges, OnDestroy {
     }
     private async checkLocal() {
         this.refused = this.permission.get('word-check') === false;
-        const local = !!this.checker.way && await this.checker.onDevice(this.sentence.locale);
-        if (!this.destroyed) this.local = local;
+        const sentence = this.sentence, pack = this.checker.way ? await this.checker.pack(sentence.locale) : 'none';
+        if (!this.destroyed && sentence === this.sentence) { this.pack = pack; this.local = pack === 'ready'; }
     }
+    /** Without the pack the browser needs a network to listen, so this is what makes checking work offline. */
+    async installPack() {
+        if (this.installing) return;
+        this.installing = true; this.error = '';
+        const done = await this.checker.install(this.sentence.locale);
+        if (this.destroyed) return;
+        this.installing = false; await this.checkLocal();
+        if (!done) this.error = 'Chưa tải được gói tiếng Anh. Hãy kiểm tra mạng rồi thử lại.';
+    }
+    choose(engine: SpeechEngine) { this.engines.choose(engine); if (this.recording) this.recording.notice = ''; }
     /** Nothing keeps sounding, listening or recording behind a sentence that is no longer shown. */
     private interrupt() { this.generation++; this.playing = ''; this.starting = false; this.player.stop(); this.checker.stop(); this.recorder.cancel(); }
     private async sound(playing: Playing, sources: { source: PlaySource; rate: number }[]): Promise<boolean> {
@@ -183,6 +216,41 @@ export class VoicePracticeComponent implements OnChanges, OnDestroy {
         recording.shape = mine;
         if (!this.destroyed && sentence === this.sentence) this.model = model;
     }
+    /** Azure when it is chosen and answers, otherwise this device. */
+    async score() {
+        const recording = this.recording, sentence = this.sentence, shown = () => !this.destroyed && recording === this.recording && sentence === this.sentence;
+        if (!recording || recording.scoring || this.busy || this.disabled) return;
+        this.stopSound(); this.error = ''; recording.notice = ''; recording.scoring = true;
+        try {
+            if (!navigator.onLine) throw new AzureFailure('offline');
+            if (!await this.agreeToAzure() || !shown()) return;
+            const result = await this.azureCheck.score(() => this.store(recording, sentence), () => !this.destroyed);
+            if (result) recording.assessment = result;
+        } catch (error) {
+            const failure = azureFailure(error);
+            if (!(failure instanceof AzureFailure)) { this.agreed = false; if (shown()) this.error = errorMessage(failure); return; }
+            if (this.checker.way) this.engines.pauseAzure(failure.problem === 'offline' ? OFFLINE_PAUSE_MS : AZURE_PAUSE_MS);
+            if (shown()) await this.changeOver(recording, failure.problem);
+        } finally { recording.scoring = false; }
+    }
+    private async agreeToAzure(): Promise<boolean> {
+        if (this.agreed) return true;
+        const speech = await this.listening.capabilities();
+        if (!speech.consented) {
+            if (this.destroyed || !await this.consent?.ask('assessment', speech.region || '')) return false;
+            await this.listening.agree(speech.noticeVersion);
+        }
+        return this.agreed = true;
+    }
+    /** Goes on by itself only when that opens no microphone and repeats no question the learner already answered with no. */
+    private async changeOver(recording: Recording, problem: AzureProblem) {
+        const reason = AZURE[problem];
+        if (!this.checker.way) recording.notice = `${reason}. Trình duyệt này không có phần nghe từ, bạn vẫn nghe lại và so sóng âm được.`;
+        else if (this.refused && !this.local) recording.notice = `${reason}.`;
+        else if (!navigator.onLine && !this.local) recording.notice = `${reason}. Máy này chưa có gói tiếng Anh để nghe từ khi mất mạng.`;
+        else if (this.checker.way === 'again') recording.notice = `${reason}. Bấm “Đọc lại để máy nghe” để kiểm tra bằng máy này.`;
+        else { recording.notice = `${reason}, nên đã chuyển sang máy này.`; await this.checkWords(); }
+    }
     async checkWords() {
         const recording = this.recording, sentence = this.sentence;
         if (!recording || this.busy || this.disabled || this.checker.checking) return;
@@ -203,13 +271,20 @@ export class VoicePracticeComponent implements OnChanges, OnDestroy {
         if (!recording || recording.saved || this.saving) return;
         this.saving = true; this.error = '';
         try {
-            const take = await this.api.upload(recording.upload);
-            recording.saved = true; if (this.destroyed) return;
-            this.saved.emit(take);
-            if (sentence === this.sentence) this.takes = [take, ...(this.takes || []).filter(item => item.id !== take.id)];
+            const take = await this.store(recording, sentence);
+            if (!this.destroyed && sentence === this.sentence) this.show(take);
         } catch (error) { if (!this.destroyed && sentence === this.sentence) this.error = errorMessage(error); }
         finally { this.saving = false; }
     }
+    /** Uploads once; after a lost answer the same request is sent again. */
+    private store(recording: Recording, sentence: VoiceSentence): Promise<ShadowingTake> {
+        return recording.take ??= this.api.upload(recording.upload).then(take => {
+            recording.saved = true;
+            if (!this.destroyed) { this.saved.emit(take); if (sentence === this.sentence && this.takes) this.show(take); }
+            return take;
+        }, error => { recording.take = undefined; throw error; });
+    }
+    private show(take: ShadowingTake) { this.takes = [take, ...(this.takes || []).filter(item => item.id !== take.id)]; }
     async loadTakes() {
         const sentence = this.sentence, owner = sentence.owner;
         const ref: SentenceRef = 'sentenceId' in owner ? { sentenceId: owner.sentenceId } : { segmentId: owner.segmentId };

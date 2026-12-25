@@ -54,13 +54,31 @@
     <div class="actions">
       <button type="button" class="btn btn-outline-primary" (click)="listenMine()">{{ playing === 'mine' ? 'Dừng' : 'Nghe giọng mình' }}</button>
       @if (sentence.source) { <button type="button" class="btn btn-outline-primary" (click)="listenBoth()">{{ playing === 'both' ? 'Dừng' : 'Mẫu rồi giọng mình' }}</button> }
-      @if (checker.way && (!refused || local)) {
+      @if (engine === 'azure') {
+        <button type="button" class="btn btn-outline-primary" [disabled]="recording.scoring || recording.assessment || disabled" (click)="score()">{{ recording.scoring ? 'Đang chấm…' : recording.assessment ? 'Đã chấm' : 'Chấm phát âm' }}</button>
+      } @else if (checker.way && (!refused || local)) {
         <button type="button" class="btn btn-outline-primary" [disabled]="checker.checking || disabled" (click)="checkWords()">{{ checker.checking ? (checker.way === 'again' ? 'Đang nghe, mời đọc…' : 'Đang nghe từ…') : checker.way === 'again' ? 'Đọc lại để máy nghe' : 'Kiểm tra từ' }}</button>
       }
     </div>
-    @if (!checker.way) { <p class="muted">Trình duyệt này không có phần nghe từ. Bạn vẫn thu, nghe lại và so sóng âm được.</p> }
+    @if (limits.assessmentEnabled && checker.way) {
+      <div class="voice-engine"><span id="voice-engine">Kiểm tra bằng</span>
+        <div class="segments" role="group" aria-labelledby="voice-engine">
+          <button type="button" [attr.aria-pressed]="engine === 'azure'" [disabled]="recording.scoring || checker.checking" (click)="choose('azure')">Azure</button>
+          <button type="button" [attr.aria-pressed]="engine === 'device'" [disabled]="recording.scoring || checker.checking" (click)="choose('device')">Máy này</button>
+        </div>
+      </div>
+    }
+    @if (recording.notice) { <p role="status">{{ recording.notice }}</p> }
+    @if (azurePaused) { <p class="muted">Azure tạm nghỉ vài phút sau lần lỗi vừa rồi. Bấm Azure để thử lại ngay.</p> }
+    @if (engine === 'azure') { <p class="muted">Có điểm từng từ, từng âm. Bấm chấm thì bản thu được lưu lên máy chủ rồi gửi tới Microsoft Azure. Azure lỗi thì tự chuyển sang máy này.</p> }
+    @else if (!checker.way) { <p class="muted">Trình duyệt này không có phần nghe từ. Bạn vẫn thu, nghe lại và so sóng âm được.</p> }
     @else if (refused && !local) { <p class="muted">Bạn đã chọn không cho trình duyệt nghe từ. Đổi lại trong <a routerLink="/profile/recordings">Bản thu của tôi</a>.</p> }
     @else if (local) { <p class="muted">Nghe ngay trên máy này.</p> }
+    @if (engine === 'device' && pack === 'missing') {
+      <p class="muted">Muốn máy này nghe từ cả khi mất mạng thì cần gói tiếng Anh của trình duyệt.
+        <button type="button" class="btn btn-quiet" [disabled]="installing" (click)="installPack()">{{ installing ? 'Đang tải…' : 'Tải gói tiếng Anh' }}</button></p>
+    }
+    @if (recording.assessment) { <app-pronunciation-feedback [assessment]="recording.assessment" /> }
     @if (recording.heard) { <app-word-check-result [result]="recording.heard" [again]="checker.way === 'again'" /> }
     <div class="voice-save">
       <button type="button" class="btn btn-outline-primary" [disabled]="recording.saved || saving" (click)="save()">{{ saving ? 'Đang lưu…' : recording.saved ? 'Đã lưu' : 'Lưu bản thu' }}</button>

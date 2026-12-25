@@ -1,5 +1,7 @@
 # Shadowing — 2026-12-01
 
+2026-12-25 SPEECH-FALLBACK-007: `SpeechEngineService` keeps the choice Azure or this device; `AzureCheckService` saves, requests and waits for a score; `VoicePracticeComponent.score()` changes over to the browser when Azure cannot answer. [Result](../../tasks/SPEECH-FALLBACK-007/RESULT.md).
+
 2026-12-25 SPEAKING-006: area `/speaking` (library, own sets, editor, sentence practice) in `screen/speaking`. `VoicePracticeComponent` does listening, recording, comparing and dictation for this area and for the lesson activity. Recordings stay in the page per sentence until saved. `core/speech`: sentence player, browser voices, word check by the browser (words only, never a score), loudness curves, tips. `SpeechConsentComponent` asks before Azure, browser recognition or a network voice. `SpeakButtonComponent` reads words and examples aloud, hidden without an English voice. [Result](../../tasks/SPEAKING-006/RESULT.md).
 
 2026-12-03 AUTH-API-LAYERS-001: Shadowing screens and shared activities now call ShadowingManagement → ShadowingApi → ApiClient → HttpCore, including FormData uploads and private Blob downloads. [Result](../../tasks/AUTH-API-LAYERS-001/RESULT.md).
