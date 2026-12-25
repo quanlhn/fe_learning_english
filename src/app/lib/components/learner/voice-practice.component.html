@@ -1,0 +1,80 @@
+<p class="muted voice-position">{{ label }}</p>
+@if (dictation) {
+  @if (before?.dictationTotal) { <p class="muted">Lần chép trước: đúng {{ before?.dictationCorrect }} trên {{ before?.dictationTotal }} từ.</p> }
+} @else {
+  @if (hidden) { <p class="voice-sentence is-hidden">Chữ đang ẩn. Hãy nghe và nói theo.</p> }
+  @else { <p class="voice-sentence" lang="en">{{ sentence.text }}</p> }
+  @if (sentence.note && !hidden) { <p class="muted">Chú ý: {{ sentence.note }}</p> }
+}
+<div class="voice-main">
+  <button type="button" class="btn btn-outline-primary btn-large" [disabled]="!sentence.source || busy || disabled" (click)="listen()">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">@if (playing === 'model') { <path d="M7 6h10v12H7z" /> } @else { <path d="M8 5v14l11-7z" /> }</svg>{{ playing === 'model' ? 'Dừng' : 'Nghe mẫu' }}
+  </button>
+  @if (!dictation) {
+    <button type="button" class="btn btn-large" [class.btn-primary]="!recording && !recorder.recording" [class.btn-danger]="recorder.recording" [class.btn-outline-primary]="recording && !recorder.recording" [disabled]="starting || recorder.processing || disabled" (click)="record()">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">@if (recorder.recording) { <path d="M7 6h10v12H7z" /> } @else { <circle cx="12" cy="12" r="6" /> }</svg>{{ recorder.recording ? 'Dừng thu' : starting ? 'Đang mở micro…' : recorder.processing ? 'Đang xử lý…' : recording ? 'Thu lại' : 'Thu âm' }}
+    </button>
+  }
+  <button type="button" class="btn btn-quiet voice-options-button" aria-controls="voice-options" [attr.aria-expanded]="options" (click)="options = !options">Tùy chọn</button>
+</div>
+@if (!sentence.source && silentReason) { <p class="muted">{{ silentReason }}</p> }
+@if (recorder.recording) {
+  <div class="voice-live">
+    <span role="status">Đang thu</span><span class="voice-seconds">{{ recorder.elapsed | number: '1.0-0' }}/{{ limits.maxDurationSeconds }} giây</span>
+    <meter min="0" max="1" [value]="recorder.level" aria-label="Mức âm micro"></meter>
+  </div>
+}
+@if (options) {
+  <div id="voice-options" class="voice-options">
+    <div><span id="voice-rate">Tốc độ mẫu</span>
+      <div class="segments" role="group" aria-labelledby="voice-rate">@for (item of rates; track item.value) { <button type="button" [attr.aria-pressed]="rate === item.value" [disabled]="busy" (click)="stopSound(); rate = item.value">{{ item.label }}</button> }</div>
+    </div>
+    @if (!dictation) {
+      <div><span id="voice-mode">Cách thu</span>
+        <div class="segments" role="group" aria-labelledby="voice-mode">
+          <button type="button" [attr.aria-pressed]="mode === 'LISTEN_REPEAT'" [disabled]="busy" (click)="mode = 'LISTEN_REPEAT'">Nghe rồi nhắc lại</button>
+          <button type="button" [attr.aria-pressed]="mode === 'SHADOWING'" [disabled]="busy || !sentence.source" (click)="mode = 'SHADOWING'">Nói cùng mẫu</button>
+        </div>
+        @if (mode === 'SHADOWING') { <p class="muted">Đeo tai nghe để micro không thu cả tiếng mẫu.</p> }
+      </div>
+    }
+    <div class="voice-checks">
+      <label><input type="checkbox" name="loop" [(ngModel)]="loop" (ngModelChange)="flow = false" /> Lặp lại câu này</label>
+      <label><input type="checkbox" name="flow" [(ngModel)]="flow" (ngModelChange)="loop = false" /> Nghe liền các câu sau</label>
+      @if (!dictation) { <label><input type="checkbox" name="hidden" [(ngModel)]="hidden" /> Ẩn chữ</label> }
+    </div>
+    <p class="muted key-hint">Phím tắt: Space nghe mẫu, @if (!dictation) {R thu hoặc dừng, }phím mũi tên trái và phải đổi câu.</p>
+  </div>
+}
+@if (error) { <p class="field-error" role="alert">{{ error }}</p> }
+@if (dictation) { <app-dictation [text]="sentence.text" (replay)="listen()" (checked)="dictated($event)" /> }
+@else if (recording && !recorder.recording && !recorder.processing) {
+  <section class="voice-review" aria-label="Bản thu của bạn">
+    @if (recording.shape; as shape) { <app-voice-compare [model]="model" [mine]="shape" [browserVoice]="sentence.source?.kind === 'voice'" /> }
+    <div class="actions">
+      <button type="button" class="btn btn-outline-primary" (click)="listenMine()">{{ playing === 'mine' ? 'Dừng' : 'Nghe giọng mình' }}</button>
+      @if (sentence.source) { <button type="button" class="btn btn-outline-primary" (click)="listenBoth()">{{ playing === 'both' ? 'Dừng' : 'Mẫu rồi giọng mình' }}</button> }
+      @if (checker.way && (!refused || local)) {
+        <button type="button" class="btn btn-outline-primary" [disabled]="checker.checking || disabled" (click)="checkWords()">{{ checker.checking ? (checker.way === 'again' ? 'Đang nghe, mời đọc…' : 'Đang nghe từ…') : checker.way === 'again' ? 'Đọc lại để máy nghe' : 'Kiểm tra từ' }}</button>
+      }
+    </div>
+    @if (!checker.way) { <p class="muted">Trình duyệt này không có phần nghe từ. Bạn vẫn thu, nghe lại và so sóng âm được.</p> }
+    @else if (refused && !local) { <p class="muted">Bạn đã chọn không cho trình duyệt nghe từ. Đổi lại trong <a routerLink="/profile/recordings">Bản thu của tôi</a>.</p> }
+    @else if (local) { <p class="muted">Nghe ngay trên máy này.</p> }
+    @if (recording.heard) { <app-word-check-result [result]="recording.heard" [again]="checker.way === 'again'" /> }
+    <div class="voice-save">
+      <button type="button" class="btn btn-outline-primary" [disabled]="recording.saved || saving" (click)="save()">{{ saving ? 'Đang lưu…' : recording.saved ? 'Đã lưu' : 'Lưu bản thu' }}</button>
+      <span class="muted">{{ recording.saved ? 'Giữ trên máy chủ ' + limits.retentionDays + ' ngày, xóa lúc nào cũng được.' : 'Bản thu đang ở trên máy bạn. Bấm lưu thì gửi lên máy chủ, giữ ' + limits.retentionDays + ' ngày' + (limits.assessmentEnabled ? ' và chấm phát âm được.' : '.') }}</span>
+    </div>
+  </section>
+}
+@if (hasNext) {
+  <div class="voice-next"><button type="button" class="btn" [class.btn-primary]="recording && !busy && !dictation" [class.btn-outline-primary]="!recording || busy || dictation" [disabled]="busy" (click)="step.emit(1)">Câu tiếp</button></div>
+}
+@if (!dictation) {
+  <div class="voice-takes">
+    @if (takes) { <h3>Bản thu đã lưu của câu này</h3><app-recording-list [takes]="takes" [assessmentEnabled]="limits.assessmentEnabled" (changed)="loadTakes()" /> }
+    @else { <button type="button" class="btn btn-quiet" (click)="loadTakes()">Xem bản thu đã lưu của câu này</button> }
+  </div>
+}
+<app-speech-consent #consent />

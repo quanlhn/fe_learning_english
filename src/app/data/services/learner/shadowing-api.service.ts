@@ -1,17 +1,18 @@
 import { Injectable } from '@angular/core';
 import { ApiClient } from './api-client.service';
+import { SentenceRef } from '../../../common/models/listening.model';
 import { RecordingUpload, ShadowingExercise, ShadowingTake, ShadowingTakePage, SpeechAssessment } from '../../../common/models/shadowing.model';
 
 @Injectable({ providedIn: 'root' })
 export class ShadowingApi {
     constructor(private api: ApiClient) { }
     exercise(attemptId: string, position: number) { return this.api.request<ShadowingExercise>('GET', `/api/shadowing/attempts/${attemptId}/questions/${position}`); }
-    takes(attemptId?: string, page = 0) { return this.api.request<ShadowingTakePage>('GET', '/api/shadowing/takes', undefined, { attemptId, page, size: 20 }); }
+    takes(attemptId?: string, page = 0, sentence?: SentenceRef) { return this.api.request<ShadowingTakePage>('GET', '/api/shadowing/takes', undefined, { attemptId, ...sentence, page, size: 20 }); }
     upload(value: RecordingUpload) {
         const form = new FormData();
-        form.set('attemptId', value.attemptId); form.set('position', String(value.position)); form.set('segmentId', value.segmentId);
-        form.set('requestId', value.requestId); form.set('mode', value.mode); form.set('playbackRate', String(value.playbackRate));
-        form.set('audio', value.audio, 'recording.wav');
+        const { audio, ...fields } = value;
+        for (const [name, field] of Object.entries(fields)) form.set(name, String(field));
+        form.set('audio', audio, 'recording.wav');
         return this.api.request<ShadowingTake>('POST', '/api/shadowing/takes', form);
     }
     delete(id: string) { return this.api.request<void>('DELETE', `/api/shadowing/takes/${id}`); }

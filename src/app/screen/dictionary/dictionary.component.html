@@ -11,6 +11,7 @@
     <p class="visually-hidden" role="status">{{ searching ? 'Đang tìm' : searched ? items.length + ' kết quả' : '' }}</p>
     @if (searchError) { <div class="alert alert-danger" role="alert"><span>{{ searchError }}</span><button type="button" class="btn btn-outline-danger" (click)="now.next()">Thử lại</button></div> }
     @if (items.length) {
+      @if (byWord) { <p class="muted">Chưa có mục cho “{{ searched }}”. Đây là các từ trong cụm.</p> }
       <ul class="row-list" [attr.aria-busy]="searching">
         @for (item of items; track item.id) {
           <li><button type="button" class="word-row" [class.selected]="item.id === entryId" [attr.aria-current]="item.id === entryId ? 'true' : null" (click)="open(item.id)">
@@ -30,6 +31,7 @@
       @if (entry) {
         <article class="surface">
           <h2 class="headword" lang="en">{{ entry.headword }}</h2>
+          <div class="headword-sound"><app-speak [text]="entry.headword" accent="en-GB" label="Anh" /><app-speak [text]="entry.headword" accent="en-US" label="Mỹ" /></div>
           @if (entry.ipaUk || entry.ipaUs) { <p class="muted ipa">@if (entry.ipaUk) { <span>Anh {{ entry.ipaUk }}</span> } @if (entry.ipaUs && entry.ipaUs !== entry.ipaUk) { <span>Mỹ {{ entry.ipaUs }}</span> }</p> }
           @for (group of groups; track group.label) {
             @if (group.label) { <h3>{{ group.label }}</h3> }
@@ -38,7 +40,7 @@
                 <li>
                   <p class="title-line"><strong>{{ sense.meaning || 'Chưa có nghĩa tiếng Việt' }}</strong>@if (sense.level) { <span class="level-tag">{{ sense.level }}</span> }@for (label of sense.labels; track label) { <span class="tag" lang="en">{{ label }}</span> }</p>
                   @if (sense.definition) { <p lang="en">{{ sense.definition }}</p> }
-                  @if (sense.example) { <blockquote><span lang="en">{{ sense.example }}</span>@if (sense.exampleMeaning) { <span class="muted">{{ sense.exampleMeaning }}</span> }</blockquote> }
+                  @if (sense.example) { <blockquote><span><span lang="en">{{ sense.example }}</span> <app-speak [text]="sense.example" /></span>@if (sense.exampleMeaning) { <span class="muted">{{ sense.exampleMeaning }}</span> }</blockquote> }
                   @if (sense.patterns.length || sense.synonyms.length || sense.antonyms.length || sense.topics.length) {
                     <dl class="sense-facts">
                       @if (sense.patterns.length) { <div><dt>Cấu trúc</dt><dd lang="en">{{ sense.patterns.join(', ') }}</dd></div> }

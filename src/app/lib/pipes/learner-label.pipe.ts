@@ -47,6 +47,18 @@ function pairs(ids: string[], prompt?: Prompt | null): string | null {
     if (!prompt?.tiles?.length || !prompt.options?.length || !ids.length || !ids.every(id => prompt.options.some(option => option.id === id))) return null;
     return ids.map((id, index) => `${prompt.tiles[index]?.text} = ${part(id, prompt)}`).join('; ');
 }
+/** Letters join into a word; words of a sentence keep their spaces. */
+function joined(ids: string[], prompt?: Prompt | null): string {
+    const texts = ids.map(id => part(id, prompt));
+    return texts.join(texts.length > 1 && texts.every(text => [...text.trim()].length === 1) ? '' : ' ');
+}
+export interface MatchedPair { word: string; chosen: string; expected: string; right: boolean; }
+/** One row for each word of a matching question; null for every other type. */
+export function matchedPairs(answer: Answer | null | undefined, feedback: Feedback | null | undefined, prompt?: Prompt | null): MatchedPair[] | null {
+    const expected = feedback?.acceptedOrders?.[0], ids = answer?.tileIds;
+    if (!prompt || !ids || !expected || pairs(ids, prompt) === null || pairs(expected, prompt) === null) return null;
+    return prompt.tiles.map((tile, index) => ({ word: tile.text, chosen: ids[index] ? part(ids[index], prompt) : 'Chưa nối', expected: part(expected[index], prompt), right: ids[index] === expected[index] }));
+}
 function part(id: string, prompt?: Prompt | null): string { return [...(prompt?.options || []), ...(prompt?.tiles || []), ...(prompt?.sentences || []), ...(prompt?.errorSegments || [])].find(p => p.id === id)?.text || id; }
 @Pipe({ name: 'answerText', standalone: true })
 export class AnswerTextPipe implements PipeTransform {
@@ -55,7 +67,7 @@ export class AnswerTextPipe implements PipeTransform {
             return 'Chưa trả lời';
         if (answer.activityStatus)
             return LABELS[answer.activityStatus] || answer.activityStatus;
-        return [answer.optionId ? part(answer.optionId, prompt) : '', answer.tileIds ? pairs(answer.tileIds, prompt) ?? answer.tileIds.map(id => part(id, prompt)).join(' ') : '', answer.segmentId ? part(answer.segmentId, prompt) + ' đổi thành' : '', answer.text, answer.evidenceId ? '(bằng chứng: ' + part(answer.evidenceId, prompt) + ')' : ''].filter(Boolean).join(' ');
+        return [answer.optionId ? part(answer.optionId, prompt) : '', answer.tileIds ? pairs(answer.tileIds, prompt) ?? joined(answer.tileIds, prompt) : '', answer.segmentId ? part(answer.segmentId, prompt) + ' đổi thành' : '', answer.text, answer.evidenceId ? '(bằng chứng: ' + part(answer.evidenceId, prompt) + ')' : ''].filter(Boolean).join(' ');
     }
 }
 @Pipe({ name: 'expectedAnswer', standalone: true })
@@ -63,7 +75,7 @@ export class ExpectedAnswerPipe implements PipeTransform {
     transform(feedback: Feedback | null | undefined, prompt?: Prompt | null): string {
         if (!feedback)
             return '';
-        return [...(feedback.correctOptionIds || []).map(id => part(id, prompt)), ...(feedback.acceptedOrders?.length ? [] : feedback.acceptedText || []), ...(feedback.acceptedOrders || []).map(ids => pairs(ids, prompt) ?? ids.map(id => part(id, prompt)).join(' ')), ...(feedback.correctEvidenceIds || []).map(id => 'Bằng chứng: ' + part(id, prompt)), ...(feedback.errorSegmentId ? ['Phần cần sửa: ' + part(feedback.errorSegmentId, prompt)] : [])].join(' / ');
+        return [...(feedback.correctOptionIds || []).map(id => part(id, prompt)), ...(feedback.acceptedOrders?.length ? [] : feedback.acceptedText || []), ...(feedback.acceptedOrders || []).map(ids => pairs(ids, prompt) ?? joined(ids, prompt)), ...(feedback.correctEvidenceIds || []).map(id => 'Bằng chứng: ' + part(id, prompt)), ...(feedback.errorSegmentId ? ['Phần cần sửa: ' + part(feedback.errorSegmentId, prompt)] : [])].join(' / ');
     }
 }
 /** Splits a transcript around the sentence that proves the answer. */
@@ -102,6 +114,8 @@ export class FieldErrorPipe implements PipeTransform {
 
 const GENERATED_LESSON = /^(?:B1|B2|C1|C2) (Vocabulary|Grammar|Pronunciation|Reading|Listening) Mix 0*(\d+) \[(.+)\]$/;
 const GENERATED_TOPIC = /^(B1|B2|C1|C2) Mixed (Vocabulary|Grammar|Pronunciation|Reading|Listening)$/;
+/** Topic names of the first import that were never translated. */
+const IMPORTED_TITLES: Record<string, string> = { 'Technological advances, communication and the media': 'Tiến bộ công nghệ, liên lạc và truyền thông' };
 /** Older generated lessons carry a run code and seed in their stored text; show learner wording instead. */
 export function lessonTitle(value: string | null | undefined): string {
     if (!value) return '';
@@ -109,7 +123,7 @@ export function lessonTitle(value: string | null | undefined): string {
     if (lesson) return `${LABELS[lesson[1].toUpperCase()]} ${lesson[3].endsWith('v1') ? 'luyện nhanh' : 'tổng hợp'} ${lesson[2]}`;
     const topic = GENERATED_TOPIC.exec(value);
     if (topic) return `${LABELS[topic[2].toUpperCase()]} tổng hợp`;
-    return value.replace(/ · (\d+)$/, ', phần $1');
+    return IMPORTED_TITLES[value] || value.replace(/ · (\d+)$/, ', phần $1');
 }
 export function lessonObjective(value: string | null | undefined): string {
     return /^Mixed .+ practice; seed /.test(value || '') ? '' : value || '';

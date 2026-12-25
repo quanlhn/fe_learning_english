@@ -1,4 +1,4 @@
-<app-page-header [title]="mine ? 'Bạn đứng thứ ' + mine.rank : 'Kết quả trận đấu'">
+<app-page-header [title]="title">
   <a routerLink="/play" class="btn btn-primary">Chơi trận khác</a>
   @if (mine?.mistakes?.length) { <a routerLink="/review" class="btn btn-outline-primary">Đến Ôn tập</a> }
 </app-page-header>
@@ -8,15 +8,15 @@
     <h2>Bảng xếp hạng</h2>
     <div class="table-scroll" tabindex="0" role="region" aria-label="Bảng xếp hạng">
       <table class="data-table">
-        <thead><tr><th scope="col">Hạng</th><th scope="col">Người chơi</th><th scope="col">Điểm</th><th scope="col">Câu đúng</th><th scope="col">Thời gian</th></tr></thead>
+        <thead><tr><th scope="col">Hạng</th><th scope="col">Người chơi</th><th scope="col">Điểm</th><th scope="col">Thời gian</th></tr></thead>
         <tbody>
           @for (row of board.leaderboard; track $index) {
-            <tr><td>{{ row.rank }}</td><td>{{ row.displayName }}</td><td>{{ row.score }}</td><td>{{ row.correctAnswers }}</td><td>{{ row.correctAnswers ? (row.correctTimeMillis / 1000 | number: '1.1-1') + ' giây' : 'Không có' }}</td></tr>
+            <tr><td>{{ row.rank }}</td><td>{{ row.displayName }}</td><td>{{ row.score }}</td><td>{{ row.correctAnswers ? (row.correctTimeMillis / 1000 | number: '1.1-1') + ' giây' : 'Không có' }}</td></tr>
           }
         </tbody>
       </table>
     </div>
-    <p class="muted">Bằng điểm thì ai trả lời đúng nhanh hơn xếp trên.</p>
+    <p class="muted">Mỗi câu đúng được 1 điểm. Bằng điểm thì ai trả lời đúng nhanh hơn xếp trên.</p>
   </section>
 }
 @if (mine) {

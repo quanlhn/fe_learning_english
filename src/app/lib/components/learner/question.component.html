@@ -1,17 +1,18 @@
-<section class="question-card" [class.with-passage]="!!question.prompt.context && question.prompt.context.length > 240">
-  @if (question.prompt.context) { <p class="question-context" lang="en">{{ question.prompt.context }}</p> }
+<section class="question-card" [class.with-passage]="longContext">
+  @if (longContext) { <p class="question-context" lang="en" tabindex="0" role="region" aria-label="Bài đọc">{{ question.prompt.context }}</p> }
+  @else if (question.prompt.context && !contextOutside) { <p class="question-context" lang="en">{{ question.prompt.context }}</p> }
   <div class="question-body">
     <h2 #heading class="question-instruction" tabindex="-1">{{ question.prompt.instruction }}</h2>
     @if (question.prompt.audioUrl) {
       @if (privateAudio) { <app-published-audio [path]="question.prompt.audioUrl" /> } @else {
-        <app-audio-player #sample [src]="question.prompt.audioUrl" label="bài nghe" (failed)="audioError = true" />
+        <app-audio-player #sample [src]="question.prompt.audioUrl" label="bài nghe" [rememberRate]="true" (failed)="audioError = true" />
         @if (audioError) {
           <p class="field-error">Không tải được bài nghe. Đáp án bạn đang chọn vẫn được giữ.</p>
           <button type="button" class="btn btn-outline-primary" (click)="reloadAudio(sample)">Tải lại bài nghe</button>
         }
       }
     }
-    @if (question.prompt.text) { <p class="question-text" [lang]="question.prompt.text | textLanguage">{{ question.prompt.text }}</p> }
+    @if (question.prompt.text && !(question.type === 'MATCHING' && question.prompt.text.startsWith('Nối '))) { <p class="question-text" [lang]="question.prompt.text | textLanguage">{{ question.prompt.text }}</p> }
     <fieldset [disabled]="disabled || busy || retryPending" class="question-fields">
       <legend class="visually-hidden">Câu trả lời</legend>
       @switch (question.type) {
@@ -37,7 +38,7 @@
         }
         @case ('TEXT_INPUT') {
           <label for="question-text-answer">Câu trả lời của bạn</label>
-          <textarea id="question-text-answer" class="form-control" lang="en" [(ngModel)]="answer.text" (ngModelChange)="update()" maxlength="2000" rows="3"></textarea>
+          <input id="question-text-answer" class="form-control" lang="en" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" [(ngModel)]="answer.text" (ngModelChange)="update()" (keydown.enter)="enter($event)" maxlength="2000" />
         }
         @case ('ERROR_CORRECTION') {
           <p>Chọn phần sai trong câu</p>
@@ -47,7 +48,7 @@
             }
           </div>
           <label for="correction-answer">Sửa thành</label>
-          <input id="correction-answer" class="form-control" lang="en" [(ngModel)]="answer.text" (ngModelChange)="update()" maxlength="2000" />
+          <input id="correction-answer" class="form-control" lang="en" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" [(ngModel)]="answer.text" (ngModelChange)="update()" (keydown.enter)="enter($event)" maxlength="2000" />
         }
         @case ('SELF_RECORDING') {
           <p>Bản thu chỉ nằm trên thiết bị của bạn và không tính điểm.</p>
@@ -87,7 +88,7 @@
       }
       <ng-template #tiles>
         <div class="tile-answer" role="group" aria-label="Câu đã ghép">
-          @for (tile of selected; track tile.id) { <button type="button" class="answer-option selected" [attr.aria-label]="'Bỏ ' + tile.text" (click)="remove(tile)">{{ tile.text }} <span aria-hidden="true">×</span></button> }
+          @for (tile of selected; track tile.id) { <button type="button" class="answer-option" [class.selected]="!answered || correct === null" [class.correct-answer]="answered && correct === true" [class.wrong-answer]="answered && correct === false" [attr.aria-label]="answered ? null : 'Bỏ ' + tile.text" (click)="remove(tile)">{{ tile.text }}@if (!answered) { <span aria-hidden="true">×</span> }</button> }
           @empty { <span class="muted">Bấm các từ bên dưới theo đúng thứ tự</span> }
         </div>
         <div class="tile-bank">@for (tile of available; track tile.id) { <button type="button" class="answer-option" (click)="add(tile)">{{ tile.text }}</button> }</div>
@@ -98,6 +99,7 @@
         <button type="button" class="btn btn-primary" [disabled]="(!valid && !retryPending) || disabled || busy || recording" (click)="retryPending ? answerSubmit.emit(answer) : submit()">{{ busy ? 'Đang gửi…' : retryPending ? 'Gửi lại' : question.type === 'SELF_RECORDING' ? 'Hoàn thành' : 'Kiểm tra' }}</button>
         <ng-content />
         @if (shortcuts && question.type === 'SINGLE_CHOICE') { <span class="muted key-hint">Phím 1–{{ question.prompt.options.length }} để chọn, Enter để kiểm tra</span> }
+        @else if (shortcuts && letterTiles) { <span class="muted key-hint">Gõ chữ để ghép, Backspace để bỏ chữ cuối, Enter để kiểm tra</span> }
       </div>
     }
     <ng-content select="[questionResult]" />

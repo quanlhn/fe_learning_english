@@ -1,71 +1,70 @@
 <app-page-header title="Học">
-  @if (area === 'PRONUNCIATION') { <a routerLink="/profile/recordings" class="btn btn-outline-primary">Bản thu của tôi</a> }
+  @if (area === 'PRONUNCIATION') { <a routerLink="/profile/recordings" class="btn btn-outline-primary">Bản thu của tôi</a><a routerLink="/speaking" class="btn btn-outline-primary">Luyện shadowing</a> }
+  @if (area === 'LISTENING') { <a routerLink="/speaking" [queryParams]="{ tab: 'mine' }" class="btn btn-outline-primary">Tự tạo bài nghe</a> }
 </app-page-header>
-<div class="skill-tabs" role="group" aria-label="Kỹ năng">
-  @for (skill of areas; track skill.value) {
-    <button type="button" [attr.data-area]="skill.value" [attr.aria-pressed]="area === skill.value" (click)="go({ area: skill.value, level: null, topic: null })">
-      <app-skill-glyph [area]="skill.value" />{{ skill.label }}
-    </button>
-  }
-</div>
-@if (area === 'VOCABULARY') { <app-vocabulary-browser /> }
-@else {
-<div class="filters">
-  @if (levels.length) {
-    <div class="level-picker" role="group" aria-label="Cấp độ">
-      @for (item of levels; track item.level) {
-        <button type="button" [attr.aria-pressed]="item.level === (level || selectedLevel)" (click)="go({ level: item.level, topic: null })">
-          <strong>{{ item.level }}</strong><span>{{ item.lessons ? item.lessons + ' bài' : 'chưa có' }}</span>
-        </button>
-      }
+<div class="learn">
+  <div class="skill-tabs" role="group" aria-label="Kỹ năng">
+    @for (skill of areas; track skill.value) {
+      <button type="button" [attr.data-area]="skill.value" [attr.aria-pressed]="area === skill.value" (click)="go({ area: skill.value, level: null, topic: null })">
+        <app-skill-glyph [area]="skill.value" />{{ skill.label }}
+      </button>
+    }
+  </div>
+  @if (area === 'VOCABULARY') { <app-vocabulary-browser /> }
+  @else {
+    <div class="learn-tools">
+      <app-lesson-filter [groups]="filterTopics" [topic]="topic" [levels]="levels" [level]="level || selectedLevel || ''" (filterChange)="filter($event)" (cleared)="go({ level: null, topic: null })" />
     </div>
+    <app-page-state [loading]="loading && !catalog && !topics.length" [error]="error" [retryable]="!catalog" (retry)="load()" />
+    @if (topics.length || catalog) {
+      <section [class.list-card]="catalog" [attr.aria-busy]="loading">
+        <div class="list-head">
+          @if (topic) { <button type="button" class="back-button" [attr.aria-label]="'Các chủ đề ' + areaLabel" (click)="open({ topic: null })"><app-back-icon /></button> }
+          <div><h2 #listTitle tabindex="-1">{{ title }}</h2><p class="muted" role="status">{{ summary }}</p></div>
+        </div>
+        @if (catalog) {
+          <ul class="row-list lesson-list">
+            @for (lesson of catalog.items; track lesson.id) {
+              <li [class.suggested]="lesson.id === suggestedId">
+                <div class="row-main">
+                  <span class="title-line"><a class="row-title" [routerLink]="['/learn/lessons', lesson.id]">{{ lesson.title | lessonTitle }}</a>
+                    @if (lesson.status !== 'NOT_STARTED') { <span class="tag" [class.tag-done]="lesson.status === 'COMPLETED'" [class.tag-progress]="lesson.status === 'IN_PROGRESS'">{{ lesson.status | learnerLabel }}</span> }</span>
+                  <span class="muted">{{ lesson.questionCount }} câu{{ lesson.estimatedMinutes ? ', khoảng ' + lesson.estimatedMinutes + ' phút' : '' }}{{ (lesson.objective | lessonObjective) ? '. ' + (lesson.objective | lessonObjective) : '' }}</span>
+                </div>
+                @if (lesson.status === 'COMPLETED') { <a class="btn btn-outline-primary" [routerLink]="['/learn/lessons', lesson.id]">Xem lại</a> }
+                @else {
+                  <button type="button" class="btn" [class.btn-primary]="lesson.id === suggestedId" [class.btn-outline-primary]="lesson.id !== suggestedId" [disabled]="busy" [attr.aria-label]="(lesson.status === 'IN_PROGRESS' ? 'Làm tiếp ' : 'Bắt đầu ') + (lesson.title | lessonTitle)" (click)="start(lesson)">{{ busy && startingId === lesson.id ? 'Đang mở…' : lesson.status === 'IN_PROGRESS' ? 'Làm tiếp' : 'Bắt đầu' }}</button>
+                }
+              </li>
+            } @empty {
+              <li class="empty-state">
+                <h3>Chưa có bài {{ areaLabel }} ở {{ catalog.selectedLevel }}</h3>
+                <p>Bạn có thể thử cấp độ khác đang có bài:</p>
+                <div class="actions">
+                  @for (item of levels; track item.level) { @if (item.lessons) { <button type="button" class="btn btn-outline-primary" (click)="go({ level: item.level, topic: null })">{{ item.level }}, {{ item.lessons }} bài</button> } }
+                  <a routerLink="/today" class="btn btn-quiet">Xem kỹ năng khác</a>
+                </div>
+              </li>
+            }
+          </ul>
+        } @else {
+          <ul class="topic-grid" [attr.data-area]="area">
+            @for (item of topics; track item.key) {
+              <li>
+                <button type="button" class="topic-card" [class.suggested]="item.suggested" (click)="open({ topic: item.key })">
+                  <strong>{{ item.title }}</strong><app-topic-mark [value]="item.completed" [max]="item.lessons" />
+                  <span class="topic-meta">{{ item.summary }}
+                    @if (item.inProgress) { <span class="tag tag-progress">Có bài đang dở</span> }
+                    @else if (item.completed === item.lessons) { <span class="tag tag-done">Đã xong</span> }
+                    @else if (item.suggested) { <span class="tag tag-done">Nên học tiếp</span> }
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+      @if (catalog) { <app-paginator [page]="catalog.page" [size]="catalog.size" [total]="catalog.totalElements" [busy]="loading" (pageChange)="changePage($event)" /> }
+    }
   }
 </div>
-<app-page-state [loading]="loading && !catalog" [error]="error" [retryable]="!catalog" (retry)="load()" />
-@if (topics.length) {
-  <ul class="skill-list topic-list">
-    @for (item of topics; track item.key) {
-      <li [attr.data-area]="area" [class.suggested]="item.suggested">
-        <a [routerLink]="[]" [queryParams]="{ area, level: selectedLevel, topic: item.key }">
-          <span class="skill-name"><strong>{{ item.title }}</strong><span class="muted">{{ item.summary }}</span></span>
-          @if (item.inProgress) { <span class="tag tag-progress">Có bài đang dở</span> }
-          @else if (item.completed === item.lessons) { <span class="tag tag-done">Đã xong</span> }
-          @else if (item.suggested) { <span class="tag tag-done">Nên học tiếp</span> }
-          <span class="skill-progress"><app-progress [value]="item.completed" [max]="item.lessons" [label]="'Bài đã xong, ' + item.title" /></span>
-        </a>
-      </li>
-    }
-  </ul>
-}
-@if (catalog) {
-  @if (topic) {
-    <button type="button" class="btn btn-link back-link" (click)="go({ topic: null })">Các chủ đề {{ areaLabel }}</button>
-    <h2>{{ topicTitle || 'Chủ đề' }}</h2>
-  }
-  <ul class="row-list lesson-list">
-    @for (lesson of catalog.items; track lesson.id) {
-      <li [class.suggested]="lesson.id === suggestedId">
-        <div class="row-main">
-          <span class="title-line"><a class="row-title" [routerLink]="['/learn/lessons', lesson.id]">{{ lesson.title | lessonTitle }}</a>
-            @if (lesson.status !== 'NOT_STARTED') { <span class="tag" [class.tag-done]="lesson.status === 'COMPLETED'" [class.tag-progress]="lesson.status === 'IN_PROGRESS'">{{ lesson.status | learnerLabel }}</span> }</span>
-          <span class="muted">{{ lesson.questionCount }} câu{{ lesson.estimatedMinutes ? ', khoảng ' + lesson.estimatedMinutes + ' phút' : '' }}{{ (lesson.objective | lessonObjective) ? '. ' + (lesson.objective | lessonObjective) : '' }}</span>
-        </div>
-        @if (lesson.status === 'COMPLETED') { <a class="btn btn-outline-primary" [routerLink]="['/learn/lessons', lesson.id]">Xem lại</a> }
-        @else {
-          <button type="button" class="btn" [class.btn-primary]="lesson.id === suggestedId" [class.btn-outline-primary]="lesson.id !== suggestedId" [disabled]="busy" [attr.aria-label]="(lesson.status === 'IN_PROGRESS' ? 'Làm tiếp ' : 'Bắt đầu ') + (lesson.title | lessonTitle)" (click)="open(lesson)">{{ busy && startingId === lesson.id ? 'Đang mở…' : lesson.status === 'IN_PROGRESS' ? 'Làm tiếp' : 'Bắt đầu' }}</button>
-        }
-      </li>
-    } @empty {
-      <li class="empty-state">
-        <h2>Chưa có bài {{ areaLabel }} ở {{ catalog.selectedLevel }}</h2>
-        <p>Bạn có thể thử cấp độ khác đang có bài:</p>
-        <div class="actions">
-          @for (item of levels; track item.level) { @if (item.lessons) { <button type="button" class="btn btn-outline-primary" (click)="go({ level: item.level, topic: null })">{{ item.level }}, {{ item.lessons }} bài</button> } }
-          <a routerLink="/today" class="btn btn-quiet">Xem kỹ năng khác</a>
-        </div>
-      </li>
-    }
-  </ul>
-  <app-paginator [page]="catalog.page" [size]="catalog.size" [total]="catalog.totalElements" [busy]="loading" (pageChange)="changePage($event)" />
-}
-}

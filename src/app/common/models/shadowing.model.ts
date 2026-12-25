@@ -8,8 +8,10 @@ export interface SpeechWord { word: string; accuracy: number | null; errorType: 
 export interface SpeechScores { overall: number | null; accuracy: number | null; fluency: number | null; completeness: number | null; prosody: number | null; recognizedText: string; words: SpeechWord[]; }
 export interface SpeechAssessment { id: string; takeId: string; status: 'QUEUED' | 'PROCESSING' | 'SUCCEEDED' | 'FAILED' | 'CANCELLED'; errorCode: string | null; scores: SpeechScores | null; updatedAt: string; }
 export interface ShadowingTake {
-    id: string; attemptId: number; questionPosition: number; questionVersionId: string; segmentId: string; referenceText: string;
+    id: string; attemptId: number | null; questionPosition: number | null; questionVersionId: string | null; segmentId: string | null; listeningSentenceId: string | null; referenceText: string;
     mode: ShadowingMode; playbackRate: number; durationMs: number; createdAt: string; expiresAt: string; available: boolean; assessment: SpeechAssessment | null;
 }
 export interface ShadowingTakePage { items: ShadowingTake[]; page: number; size: number; totalElements: number; assessmentEnabled?: boolean; }
-export interface RecordingUpload { attemptId: string; position: number; segmentId: string; requestId: string; mode: ShadowingMode; playbackRate: number; audio: Blob; }
+/** A question of a lesson attempt, a sentence of the library, or a sentence of the learner's own set. */
+export type RecordingSource = { attemptId: string; position: number; segmentId: string } | { segmentId: string } | { sentenceId: string };
+export type RecordingUpload = RecordingSource & { requestId: string; mode: ShadowingMode; playbackRate: number; audio: Blob; };

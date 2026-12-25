@@ -918,7 +918,7 @@ $input-focus-color:                     $input-color;
 $input-focus-width:                     $input-btn-focus-width;
 $input-focus-box-shadow:                none;
 
-$input-placeholder-color:               var(--#{$prefix}gray-500);
+$input-placeholder-color:               var(--muted);
 $input-plaintext-color:                 var(--#{$prefix}body-color);
 
 $input-height-border:                   calc($input-border-width * 2); // stylelint-disable-line function-disallowed-list

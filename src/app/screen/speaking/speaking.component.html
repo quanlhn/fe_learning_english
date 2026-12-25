@@ -1,0 +1,67 @@
+<app-page-header title="Nghe nói">
+  <a routerLink="/profile/recordings" class="btn btn-outline-primary">Bản thu của tôi</a>
+  @if (mine) { <a routerLink="/speaking/new" class="btn btn-primary">Tạo bài nghe</a> }
+</app-page-header>
+<div class="speaking-tools">
+  <div class="segments" role="group" aria-label="Loại bài">
+    <button type="button" [attr.aria-pressed]="!mine" (click)="go({})">Shadowing</button>
+    <button type="button" [attr.aria-pressed]="mine" (click)="go({ tab: 'mine' })">Bài nghe của tôi</button>
+  </div>
+  @if (!mine && library && library.levels.length > 1) {
+    <div class="segments" role="group" aria-label="Cấp độ">
+      <button type="button" [attr.aria-pressed]="!level" (click)="go({})">Tất cả</button>
+      @for (item of library.levels; track item) { <button type="button" [attr.aria-pressed]="level === item" (click)="go({ level: item })">{{ item }}</button> }
+    </div>
+  }
+</div>
+<app-page-state [loading]="loading && !(mine ? sets : library)" [error]="error" (retry)="load()" />
+@if (!mine && library) {
+  <p class="muted">Nghe từng câu mẫu, nói theo rồi so bản thu của bạn với mẫu.</p>
+  @if (library.resume && level && library.resume.level !== level) {
+    <p>Đang luyện dở: <a [routerLink]="['/speaking/library', library.resume.id]">{{ library.resume.title | lessonTitle }} ({{ library.resume.level }})</a></p>
+  }
+  <ul class="row-list lesson-list" [attr.aria-busy]="loading">
+    @for (lesson of rows; track lesson.id) {
+      <li [class.suggested]="lesson.id === library.resume?.id">
+        <div class="row-main">
+          <span class="title-line"><a class="row-title" [routerLink]="['/speaking/library', lesson.id]">{{ lesson.title | lessonTitle }}</a><span class="level-tag">{{ lesson.level }}</span></span>
+          <span class="muted">{{ lesson.segments }} câu, {{ lesson.length }} âm thanh mẫu. {{ lesson.done ? 'Đã luyện đủ các câu' : lesson.started ? 'Đã luyện ' + lesson.practised + ' câu' : 'Chưa luyện' }}</span>
+        </div>
+        <a class="btn" [class.btn-primary]="lesson.id === library.resume?.id" [class.btn-outline-primary]="lesson.id !== library.resume?.id" [routerLink]="['/speaking/library', lesson.id]" [attr.aria-label]="(lesson.done ? 'Luyện lại ' : lesson.started ? 'Luyện tiếp ' : 'Luyện ') + (lesson.title | lessonTitle)">{{ lesson.done ? 'Luyện lại' : lesson.started ? 'Luyện tiếp' : 'Luyện' }}</a>
+      </li>
+    } @empty {
+      <li class="empty-state">
+        @if (level && library.levels.length) {
+          <h2>Chưa có bài shadowing ở {{ level }}</h2>
+          <div class="actions">@for (item of library.levels; track item) { <button type="button" class="btn btn-outline-primary" (click)="go({ level: item })">Xem bài {{ item }}</button> }</div>
+        } @else {
+          <h2>Chưa có bài shadowing nào</h2>
+          <p>Bạn vẫn luyện được với văn bản của mình.</p>
+          <div class="actions"><a routerLink="/speaking/new" class="btn btn-primary">Tạo bài nghe</a></div>
+        }
+      </li>
+    }
+  </ul>
+}
+@if (mine && sets) {
+  <p class="muted">Bạn dán văn bản, trình duyệt đọc thành tiếng. Chỉ mình bạn xem được. Tối đa {{ sets.maxSets }} bài.</p>
+  <ul class="row-list lesson-list" [attr.aria-busy]="loading">
+    @for (set of sets.items; track set.id) {
+      <li>
+        <div class="row-main">
+          <a class="row-title" [routerLink]="['/speaking/sets', set.id]">{{ set.title }}</a>
+          <span class="muted">{{ set.sentences }} câu, tạo ngày {{ set.createdAt | date: 'dd/MM/yyyy' }}. {{ set.practised === set.sentences ? 'Đã luyện đủ các câu' : set.practised ? 'Đã luyện ' + set.practised + ' câu' : 'Chưa luyện' }}</span>
+        </div>
+        <a class="btn btn-outline-primary" [routerLink]="['/speaking/sets', set.id]" [queryParams]="{ mode: 'dictation' }" [attr.aria-label]="'Nghe chép ' + set.title">Nghe chép</a>
+        <a class="btn btn-outline-primary" [routerLink]="['/speaking/sets', set.id]" [attr.aria-label]="'Nói theo ' + set.title">Nói theo</a>
+      </li>
+    } @empty {
+      <li class="empty-state">
+        <h2>Bạn chưa có bài nghe nào</h2>
+        <p>Dán một đoạn tiếng Anh bạn quan tâm, chẳng hạn email hay bài báo ngắn, để luyện nghe chép và nói theo.</p>
+        <div class="actions"><a routerLink="/speaking/new" class="btn btn-primary">Tạo bài nghe đầu tiên</a></div>
+      </li>
+    }
+  </ul>
+  <app-paginator [page]="sets.page" [size]="sets.size" [total]="sets.totalElements" [busy]="loading" (pageChange)="go({ tab: 'mine', page: $event ? $event + 1 : null })" />
+}

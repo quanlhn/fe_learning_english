@@ -6,23 +6,71 @@ import { suggestion } from '../../../screen/today/today.component';
 import { EvidencePipe, TextLanguagePipe } from '../../pipes/learner-label.pipe';
 import { AudioPlayerComponent } from './audio-player.component';
 import { BulkSelection } from './bulk-selection';
+import { GroupIconComponent } from './group-icon.component';
 import { LessonNoteComponent } from './lesson-note.component';
 
 describe('Lesson tools', () => {
-    it('changes speed from buttons and the slider only for long clips', () => {
+    afterEach(() => localStorage.removeItem('learner-audio-rate'));
+    function player(seconds: number, remember = false) {
         const fixture = TestBed.createComponent(AudioPlayerComponent);
-        fixture.componentRef.setInput('src', ''); fixture.detectChanges();
-        const player = fixture.componentInstance, audio = player.audio.nativeElement;
-        expect(fixture.nativeElement.querySelector('.audio-tools')).toBeNull();
-        spyOnProperty(audio, 'duration').and.returnValue(90);
-        player.sync(); fixture.detectChanges();
-        const buttons: HTMLButtonElement[] = [...fixture.nativeElement.querySelectorAll('.audio-speeds button')];
-        expect(buttons.map(button => button.textContent)).toEqual(['0.5×', '0.75×', '1×', '1.25×', '1.5×']);
-        buttons[0].click(); expect(audio.playbackRate).toBe(0.5);
-        const slider: HTMLInputElement = fixture.nativeElement.querySelector('.audio-slider input');
-        slider.value = '1.35'; slider.dispatchEvent(new Event('input')); fixture.detectChanges();
+        document.body.appendChild(fixture.nativeElement);
+        fixture.componentRef.setInput('src', ''); fixture.componentRef.setInput('rememberRate', remember); fixture.detectChanges();
+        const audio = fixture.componentInstance.audio.nativeElement;
+        spyOnProperty(audio, 'duration').and.returnValue(seconds);
+        fixture.componentInstance.sync(); fixture.detectChanges();
+        const find = <T extends HTMLElement>(selector: string) => fixture.nativeElement.querySelector(selector) as T;
+        const press = (target: HTMLElement, key: string) => { target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); fixture.detectChanges(); };
+        const click = (target: HTMLElement) => { target.click(); fixture.detectChanges(); };
+        return { fixture, page: fixture.componentInstance, audio, find, press, click };
+    }
+    it('changes speed in a small panel, in steps of 0.05 between 0.5 and 2', () => {
+        const { page, audio, find, press, click } = player(90);
+        expect(find('.speed-panel')).toBeNull();
+        click(find('.audio-rate')); expect(find('.audio-rate').getAttribute('aria-expanded')).toBe('true');
+        const presets = [...find('.speed-presets').querySelectorAll('button')];
+        expect(presets.map(button => button.textContent)).toEqual(['0.5×', '0.75×', '1×', '1.25×', '1.5×']);
+        const [slower, faster] = [...find('.speed-slider').querySelectorAll('button')];
+        page.setRate(0.8); click(faster); expect(audio.playbackRate).toBe(0.85); expect(page.rate).toBe(0.85);
+        click(presets[0]); click(slower); expect(page.rate).toBe(0.5); expect(slower.getAttribute('aria-disabled')).toBe('true'); expect(slower.disabled).toBeFalse();
+        page.setRate(2); click(faster); expect(page.rate).toBe(2); expect(faster.getAttribute('aria-disabled')).toBe('true');
+        const slider = find<HTMLInputElement>('.speed-slider input');
+        slider.value = '1.35'; slider.dispatchEvent(new Event('input'));
         expect(audio.playbackRate).toBe(1.35); expect(audio.preservesPitch).toBeTrue();
-        expect(fixture.nativeElement.querySelector('[aria-pressed="true"]')).toBeNull();
+        press(find('.speed-panel'), 'Escape'); expect(find('.speed-panel')).toBeNull(); expect(document.activeElement).toBe(find('.audio-rate'));
+        expect(find('.audio-rate').textContent).toBe('1.35×'); expect(find('[aria-pressed="true"]')).toBeNull();
+        click(find('.audio-rate')); click(document.body); expect(find('.speed-panel')).toBeNull();
+    });
+    it('seeks with the arrow keys from the play button, by a shorter step in a short clip', () => {
+        const { audio, find, press } = player(90);
+        press(find('.audio-play'), 'ArrowRight'); expect(audio.currentTime).toBe(5);
+        press(find('.audio-track input'), 'ArrowRight'); expect(audio.currentTime).toBe(10);
+        press(find('.audio-play'), 'ArrowLeft'); expect(audio.currentTime).toBe(5);
+        const word = player(4);
+        expect(word.find('.audio-skip')).toBeNull(); expect(word.find('.audio-rate')).not.toBeNull();
+        word.press(word.find('.audio-play'), 'ArrowRight'); expect(word.audio.currentTime).toBe(1);
+    });
+    it('opens the speed panel above the player when there is no room below, and shows how far both sliders are', () => {
+        const { fixture, audio, find, press, click } = player(90);
+        press(find('.audio-play'), 'ArrowRight'); expect(audio.currentTime).toBe(5);
+        audio.dispatchEvent(new Event('timeupdate')); fixture.detectChanges();
+        expect(parseFloat(find('.audio-track input').style.getPropertyValue('--fill'))).toBeCloseTo(100 / 18, 1);
+        const box = find('.audio-player'); box.style.cssText = 'position:fixed;left:0;right:0;top:0';
+        click(find('.audio-rate')); expect(find('.speed-panel').classList).not.toContain('above');
+        expect(parseFloat(find('.speed-slider input').style.getPropertyValue('--fill'))).toBeCloseTo(100 / 3, 1);
+        click(find('.audio-rate')); box.style.cssText = 'position:fixed;left:0;right:0;bottom:0';
+        click(find('.audio-rate')); expect(find('.speed-panel').classList).toContain('above');
+        fixture.nativeElement.remove();
+    });
+    it('has a drawing for known vocabulary groups and a neutral one for others', () => {
+        const drawing = (group: string) => { const fixture = TestBed.createComponent(GroupIconComponent); fixture.componentRef.setInput('group', group); fixture.detectChanges(); return fixture.componentInstance.drawing; };
+        const other = drawing('nhom-moi'), known = ['dong-vat', 'the-gioi-tu-nhien', 'khac'].map(drawing);
+        expect(other).toBeTruthy(); expect(new Set([other, ...known]).size).toBe(4);
+    });
+    it('remembers the speed for listening clips only', () => {
+        player(90).page.setRate(0.75); expect(localStorage.getItem('learner-audio-rate')).toBeNull();
+        player(90, true).page.setRate(0.75); expect(localStorage.getItem('learner-audio-rate')).toBe('0.75');
+        expect(player(90, true).page.rate).toBe(0.75); expect(player(90).page.rate).toBe(1);
+        localStorage.setItem('learner-audio-rate', '9'); expect(player(90, true).page.rate).toBe(1);
     });
     it('saves notes after typing stops, keeps text on failure and saves again', fakeAsync(() => {
         const api = jasmine.createSpyObj<LearningManagement>('api', ['note', 'saveNote']);

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, NgZone } from '@angular/core';
 
 /** A component-scoped microphone lifecycle. No audio is uploaded by this service. */
 @Injectable()
@@ -13,6 +13,7 @@ export class AudioRecorder {
     private context?: AudioContext;
     private timer?: ReturnType<typeof setInterval>;
     private deadline?: ReturnType<typeof setTimeout>;
+    constructor(private zone: NgZone) { }
     async start(maxSeconds: number, complete: (blob: Blob) => void, failed: () => void): Promise<void> {
         this.cancel(); const generation = this.generation;
         if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') throw new Error('Microphone unavailable');
@@ -24,8 +25,9 @@ export class AudioRecorder {
             const recorder = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
             this.recorder = recorder; const chunks: Blob[] = [];
             recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
-            recorder.onerror = () => { if (generation === this.generation) { this.cancel(); failed(); } };
-            recorder.onstop = async () => {
+            // Angular does not see the events of a MediaRecorder by itself, so the page would keep showing "recording".
+            recorder.onerror = () => this.zone.run(() => { if (generation === this.generation) { this.cancel(); failed(); } });
+            recorder.onstop = () => this.zone.run(async () => {
                 if (generation !== this.generation) return;
                 this.releaseMicrophone(); this.recording = false; this.processing = true;
                 try {
@@ -33,7 +35,7 @@ export class AudioRecorder {
                     if (generation === this.generation) complete(blob);
                 } catch { if (generation === this.generation) failed(); }
                 finally { if (generation === this.generation) this.processing = false; }
-            };
+            });
             this.context = new AudioContext(); const context = this.context; await context.resume();
             if (generation !== this.generation) { stream.getTracks().forEach(track => track.stop()); return; }
             const analyser = this.context.createAnalyser(); analyser.fftSize = 256;

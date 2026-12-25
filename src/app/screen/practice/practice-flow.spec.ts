@@ -92,6 +92,40 @@ describe('Practice orchestration with server snapshots', () => {
         expect(router.navigate).toHaveBeenCalledWith(['/learn/attempts', '7', 'result']);
         expect(learning.submit).not.toHaveBeenCalled();
     });
+    it('marks the answered questions and the current one, also after coming back', async () => {
+        const component = page();
+        learning.attempt.and.resolveTo({ ...attempt, progress: { ...attempt.progress, totalQuestions: 4, answeredQuestions: 2, currentPosition: 3 }, currentQuestion: { ...question, position: 3, submission: null }, answers: [submission, { ...submission, position: 2, correct: null }] });
+        await component.load();
+        expect(component.steps).toEqual(['wrong', 'done', 'current', '']);
+        expect([component.right, component.wrong]).toEqual([0, 1]);
+        learning.submit.and.resolveTo({ ...submission, position: 3, correct: true });
+        await component.submit({ optionId: 'a' });
+        expect(component.steps).toEqual(['wrong', 'done', 'right', '']);
+        expect([component.right, component.wrong]).toEqual([1, 1]);
+    });
+    it('opens the theory at once on a wide screen, but not where it holds the answers', async () => {
+        const component = page(), wide = spyOn(window, 'matchMedia').and.returnValue({ matches: true } as MediaQueryList);
+        let lessons = 0;
+        const opens = async (area: Attempt['area']) => { learning.attempt.and.resolveTo({ ...attempt, area, lessonId: area + ++lessons }); await component.load(); return component.theoryOpen; };
+        for (const area of ['GRAMMAR', 'LISTENING'] as const) expect(await opens(area)).withContext(area).toBeTrue();
+        for (const area of ['VOCABULARY', 'PRONUNCIATION', 'READING'] as const) expect(await opens(area)).withContext(area).toBeFalse();
+        wide.and.returnValue({ matches: false } as MediaQueryList); expect(await opens('GRAMMAR')).toBeFalse();
+    });
+    it('puts only a long passage beside the question', async () => {
+        const component = page(), context = (length: number) => ({ ...attempt, currentQuestion: { ...question, prompt: { ...question.prompt, context: 'x'.repeat(length) }, submission: null } });
+        learning.attempt.and.resolveTo(context(240)); await component.load(); expect(component.passage).toBe('');
+        learning.attempt.and.resolveTo(context(241)); await component.load(); expect(component.passage.length).toBe(241);
+    });
+    it('asks before leaving only while a recording is not saved', async () => {
+        const component = page(), confirm = spyOn(window, 'confirm').and.returnValue(false);
+        await component.load();
+        expect(component.canLeave()).toBeTrue();
+        component.activity = { unsaved: true } as PracticeComponent['activity'];
+        expect(component.canLeave()).toBeFalse();
+        component.activity = { unsaved: false } as PracticeComponent['activity'];
+        expect(component.canLeave()).toBeTrue();
+        expect(confirm).toHaveBeenCalledTimes(1);
+    });
 });
 describe('Match reconnect and pending receipts', () => {
     let component: RoomComponent;

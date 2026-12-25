@@ -1,26 +1,56 @@
-<a routerLink="/learn" [queryParams]="recent.catalogParams" class="back-link">Danh sách bài</a>
-<app-page-header [title]="(lesson?.title | lessonTitle) || 'Bài học'" [subtitle]="lesson?.objective | lessonObjective" />
-<app-page-state [loading]="loading" [error]="error" [missing]="missing" exitLink="/learn" exitLabel="Về danh sách bài" (retry)="load()" />
+@if (!lesson) {
+  <app-page-header title="Bài học" backLink="/learn" [backParams]="back" backLabel="Về danh sách bài" />
+  <app-page-state [loading]="loading" [error]="error" [missing]="missing" exitLink="/learn" exitLabel="Về danh sách bài" (retry)="load()" />
+}
 @if (lesson) {
-  <section class="surface">
-    <p class="lesson-facts" [attr.data-area]="lesson.area"><app-skill-glyph class="skill-mark" [area]="lesson.area" /> {{ lesson.area | learnerLabel }} {{ lesson.level }}, {{ lesson.questionCount }} câu{{ lesson.estimatedMinutes ? ', khoảng ' + lesson.estimatedMinutes + ' phút' : '' }}
-      @if (lesson.status !== 'NOT_STARTED') { <span class="tag" [class.tag-done]="lesson.status === 'COMPLETED'" [class.tag-progress]="lesson.status === 'IN_PROGRESS'">{{ lesson.status | learnerLabel }}</span> }
-    </p>
-    @if (guide?.theory; as theory) { 
-      <div class="title-line"><h2>{{ theory.points.length ? 'Kiến thức cần nắm' : 'Từ nên biết trước' }}</h2>
-        @if (lesson.area === 'VOCABULARY' && theory.words.length) { <button type="button" class="btn btn-link" [attr.aria-pressed]="cards" (click)="cards = !cards">{{ cards ? 'Xem danh sách từ' : 'Học bằng thẻ' }}</button> }</div>
-      @if (cards) { <app-flashcards [words]="theory.words" /> } @else { <app-theory [theory]="theory" /> }
-    }
-    @else if (lesson.example) { <h2>Ví dụ</h2><blockquote lang="en">{{ lesson.example }}</blockquote> }
-    <div class="actions">
-      @if (lesson.latestAttemptId) { <button type="button" class="btn btn-primary" [disabled]="busy" (click)="resume()">{{ lesson.status === 'COMPLETED' ? 'Xem kết quả gần nhất' : 'Làm tiếp' }}</button> }
-      <button type="button" class="btn" [class.btn-primary]="!lesson.latestAttemptId" [class.btn-outline-primary]="!!lesson.latestAttemptId" [disabled]="busy" (click)="start()">{{ busy ? 'Đang mở…' : pending.pending ? 'Thử lại' : lesson.latestAttemptId ? 'Làm lại từ đầu' : 'Bắt đầu' }}</button>
+  <article class="lesson-page">
+    <header class="lesson-head">
+      <a class="back-button" routerLink="/learn" [queryParams]="back" aria-label="Về danh sách bài"><app-back-icon /></a>
+      <div>
+        <h1>{{ lesson.title | lessonTitle }}</h1>
+        @if (lesson.objective | lessonObjective; as objective) { <p class="muted">{{ objective }}</p> }
+      </div>
+    </header>
+    <div class="lesson-start" [class.is-last]="!hasBody">
+      <p class="lesson-facts" [attr.data-area]="lesson.area"><app-skill-glyph class="skill-mark" [area]="lesson.area" />
+        <span>{{ lesson.area | learnerLabel }} {{ lesson.level }}, {{ lesson.questionCount }} câu{{ lesson.estimatedMinutes ? ', khoảng ' + lesson.estimatedMinutes + ' phút' : '' }}</span>
+        @if (lesson.status !== 'NOT_STARTED') { <span class="tag" [class.tag-done]="lesson.status === 'COMPLETED'" [class.tag-progress]="lesson.status === 'IN_PROGRESS'">{{ lesson.status | learnerLabel }}</span> }
+      </p>
+      <div class="actions">
+        @if (lesson.latestAttemptId) { <button type="button" class="btn btn-primary" [disabled]="busy" (click)="resume()">{{ lesson.status === 'COMPLETED' ? 'Xem kết quả gần nhất' : 'Làm tiếp' }}</button> }
+        <button type="button" class="btn" [class.btn-primary]="!lesson.latestAttemptId" [class.btn-outline-primary]="!!lesson.latestAttemptId" [disabled]="busy" (click)="start()">{{ busy ? 'Đang mở…' : pending.pending ? 'Thử lại' : lesson.latestAttemptId ? 'Làm lại từ đầu' : 'Bắt đầu' }}</button>
+      </div>
+      <!-- Next to the button that retries; this row stays in view while scrolling. -->
+      @if (error) { <p class="field-error" role="alert">{{ error }}</p> }
     </div>
-  </section>
-  @if (lesson.area === 'LISTENING' && lesson.latestAttemptId) { <div class="surface"><app-lesson-note [lessonId]="lesson.id" /></div> }
-  @if (guide?.sources?.length) {
-    <p class="muted source-credit">Nguồn:
-      @for (source of guide?.sources; track source.title) { @if (source.url) { <a [href]="source.url" target="_blank" rel="noopener noreferrer" lang="en">{{ source.title }}</a> } @else { <span lang="en">{{ source.title }}</span> }, {{ source.credit }} }
-    </p>
-  }
+    @if (hasBody) {
+      <div class="lesson-body">
+        @if (guide?.theory; as theory) {
+          @if (lesson.area === 'VOCABULARY' && theory.words.length) {
+            <div class="is-centered">
+              <h2>{{ theory.points.length ? 'Kiến thức cần nắm' : 'Từ trong bài' }}</h2>
+              <div class="segments" role="group" aria-label="Cách xem từ">
+                <button type="button" [attr.aria-pressed]="!cards" (click)="cards = false">Danh sách</button>
+                <button type="button" [attr.aria-pressed]="cards" (click)="cards = true">Thẻ từ</button>
+              </div>
+            </div>
+          }
+          @if (cards) { <app-flashcards [words]="theory.words" /> }
+          @else {
+            <div class="theory-column" [class.is-split]="split">
+              @if (lesson.area !== 'VOCABULARY' || !theory.words.length) { <h2>{{ theory.points.length ? 'Kiến thức cần nắm' : 'Từ trong bài' }}</h2> }
+              <app-theory [theory]="theory" [split]="true" />
+            </div>
+          }
+        }
+        @else if (lesson.example) { <div class="theory-column"><h2>Ví dụ</h2><blockquote lang="en">{{ lesson.example }}</blockquote></div> }
+        @if (notes) { <div class="theory-column lesson-notes"><app-lesson-note [lessonId]="lesson.id" /></div> }
+        @if (guide?.sources?.length) {
+          <p class="theory-column muted source-credit" [class.is-split]="split" [class.is-centered]="cards">Nguồn:
+            @for (source of guide?.sources; track source.title) { @if (source.url) { <a [href]="source.url" target="_blank" rel="noopener noreferrer" lang="en">{{ source.title }}</a> } @else { <span lang="en">{{ source.title }}</span> }, {{ source.credit }} }
+          </p>
+        }
+      </div>
+    }
+  </article>
 }

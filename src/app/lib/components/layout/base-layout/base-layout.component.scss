@@ -8,8 +8,9 @@
   .learner-layout { padding-top: 56px; }
   .learner-main { padding: 20px 16px 96px; }
   .focus-mode .learner-main { padding-bottom: 32px; }
-  .bottom-nav { position: fixed; inset: auto 0 0; z-index: 900; display: grid; grid-template-columns: repeat(5, 1fr); background: #fff; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  .bottom-nav { position: fixed; inset: auto 0 0; z-index: 900; display: grid; grid-template-columns: repeat(6, 1fr); background: #fff; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
   .bottom-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 60px; font-size: 13px; color: var(--muted); text-decoration: none; }
   .bottom-nav a.active { color: var(--brand); font-weight: 600; box-shadow: inset 0 3px 0 var(--brand); }
   .bottom-nav a:focus-visible { outline-offset: -4px; }
 }
+@media (max-width: 340px) { .bottom-nav a { font-size: 12px; } }

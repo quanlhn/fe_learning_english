@@ -1,0 +1,11 @@
+.editor { max-width: 760px; }
+.label-line, .voice-line { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.label-line { flex-wrap: wrap; }
+.over { color: var(--bad); font-weight: 500; }
+.voice-line .form-select { flex: 1; min-width: 0; }
+.voice-line .btn { flex: none; }
+.cut-line { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.field-label { font-weight: 500; }
+.field .segments, .no-voice { margin: 0; }
+.editor-voice { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 32px; }
+@media (max-width: 760px) { .editor-voice { grid-template-columns: minmax(0, 1fr); } }

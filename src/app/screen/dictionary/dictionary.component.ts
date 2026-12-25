@@ -6,11 +6,12 @@ import { DictionaryEntry, DictionaryItem, DictionaryKind, DictionaryRelated, Dic
 import { DictionaryManagement } from '../../data/management/dictionary-management';
 import { errorMessage } from '../../data/services/learner/api-client.service';
 import { PageController } from '../../lib/components/learner/page-controller';
+import { SpeakButtonComponent } from '../../lib/components/learner/speak-button.component';
 import { UI } from '../../lib/components/learner/shared-ui';
 import { WordClassPipe, wordClass } from '../../lib/pipes/learner-label.pipe';
 export const SEARCH_DELAY = 200;
 interface SenseGroup { label: string; senses: DictionarySense[]; }
-@Component({ standalone: true, imports: [...UI, WordClassPipe], templateUrl: './dictionary.component.html' })
+@Component({ standalone: true, imports: [...UI, WordClassPipe, SpeakButtonComponent], templateUrl: './dictionary.component.html' })
 export class DictionaryComponent extends PageController implements OnInit {
     private readonly destroyRef = inject(DestroyRef);
     private readonly route = inject(ActivatedRoute);
@@ -20,6 +21,8 @@ export class DictionaryComponent extends PageController implements OnInit {
     items: DictionaryItem[] = [];
     /** The query the list belongs to; empty before the first search. */
     searched = '';
+    /** The phrase has no entry; the list holds its single words. */
+    byWord = false;
     searching = false;
     searchError = '';
     entry?: DictionaryEntry;
@@ -36,9 +39,9 @@ export class DictionaryComponent extends PageController implements OnInit {
         merge(this.typed.pipe(debounceTime(SEARCH_DELAY)), this.now).pipe(
             map(() => ({ q: this.text.trim(), kind: this.kind })),
             tap(({ q }) => { this.searchError = ''; this.searching = !!q; void this.navigate({ q: q || null, kind: this.kind === 'ALL' ? null : this.kind, ...(`${this.kind} ${q}` === this.address ? {} : { entry: null }) }, true); }),
-            switchMap(({ q, kind }) => q ? from(this.api.search(q, kind)).pipe(map(result => ({ q, items: result.items })), catchError(error => { this.searchError = errorMessage(error); return of({ q: '', items: [] }); })) : of({ q: '', items: [] })),
+            switchMap(({ q, kind }) => q ? from(this.api.search(q, kind)).pipe(map(result => ({ q, items: result.items, byWord: !!result.byWord })), catchError(error => { this.searchError = errorMessage(error); return of({ q: '', items: [], byWord: false }); })) : of({ q: '', items: [], byWord: false })),
             takeUntilDestroyed(this.destroyRef),
-        ).subscribe(({ q, items }) => { this.searching = false; this.searched = q; this.items = items; });
+        ).subscribe(({ q, items, byWord }) => { this.byWord = byWord; this.searching = false; this.searched = q; this.items = items; });
         this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
             const q = params.get('q') || '', kind = this.kinds.find(item => item.value === params.get('kind'))?.value || 'ALL', id = params.get('entry') || '';
             this.address = `${kind} ${q}`;

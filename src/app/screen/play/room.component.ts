@@ -27,6 +27,7 @@ export class RoomComponent extends PageController implements OnInit, OnDestroy {
     private disposed = false;
     private polling = false;
     private receivedAt = 0;
+    private ended = '';
     readonly pending = new PendingOperation<{
         position: number;
         request: SubmitRequest;
@@ -63,7 +64,7 @@ export class RoomComponent extends PageController implements OnInit, OnDestroy {
                 this.pollTimer = setTimeout(() => { if (!this.busy)
                     void this.load();
                 else
-                    this.pollTimer = setTimeout(() => void this.load(), 500); }, 2000);
+                    this.pollTimer = setTimeout(() => void this.load(), 500); }, this.room?.ownSubmission ? 1000 : 2000);
         }
     }
     private apply(room: Room) {
@@ -79,7 +80,9 @@ export class RoomComponent extends PageController implements OnInit, OnDestroy {
             void this.router.navigate(['/play/rooms', this.id, 'result']);
     }
     private tick() { if (this.room)
-        this.seconds = deadlineRemaining(this.room.deadline, this.room.serverTime, this.receivedAt, Date.now()); }
+        this.seconds = deadlineRemaining(this.room.deadline, this.room.serverTime, this.receivedAt, Date.now());
+        // Ask for the next question as soon as this one ends, once, instead of waiting for the next poll.
+        if (this.room?.deadline && !this.seconds && this.room.deadline !== this.ended && !this.busy && !this.polling) { this.ended = this.room.deadline; void this.load(); } }
     toggleReady() { return this.action(async () => this.apply(await this.api.ready(this.id, !this.ready))); }
     saveConfig() { return this.action(async () => { this.apply(await this.api.configure(this.id, this.config!)); this.notice = 'Đã đổi cài đặt. Mọi người cần bấm sẵn sàng lại.'; }); }
     leave() { return this.action(async () => { await this.api.leave(this.id); this.disposed = true; clearTimeout(this.pollTimer); await this.router.navigate(['/play']); }); }

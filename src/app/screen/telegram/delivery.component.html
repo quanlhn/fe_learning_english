@@ -1,5 +1,4 @@
-<a routerLink="/profile/history" class="back-link">Lịch sử</a>
-<app-page-header title="Bài gửi qua Telegram" />
+<app-page-header backLink="/profile/history" backLabel="Về Lịch sử" title="Bài gửi qua Telegram" />
 <app-page-state [loading]="loading" [error]="error" [missing]="missing" exitLink="/profile/history" exitLabel="Về Lịch sử" (retry)="load()" />
 @if (delivery) {
   <section class="surface">

@@ -5,6 +5,8 @@ import { PublishedAudioComponent } from './published-audio.component';
 import { AudioPlayerComponent } from './audio-player.component';
 /** One word of a matching question with the meaning the learner gave it. */
 interface MatchRow { tile: Part; option?: Part; expected?: Part; right: boolean; }
+/** A longer text is a reading passage and gets its own column. */
+export const PASSAGE_LENGTH = 240;
 export function answerValid(question: Question, answer: Answer): boolean {
     switch (question.type) {
         case 'SINGLE_CHOICE': return !!answer.optionId;
@@ -32,8 +34,14 @@ export class QuestionComponent implements OnChanges, OnDestroy {
     /** The result takes the place of the submit button. */
     @Input()
     answered = false;
+    /** The verdict of an answered question; null when it is not graded or not known yet. */
+    @Input()
+    correct: boolean | null = null;
     @Input()
     shortcuts = false;
+    /** The page shows the reading passage itself, beside the question. */
+    @Input()
+    contextOutside = false;
     @Output()
     answerSubmit = new EventEmitter<Answer>();
     @ViewChild('heading')
@@ -46,6 +54,8 @@ export class QuestionComponent implements OnChanges, OnDestroy {
     valid = false;
     selected: Part[] = [];
     available: Part[] = [];
+    /** The tiles are single letters, so the word can be typed. */
+    letterTiles = false;
     matches: MatchRow[] = [];
     /** The word that takes the next meaning. */
     activeTile = '';
@@ -55,17 +65,20 @@ export class QuestionComponent implements OnChanges, OnDestroy {
     recording = false;
     recordingUrl = '';
     listened = false;
+    longContext = false;
     private recorder?: MediaRecorder;
     private stream?: MediaStream;
     private destroyed = false;
     ngOnChanges(changes: SimpleChanges) {
         this.privateAudio = !!this.question.prompt.audioUrl?.startsWith('/api/learning/media/');
+        this.longContext = !this.contextOutside && (this.question.prompt.context?.length || 0) > PASSAGE_LENGTH;
         if (changes['question'] && (changes['question'].previousValue?.questionVersionId !== this.question.questionVersionId || changes['question'].previousValue?.position !== this.question.position)) {
             this.cleanup();
             this.answer = {};
             this.valid = false;
             this.selected = [];
             this.available = [...(this.question.prompt.tiles || [])];
+            this.letterTiles = this.question.type === 'WORD_ASSEMBLY' && this.available.every(tile => [...tile.text.trim()].length === 1);
             this.audioError = false;
             this.listened = false;
             this.matches = this.question.type === 'MATCHING' ? this.question.prompt.tiles.map(tile => ({ tile, right: false })) : [];
@@ -78,15 +91,30 @@ export class QuestionComponent implements OnChanges, OnDestroy {
     onKey(event: KeyboardEvent) {
         if (!this.shortcuts || this.disabled || this.busy || this.retryPending || event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
         const target = event.target instanceof HTMLElement ? event.target : null;
-        if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+        if (target?.closest('input, textarea, select, [contenteditable="true"], app-audio-player')) return;
         const options = this.question.type === 'SINGLE_CHOICE' ? this.question.prompt.options : [];
         const option = /^[1-9]$/.test(event.key) ? options[Number(event.key) - 1] : undefined;
         if (option) { event.preventDefault(); this.choose(option.id); return; }
+        if (this.question.type === 'WORD_ASSEMBLY' || this.question.type === 'SENTENCE_ORDER') { this.tileKey(event, !!target?.closest('button, a, summary')); return; }
         // Enter on another control keeps its own meaning; on an option it checks the current choice.
         if (event.key === 'Enter' && options.length && this.valid && (!target?.closest('button, a, summary') || target.closest('.answer-option.selected'))) {
             event.preventDefault();
             this.submit();
         }
+    }
+    private tileKey(event: KeyboardEvent, onControl: boolean) {
+        const last = this.selected[this.selected.length - 1], key = event.key.toLowerCase();
+        const letter = this.letterTiles ? this.available.find(tile => tile.text.trim().toLowerCase() === key) : undefined;
+        if (letter) this.add(letter);
+        else if (event.key === 'Backspace' && last) this.remove(last);
+        else if (event.key === 'Enter' && this.valid && !onControl) this.submit();
+        else return;
+        event.preventDefault();
+    }
+    /** Enter in a text box checks the answer, except while an input method is still composing a letter. */
+    enter(event: Event) {
+        event.preventDefault();
+        if (!(event as KeyboardEvent).isComposing && !(event as KeyboardEvent).repeat && !this.retryPending && !this.answered) this.submit();
     }
     update() { this.valid = answerValid(this.question, this.answer); }
     choose(id: string) { this.answer.optionId = id; this.update(); }

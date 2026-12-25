@@ -1,6 +1,6 @@
 <app-page-state [loading]="loading" [error]="error" [missing]="missing" [exitLink]="review ? '/review' : '/learn'" [exitLabel]="review ? 'Về Ôn tập' : 'Về danh sách bài'" (retry)="load()" />
 @if (lesson) {
-  <section class="result-head">
+  <section class="surface result-head">
     <h1>{{ lesson.lessonTitle | lessonTitle }}</h1>
     @if (lesson.gradedQuestions) {
       <p class="score"><strong>{{ lesson.correctAnswers }}/{{ lesson.gradedQuestions }}</strong> câu đúng</p>
@@ -27,7 +27,7 @@
   }
 }
 @if (reviewResult) {
-  <section class="result-head">
+  <section class="surface result-head">
     <h1>Kết quả lượt ôn</h1>
     <p class="score"><strong>{{ reviewResult.independentCorrect + reviewResult.assistedCorrect }}/{{ reviewResult.reviewedItems }}</strong> mục nhớ đúng</p>
     @if (reviewResult.assistedCorrect) { <p>Trong đó {{ reviewResult.assistedCorrect }} mục có dùng gợi ý.</p> }

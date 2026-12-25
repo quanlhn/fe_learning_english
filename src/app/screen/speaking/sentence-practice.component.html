@@ -1,0 +1,37 @@
+<app-page-state [loading]="loading" [error]="error" [missing]="missing" exitLink="/speaking" exitLabel="Về Nghe nói" [retryable]="!sentences.length" (retry)="load()" />
+@if (sentences.length && limits) {
+  <div class="practice speaking-practice">
+    <section class="practice-side" aria-label="Bài đang luyện">
+      <div class="practice-side-inner">
+        <div class="practice-head">
+          <a class="back-button" routerLink="/speaking" [queryParams]="library ? null : { tab: 'mine' }" aria-label="Về Nghe nói"><app-back-icon /></a>
+          <div>
+            <h1 class="practice-title">{{ library ? (title | lessonTitle) : title }}</h1>
+            <p class="muted">{{ level ? level + ', đã' : 'Đã' }} luyện {{ practised }}/{{ sentences.length }} câu</p>
+          </div>
+        </div>
+        <app-sentence-steps [sentences]="sentences" [current]="current" [hideText]="dictation" [row]="dictation" (pick)="go($event)" />
+      </div>
+    </section>
+    <div class="practice-main">
+      <div class="segments" role="group" aria-label="Cách luyện">
+        <button type="button" [attr.aria-pressed]="!dictation" (click)="switchMode(false)">Nói theo</button>
+        <button type="button" [attr.aria-pressed]="dictation" (click)="switchMode(true)">Nghe chép</button>
+      </div>
+      <app-voice-practice [sentence]="sentences[current]" [limits]="limits" [label]="'Câu ' + (current + 1) + ' trên ' + sentences.length" [dictation]="dictation" [rate]="rate" [silentReason]="silentReason" [hasNext]="current < sentences.length - 1" (practised)="shadowed($event)" (step)="go(current + $event)" />
+      @if (notice) { <p class="field-error" role="status">{{ notice }}</p> }
+    </div>
+  </div>
+  @if (library) { <p class="muted speaking-foot">Nguồn âm thanh: {{ credit }}</p> }
+  @else {
+    <div class="actions speaking-foot">
+      <a class="btn btn-quiet" routerLink="/speaking/new" [queryParams]="{ copy: id }">Tạo bản sao để sửa</a>
+      <button type="button" class="btn btn-link text-danger" (click)="deleting = true">Xóa bài này</button>
+    </div>
+    @if (deleting) {
+      <div class="alert alert-warning" role="alert">Xóa bài này cùng tiến độ? Bản thu đã lưu vẫn nghe được đến khi hết hạn.
+        <div class="actions"><button type="button" class="btn btn-danger" [disabled]="busy" (click)="remove()">Xóa</button><button type="button" class="btn btn-link" [disabled]="busy" (click)="deleting = false">Giữ lại</button></div>
+      </div>
+    }
+  }
+}

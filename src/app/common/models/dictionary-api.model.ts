@@ -10,7 +10,7 @@ export interface DictionaryItem {
     meaning: string | null;
     definition: string | null;
 }
-export interface DictionarySearch { query: string; items: DictionaryItem[]; }
+export interface DictionarySearch { query: string; items: DictionaryItem[]; byWord?: boolean; }
 export interface DictionarySense {
     id: string;
     type: string;

@@ -4,7 +4,7 @@ import { LearningManagement } from '../../../data/management/learning-management
 
 @Component({ selector: 'app-published-audio', standalone: true, imports: [AudioPlayerComponent], template: `
 @if (loading) { <p role="status">Đang tải bài nghe…</p> }
-@if (url) { <app-audio-player [src]="url" label="bài nghe" (failed)="error = true" /> }
+@if (url) { <app-audio-player [src]="url" label="bài nghe" [rememberRate]="true" (failed)="error = true" /> }
 @if (error) { <p class="field-error" role="alert">Không tải được bài nghe. Đáp án bạn đang chọn vẫn được giữ. <button type="button" class="btn btn-outline-primary" (click)="load()">Tải lại bài nghe</button></p> }
 ` })
 export class PublishedAudioComponent implements OnChanges, OnDestroy {

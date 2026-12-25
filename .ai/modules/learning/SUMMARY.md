@@ -1,5 +1,7 @@
 # Learning catalog and attempts
 
+2026-12-24 UI-REDESIGN-005: Vocabulary goes group, topic, lessons (`group` in the URL); LessonFilterComponent holds kind, topic and level for all skills. Lesson page and practice are one card each; a passage over PASSAGE_LENGTH scrolls beside the question. `RecentActivityService.listParams` decides where back leads. `PracticeComponent.canLeave` asks only for an unsaved recording. [Result](../../tasks/UI-REDESIGN-005/RESULT.md).
+
 2026-12-24 VOCABULARY-DICTIONARY-004: the Vocabulary tab is VocabularyBrowserComponent (kind, topic, category, optional level, text; all in the URL). Question type MATCHING in question.component; flashcards on vocabulary lesson pages. [Result](../../tasks/VOCABULARY-DICTIONARY-004/RESULT.md).
 
 2026-12-23 LEARNING-MODULE-002: Learn page by topic, lesson theory, listening speed controls and notes, recommendations with a reason. [Result](../../tasks/LEARNING-MODULE-002/RESULT.md).

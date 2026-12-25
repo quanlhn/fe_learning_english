@@ -1,5 +1,6 @@
-import { Component, Input } from '@angular/core';
-import { SpeechAssessment } from '../../../common/models/shadowing.model';
+import { Component, Input, OnChanges } from '@angular/core';
+import { pronunciationTips } from '../../../core/speech/pronunciation-tips';
+import { SpeechAssessment, SpeechWord } from '../../../common/models/shadowing.model';
 import { UI } from './shared-ui';
 
 @Component({ selector: 'app-pronunciation-feedback', standalone: true, imports: [...UI], template: `
@@ -16,14 +17,20 @@ import { UI } from './shared-ui';
             <div><strong>{{ scores.completeness | number:'1.0-1' }}</strong><br>Đọc đủ</div>
             @if (scores.prosody !== null) { <div><strong>{{ scores.prosody | number:'1.0-1' }}</strong><br>Nhịp và ngữ điệu</div> }
         </div>
-        <p>Hệ thống nghe được: {{ scores.recognizedText }}</p>
-        <div class="d-flex flex-wrap gap-2">@for (word of scores.words; track $index) {
+        <p>Hệ thống nghe được: <span lang="en">{{ scores.recognizedText }}</span></p>
+        <div class="d-flex flex-wrap gap-2">@for (word of words; track $index) {
             <details class="surface p-2" [class.border-danger]="word.errorType !== 'None'">
                 <summary>{{ word.word }}: {{ word.accuracy === null ? 'Chưa có điểm' : (word.accuracy | number:'1.0-0') }}</summary>
                 <p>{{ word.errorType === 'Omission' ? 'Thiếu từ' : word.errorType === 'Insertion' ? 'Thừa từ' : word.errorType === 'Mispronunciation' ? 'Cần luyện thêm cách phát âm' : word.errorType === 'None' ? 'Phát âm rõ' : 'Cần chú ý nhịp và ngắt nghỉ' }}</p>
-                @for (phoneme of word.phonemes; track $index) { <span class="me-2">/{{ phoneme.phoneme }}/ {{ phoneme.accuracy | number:'1.0-0' }}</span> }
+                <p>@for (phoneme of word.phonemes; track $index) { <span class="me-2">/{{ phoneme.phoneme }}/ {{ phoneme.accuracy | number:'1.0-0' }}</span> }</p>
+                @for (tip of word.tips; track $index) { <p><strong>/{{ tip.sound }}/</strong> {{ tip.text }}</p> }
+                <a routerLink="/dictionary" [queryParams]="{ q: word.word }">Xem phiên âm và trọng âm</a>
             </details>
         }</div>
     }
 }` })
-export class PronunciationFeedbackComponent { @Input() assessment: SpeechAssessment | null = null; }
+export class PronunciationFeedbackComponent implements OnChanges {
+    @Input() assessment: SpeechAssessment | null = null;
+    words: (SpeechWord & { tips: ReturnType<typeof pronunciationTips> })[] = [];
+    ngOnChanges() { this.words = (this.assessment?.scores?.words || []).map(word => ({ ...word, tips: pronunciationTips(word) })); }
+}

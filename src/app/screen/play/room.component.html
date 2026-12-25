@@ -50,7 +50,7 @@
     </div>
     <app-question [question]="room.currentQuestion" [disabled]="!!room.ownSubmission || seconds <= 0 || pending.pending" [busy]="busy" [answered]="!!room.ownSubmission" [shortcuts]="true" (answerSubmit)="submit($event)">
       <div questionResult>
-        @if (room.ownSubmission) { <p class="saved-note" role="status">Đã gửi đáp án. Bạn xem đúng sai khi trận kết thúc.</p> }
+        @if (room.ownSubmission) { <p class="saved-note" role="status">Đã gửi đáp án. {{ room.answeredPlayers ?? 1 }}/{{ room.players.length }} người đã trả lời. Bạn xem đúng sai khi trận kết thúc.</p> }
         @else if (seconds <= 0) { <p class="muted" role="status">Hết giờ. Đang chuyển sang câu tiếp theo…</p> }
       </div>
     </app-question>

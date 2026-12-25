@@ -19,11 +19,28 @@ export class LessonComponent extends PageController implements OnInit {
     lesson?: Lesson;
     guide?: LessonTheory;
     cards = false;
+    /** Examples or common mistakes take a second column beside the rules. */
+    split = false;
+    notes = false;
+    hasBody = false;
+    back = this.recent.catalogParams;
     readonly pending = new PendingOperation<string>();
     private id = this.route.snapshot.paramMap.get('lessonId')!;
     constructor(private router: Router, private api: LearningManagement) { super(); }
     ngOnInit() { void this.load(); }
-    load() { return this.loadTask(async () => { [this.lesson, this.guide] = await Promise.all([this.api.lesson(this.id), this.api.theory(this.id)]); this.pageTitle.set(lessonTitle(this.lesson.title)); }); }
+    load() {
+        return this.loadTask(async () => {
+            const [lesson, guide] = await Promise.all([this.api.lesson(this.id), this.api.theory(this.id)]);
+            const theory = guide.theory;
+            this.split = !!theory && !!(theory.points.length || theory.words.length) && !!(theory.examples.length || theory.pitfalls.length);
+            this.notes = lesson.area === 'LISTENING' && !!lesson.latestAttemptId;
+            this.hasBody = !!theory || !!lesson.example || this.notes || !!guide.sources?.length;
+            this.back = this.recent.listParams(lesson.area, lesson.level);
+            this.guide = guide;
+            this.lesson = lesson;
+            this.pageTitle.set(lessonTitle(lesson.title));
+        });
+    }
     start() { return this.action(async () => { const attempt = await this.api.start(this.id, this.pending.obtain(() => crypto.randomUUID())); this.pending.clear(); await this.router.navigate(['/learn/attempts', attempt.id]); }, error => this.pending.reject(error)); }
     resume() { return this.action(async () => { const attempt = await this.api.continueLesson(this.id); await this.router.navigate(['/learn/attempts', attempt.id, ...(attempt.progress.status === 'COMPLETED' ? ['result'] : [])]); }); }
 }

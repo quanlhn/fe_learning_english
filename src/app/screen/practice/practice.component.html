@@ -1,36 +1,50 @@
-<div class="practice" [class.with-notes]="notes">
-  <div class="practice-bar">
-    <a [routerLink]="review ? '/review' : '/learn'" [queryParams]="review ? null : recent.catalogParams" class="btn btn-quiet" title="Các câu đã kiểm tra được lưu lại">Thoát {{ review ? 'lượt ôn' : 'bài' }}</a>
-    <app-progress [value]="answered" [max]="total" label="Số câu đã làm" />
-    <span class="practice-count">{{ answered }}/{{ total }} câu</span>
-  </div>
-  <h1 class="practice-title">{{ title || (review ? 'Lượt ôn' : 'Bài học') }}</h1>
-  <app-page-state [loading]="loading && !question" [error]="question && !shadowing ? '' : error" [retryable]="!pending.pending" [missing]="missing" [exitLink]="review ? '/review' : '/learn'" [exitLabel]="review ? 'Về Ôn tập' : 'Về danh sách bài'" (retry)="load()" />
-  @if (theory && question) { <details class="theory-reminder"><summary>Xem lại kiến thức</summary><div class="surface"><app-theory [theory]="theory" /></div></details> }
-  @if (question) {
-    <div class="practice-columns"><div>
-    @if (shadowing) {
-      <app-shadowing-activity [attemptId]="id" [position]="question.position" [disabled]="!!response || busy" [retryPending]="pending.pending" (answerSubmit)="submit($event)" />
-      @if (response) { <div class="surface mt-3"><ng-container *ngTemplateOutlet="result" /></div> }
-    } @else {
-      <app-question [question]="question" [feedback]="feedback" [disabled]="!!response" [answered]="!!response" [busy]="busy" [retryPending]="pending.pending" [shortcuts]="true" (answerSubmit)="submit($event)">
-        @if (review && hintAvailable && !response && !hintUsed) { <button type="button" class="btn btn-outline-primary" [disabled]="busy || pending.pending" (click)="requestHint()">Xem gợi ý</button> }
-        <div questionResult>
-          @if (hint) { <p class="hint" role="status"><strong>Gợi ý:</strong> {{ hint }}</p> }
-          @if (response) { <ng-container *ngTemplateOutlet="result" /> }
-          <!-- Next to the button that retries, not at the top where a long passage hides it. -->
-          @if (error) { <p class="field-error mt-3" role="alert">{{ error }}{{ pending.pending ? ' Đáp án của bạn vẫn được giữ.' : '' }}</p> }
+<app-page-state [loading]="loading && !question" [error]="question && !shadowing ? '' : error" [retryable]="!pending.pending" [missing]="missing" [exitLink]="review ? '/review' : '/learn'" [exitLabel]="review ? 'Về Ôn tập' : 'Về danh sách bài'" (retry)="load()" />
+@if (question) {
+  <div class="practice" [class.has-passage]="passage" [class.has-notes]="notes">
+    <section class="practice-side" aria-label="Bài đang làm">
+      <div class="practice-side-inner">
+        <div class="practice-top">
+          <div class="practice-head">
+            <a class="back-button" [routerLink]="review ? '/review' : '/learn'" [queryParams]="review ? null : back" [attr.aria-label]="review ? 'Thoát lượt ôn' : 'Thoát bài'" title="Các câu đã kiểm tra được lưu lại"><app-back-icon /></a>
+            <div>
+              <h1 class="practice-title">{{ title }}</h1>
+              @if (area) { <p class="muted">{{ area | learnerLabel }} {{ level }}</p> }
+            </div>
+          </div>
+          <app-step-progress [steps]="steps" />
+          <p class="practice-count"><span>{{ answered }}/{{ total }} câu</span>@if (right || wrong) { <span class="muted">Đúng {{ right }}, sai {{ wrong }}</span> }</p>
         </div>
-      </app-question>
-    }
+        @if (theory || passage) {
+          <div #reference id="practice-reference" class="practice-reference" [class.expanded]="expanded" [attr.tabindex]="passage ? 0 : null" [attr.role]="passage ? 'region' : null" [attr.aria-label]="passage ? 'Bài đọc' : null">
+            @if (theory) { <details class="theory-reminder" [open]="theoryOpen"><summary>Xem lại kiến thức</summary><app-theory [theory]="theory" /></details> }
+            @if (passage) { <p class="question-context" lang="en">{{ passage }}</p> }
+          </div>
+        }
+        @if (passage) { <button type="button" class="btn btn-link passage-toggle" [attr.aria-expanded]="expanded" aria-controls="practice-reference" (click)="expanded = !expanded">{{ expanded ? 'Thu gọn bài đọc' : 'Mở rộng bài đọc' }}</button> }
+      </div>
+    </section>
+    <div #main class="practice-main">
+      @if (shadowing) {
+        <app-shadowing-activity [attemptId]="id" [position]="question.position" [disabled]="!!response || busy" [retryPending]="pending.pending" (answerSubmit)="submit($event)" />
+        @if (response) { <div class="mt-3"><ng-container *ngTemplateOutlet="result" /></div> }
+      } @else {
+        <app-question [question]="question" [contextOutside]="!!passage" [feedback]="feedback" [correct]="response ? response.correct : null" [disabled]="!!response" [answered]="!!response" [busy]="busy" [retryPending]="pending.pending" [shortcuts]="true" (answerSubmit)="submit($event)">
+          @if (review && hintAvailable && !response && !hintUsed) { <button type="button" class="btn btn-outline-primary" [disabled]="busy || pending.pending" (click)="requestHint()">Xem gợi ý</button> }
+          <div questionResult>
+            @if (hint) { <p class="hint" role="status"><strong>Gợi ý:</strong> {{ hint }}</p> }
+            @if (response) { <ng-container *ngTemplateOutlet="result" /> }
+            <!-- Next to the button that retries, not at the top where a long passage hides it. -->
+            @if (error) { <p class="field-error mt-3" role="alert">{{ error }}{{ pending.pending ? ' Đáp án của bạn vẫn được giữ.' : '' }}</p> }
+          </div>
+        </app-question>
+      }
     </div>
-    @if (notes) { <app-lesson-note [lessonId]="lessonId" /> }
-    </div>
-  }
-</div>
+    @if (notes) { <div class="practice-notes"><app-lesson-note [lessonId]="lessonId" /></div> }
+  </div>
+}
 <ng-template #result>
   @if (response) {
-    <app-feedback [answer]="response.answer" [correct]="response.correct" [feedback]="feedback" [prompt]="question?.prompt || null" [nextDueAt]="nextDueAt" [compact]="question?.type === 'SINGLE_CHOICE'" [live]="true" />
+    <app-feedback [answer]="response.answer" [correct]="response.correct" [feedback]="feedback" [prompt]="question?.prompt || null" [nextDueAt]="nextDueAt" [compact]="question?.type === 'SINGLE_CHOICE' || question?.type === 'MATCHING'" [live]="true" />
     @if (evidenceWrong) { <p class="field-error">Câu bạn chọn làm bằng chứng chưa đúng.</p> }
     @if (segmentWrong) { <p class="field-error">Phần bạn chọn để sửa chưa đúng.</p> }
     <button #nextButton type="button" class="btn btn-primary next-button" [disabled]="busy || loading" (click)="next()">{{ loading ? 'Đang mở…' : complete ? 'Xem kết quả' : 'Câu tiếp theo' }}</button>

@@ -1,5 +1,7 @@
 # Shared learner UI / styling
 
+2026-12-24 UI-REDESIGN-005: UI adds BackIcon, TopicMark and StepProgress (numbered cells with a sign), plus GroupIcon keyed by vocabulary group; `PageController.loadTask` lets only the newest run change `loading`, `error` and `missing`, and `dropLoad()` abandons it; PageHeader takes `backLink`, `backParams`, `backLabel` (specs need `provideRouter`). AudioPlayer has a speed panel (0.5 to 2, step 0.05), 5-second jumps and arrow keys; only `rememberRate` players store the speed. [Result](../../tasks/UI-REDESIGN-005/RESULT.md).
+
 2026-12-01 SHADOWING-001 adds component-scoped AudioRecorder, segmented player, private recording list and pronunciation feedback. The old QuestionComponent still handles legacy local-only recordings; imported shadowing activities use the dedicated component in Practice. [Module](../shadowing/SUMMARY.md).
 
 Verified 2026-11-27, TASK-20261127-FIVE-FLOWS; approved working-tree implementation, base 8b6a5a58d7fbc0afef87e25f32ff306b454188c9.

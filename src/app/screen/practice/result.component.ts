@@ -40,7 +40,9 @@ export class ResultComponent extends PageController implements OnInit {
         try {
             const done = await this.learning.lesson(lessonId);
             const topic = await this.learning.catalog(done.area, done.level, done.topicKey);
-            this.nextLesson = topic.items.find(item => item.status === 'NOT_STARTED');
+            const fresh = (items: Lesson[]) => items.find(item => item.status === 'NOT_STARTED');
+            // The topic is finished: go on with another one of the same skill and level.
+            this.nextLesson = fresh(topic.items) || fresh((await this.learning.catalog(done.area, done.level)).items);
         } catch { this.nextLesson = undefined; }
     }
 }

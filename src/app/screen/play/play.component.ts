@@ -7,11 +7,12 @@ import { LearnerSession } from '../../core/auth/learner-session.service';
 import { UI } from '../../lib/components/learner/shared-ui';
 import { PageController } from '../../lib/components/learner/page-controller';
 import { MatchConfigComponent } from '../../lib/components/learner/match-config.component';
+const NAME_KEY = 'learning-english.player-name';
 @Component({ standalone: true, imports: [...UI, MatchConfigComponent], templateUrl: './play.component.html' })
 export class PlayComponent extends PageController {
     private readonly session = inject(LearnerSession);
     config: MatchConfig = { area: 'VOCABULARY', level: this.session.account?.defaultLevel || 'B1', questionCount: 5, secondsPerQuestion: 20, maxPlayers: 4 };
-    displayName = '';
+    displayName = this.savedName();
     code = '';
     nameError = '';
     codeError = '';
@@ -30,11 +31,12 @@ export class PlayComponent extends PageController {
     /** The room shows the code in groups of four, so accept spaces and dashes. */
     setCode(value: string) { this.code = value.replace(/[\s-]/g, '').toUpperCase(); this.codeValid = /^[A-F0-9]{16}$/.test(this.code); this.codeError = ''; }
     private named() {
-        if (this.displayName.trim()) return true;
+        if (this.displayName.trim()) { try { localStorage.setItem(NAME_KEY, this.displayName.trim()); } catch { /* Storage can be disabled. */ } return true; }
         this.nameError = 'Hãy nhập tên để bạn bè nhận ra bạn.';
         this.nameInput?.nativeElement.focus();
         return false;
     }
+    private savedName() { try { return localStorage.getItem(NAME_KEY) || ''; } catch { return ''; } }
     create() { if (!this.named()) return Promise.resolve(); return this.action(async () => { const p = this.pending.obtain(() => ({ requestId: crypto.randomUUID(), displayName: this.displayName.trim(), config: this.config })); const room = await this.api.create(p.requestId, p.displayName, p.config); this.pending.clear(); await this.router.navigate(['/play/rooms', room.id]); }, error => this.pending.reject(error)); }
     join() {
         if (!this.named()) return Promise.resolve();

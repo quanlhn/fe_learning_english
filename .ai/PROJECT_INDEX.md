@@ -1,5 +1,7 @@
 # Project index
 
+2026-12-25 SPEAKING-006: `/speaking` area, `core/speech`, read-aloud buttons; six menu items. No new dependencies. [Result](tasks/SPEAKING-006/RESULT.md).
+
 2026-12-03 AUTH-API-LAYERS-001: controller → management → API service → ApiClient → HttpCore across learner/admin/shadowing. Current AuthManagement establishes persistent token/account/expiry; F5 restores valid sessions, logout/401/expiry clears storage. Full 116-test suite, TypeScript and production build passed; see [result](tasks/AUTH-API-LAYERS-001/RESULT.md).
 
 2026-12-01 ADMIN-AUTHORING-001 adds role-aware login/AdminGuard/menu and guided /admin question/review/lesson/account screens. 15 templates, dictionary lookup/autofill, private audio and incomplete drafts; no dependencies. Full 105 Chrome tests and production build passed. Previous shadowing work preserved. [Module](modules/admin-authoring/SUMMARY.md), [result](tasks/ADMIN-AUTHORING-001/RESULT.md).

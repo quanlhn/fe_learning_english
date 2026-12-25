@@ -40,6 +40,14 @@ export function errorMessage(error: unknown): string {
             RECORDING_EXPIRED: 'Bản thu đã hết hạn lưu hoặc đã được xóa.',
             SHADOWING_NOT_FOUND: 'Không tìm thấy bài luyện hoặc bản thu của bạn.',
             SHADOWING_QUOTA: 'Bạn đã đạt giới hạn lưu hoặc chấm bản thu hôm nay. Hãy tiếp tục vào ngày mai.',
+            SHADOWING_STORAGE_FULL: 'Bản thu đã lưu của bạn đầy chỗ. Hãy xóa bớt trong Bản thu của tôi rồi lưu lại. Bản thu này vẫn còn trên máy.',
+            SHADOWING_STORAGE_TOTAL: 'Máy chủ tạm hết chỗ lưu bản thu. Bản thu này vẫn còn trên máy, bạn nghe lại và so sánh được.',
+            CONSENT_REQUIRED: 'Cần bạn đồng ý trước khi gửi bản thu đi chấm.',
+            CONSENT_OUTDATED: 'Thông báo gửi bản thu vừa thay đổi. Hãy tải lại trang rồi đọc lại.',
+            INVALID_LISTENING_SET: 'Bài nghe cần có tên, từ 1 đến 40 câu, mỗi câu tối đa 400 ký tự và cả bài tối đa 3000 ký tự.',
+            LISTENING_SET_LIMIT: 'Bạn đã có 50 bài nghe. Hãy xóa bớt một bài trước khi tạo bài mới.',
+            LISTENING_SET_DELETED: 'Bài nghe này đã bị xóa.',
+            LISTENING_SET_QUOTA: 'Hôm nay bạn đã tạo quá nhiều bài nghe. Hãy quay lại vào ngày mai.',
             TELEGRAM_UNAVAILABLE: 'Tính năng Telegram hiện chưa được bật.', LEVEL_NOT_CONFIGURED: 'Hãy chọn cấp độ trước khi bắt đầu.',
         };
         const known = messages[error.problem.code || ''];
@@ -65,6 +73,12 @@ export async function optionalResource<T>(request: Promise<T>): Promise<T | null
         throw e;
     }
 }
+export const ANSWER_LIMIT = 20_000, UPLOAD_LIMIT = 120_000;
+/** A server that accepts a request and never answers counts as a lost connection, so the learner can send again. */
+function answered<T>(request: Promise<T>, limit: number): Promise<T> {
+    let timer: ReturnType<typeof setTimeout>;
+    return Promise.race([request, new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new ApiFailure(0, {})), limit); })]).finally(() => clearTimeout(timer));
+}
 @Injectable({ providedIn: 'root' })
 export class ApiClient {
     constructor(private http: HttpCore, private config: AppConfig) { }
@@ -74,7 +88,7 @@ export class ApiClient {
             if (value !== undefined && value !== '')
                 params = params.set(key, String(value));
         try {
-            return await this.http.request<T>(method, this.config.getDomain() + path, body, params);
+            return await answered(this.http.request<T>(method, this.config.getDomain() + path, body, params), body instanceof FormData ? UPLOAD_LIMIT : ANSWER_LIMIT);
         }
         catch (e) {
             if (e instanceof HttpErrorResponse)

@@ -13,7 +13,7 @@ export class BaseLayoutComponent {
     menu: MenuItemType[] = [];
     @ViewChild('main')
     main?: ElementRef<HTMLElement>;
-    /** Practice and matches hide the site navigation so only the question remains. */
+    /** The first level choice leads nowhere else yet, and a wrong tap during a timed match costs a question: both hide the site navigation. */
     focus = false;
     private path = '';
     constructor() {

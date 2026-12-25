@@ -1,0 +1,49 @@
+<app-page-header title="Tạo bài nghe" backLink="/speaking" [backParams]="{ tab: 'mine' }" backLabel="Bài nghe của tôi" />
+<app-page-state [loading]="loading" [error]="error" [retryable]="false" />
+<form class="surface editor" (ngSubmit)="save(true)">
+  <app-field label="Tên bài" inputId="set-title">
+    <input id="set-title" name="title" class="form-control" [maxlength]="limits.title" autocomplete="off" required [(ngModel)]="title" />
+  </app-field>
+  <div class="field">
+    <div class="label-line"><label for="set-text">Văn bản tiếng Anh</label><span class="muted" [class.over]="characters > limits.characters">{{ characters }}/{{ limits.characters }} ký tự</span></div>
+    <textarea id="set-text" name="text" class="form-control" rows="7" lang="en" aria-describedby="set-problem" [(ngModel)]="text" (ngModelChange)="split()"></textarea>
+  </div>
+  <div id="set-problem" aria-live="polite">
+    @if (problem) { <p class="field-error">{{ problem }}</p> }
+    @if (sentences.length) { <p class="cut-line">Tách thành {{ sentences.length }} câu. <button type="button" class="btn btn-quiet" [attr.aria-expanded]="editing" (click)="editing = !editing">{{ editing ? 'Ẩn cách tách' : 'Xem và sửa cách tách' }}</button></p> }
+  </div>
+  @if (editing) {
+    <app-field label="Mỗi dòng là một câu" inputId="set-lines" hint="Xuống dòng để cắt câu, xóa chỗ xuống dòng để gộp câu. Sửa ô văn bản ở trên thì câu được tách lại từ đầu.">
+      <textarea id="set-lines" name="lines" class="form-control" rows="9" lang="en" [(ngModel)]="lines" (ngModelChange)="recut()"></textarea>
+    </app-field>
+  }
+  <div class="editor-voice">
+    <div class="field">
+      @if (voices.length) {
+        <label for="set-voice">Giọng đọc</label>
+        <div class="voice-line">
+          <select id="set-voice" name="voice" class="form-select" [(ngModel)]="voice" (ngModelChange)="player.stop()">
+            @for (item of voices; track item.voiceURI) { <option [ngValue]="item">{{ item.name }}{{ item.localService ? '' : ' (qua mạng)' }}</option> }
+          </select>
+          <button type="button" class="btn btn-outline-primary" (click)="preview()">{{ player.playing ? 'Dừng' : 'Nghe thử' }}</button>
+        </div>
+        <small class="muted">{{ voice?.localService ? 'Giọng có sẵn trên máy này, văn bản không gửi đi đâu để đọc.' : 'Trình duyệt gửi văn bản tới dịch vụ giọng đọc của nhà cung cấp trình duyệt.' }}</small>
+      } @else if (voicesReady) {
+        <span class="field-label">Giọng đọc</span>
+        <p class="no-voice">Trình duyệt này chưa có giọng đọc tiếng Anh. Bạn vẫn lưu được bài. Để nghe, hãy thêm giọng tiếng Anh trong phần cài đặt giọng nói của máy, hoặc mở bài bằng trình duyệt khác.</p>
+      } @else { <p class="muted">Đang tìm giọng đọc trên máy…</p> }
+    </div>
+    <div class="field">
+      <span class="field-label" id="set-rate">Tốc độ đọc</span>
+      <div class="segments" role="group" aria-labelledby="set-rate">
+        @for (item of rates; track item.value) { <button type="button" [attr.aria-pressed]="rate === item.value" (click)="rate = item.value">{{ item.label }}</button> }
+      </div>
+    </div>
+  </div>
+  <div class="actions">
+    <button type="submit" class="btn btn-primary" [disabled]="busy || !title.trim() || !sentences.length || !!problem">{{ busy ? 'Đang lưu…' : 'Lưu và luyện ngay' }}</button>
+    <button type="button" class="btn btn-outline-primary" [disabled]="busy || !title.trim() || !sentences.length || !!problem" (click)="save(false)">Chỉ lưu</button>
+  </div>
+  <p class="muted">Văn bản được lưu trong tài khoản của bạn trên máy chủ này. Đừng dán thông tin riêng tư mà bạn không muốn lưu.</p>
+</form>
+<app-speech-consent #consent />

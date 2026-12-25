@@ -40,7 +40,7 @@
           <span class="skill-progress">
             @if (skill.lessons) {
               <span>{{ skill.level }}: xong {{ skill.completed }}/{{ skill.lessons }} bài</span>
-              <app-progress [value]="skill.completed" [max]="skill.lessons" [label]="'Bài đã xong, ' + skill.label" />
+              @if (skill.completed) { <app-progress [value]="skill.completed" [max]="skill.lessons" [label]="'Bài đã xong, ' + skill.label" /> }
             } @else if (skill.alternative) { <span class="muted">{{ skill.level }} chưa có bài, xem {{ skill.alternative }}</span> }
             @else { <span class="muted">Chưa có bài</span> }
           </span>

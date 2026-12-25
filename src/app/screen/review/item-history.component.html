@@ -1,5 +1,4 @@
-<a routerLink="/review" class="back-link">Ôn tập</a>
-<app-page-header title="Các lần làm" subtitle="Mọi lần bạn gặp kiến thức này trong bài học, lượt ôn, trận đấu và Telegram." />
+<app-page-header backLink="/review" backLabel="Về Ôn tập" title="Các lần làm" subtitle="Mọi lần bạn gặp kiến thức này trong bài học, lượt ôn, trận đấu và Telegram." />
 <app-page-state [loading]="loading && !history" [error]="error" [missing]="missing" exitLink="/review" exitLabel="Về Ôn tập" (retry)="load(history?.page || 0)" />
 @if (history) {
   <div class="answer-list">

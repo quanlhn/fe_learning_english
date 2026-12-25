@@ -1,6 +1,6 @@
 .learner-topbar { position: fixed; inset: 0 0 auto; height: 64px; z-index: 1000; display: flex; align-items: center; gap: 40px; padding: 0 max(24px, calc((100vw - 1120px) / 2 + 24px)); background: #fff; border-bottom: 1px solid var(--line); }
 .main-nav { display: flex; align-self: stretch; gap: 4px; }
-.main-nav a { display: flex; align-items: center; padding: 0 16px; color: var(--muted); text-decoration: none; border-block: 3px solid transparent; }
+.main-nav a { white-space: nowrap; display: flex; align-items: center; padding: 0 16px; color: var(--muted); text-decoration: none; border-block: 3px solid transparent; }
 .main-nav a:hover { color: var(--ink); }
 .main-nav a.active { color: var(--brand); font-weight: 600; border-bottom-color: var(--brand); }
 .main-nav a:focus-visible { outline-offset: -4px; }
@@ -22,6 +22,11 @@ img { display: block; border-radius: 50%; }
 .account-panel a:focus-visible, .logout-button:focus-visible { outline-offset: -3px; }
 .panel-label { padding: 8px 8px 4px; font-size: 14px; color: var(--muted); }
 
+@media (min-width: 761px) and (max-width: 900px) {
+  .learner-topbar { gap: 16px; }
+  .main-nav { gap: 0; }
+  .main-nav a { padding: 0 8px; }
+}
 @media (max-width: 760px) {
   .learner-topbar { height: 56px; padding: 0 16px; }
   .main-nav { display: none; }

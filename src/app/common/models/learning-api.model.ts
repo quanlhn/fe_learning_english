@@ -347,6 +347,8 @@ export interface Room {
     deadline: string | null;
     currentQuestion: Question | null;
     ownSubmission: Receipt | null;
+    /** How many players answered the current question. */
+    answeredPlayers?: number | null;
 }
 export interface LeaderboardRow {
     rank: number;

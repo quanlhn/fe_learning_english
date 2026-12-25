@@ -1,45 +1,15 @@
 <section class="question-card">
-    <h2>Nghe mẫu rồi nói theo</h2>
-    <app-page-state [loading]="loading" [error]="error" [retryable]="!exercise" (retry)="load()" />
-    @if (notice) { <p class="alert alert-success" role="status">{{ notice }}</p> }
-    @if (exercise && segment && !loading) {
-        <p>Đeo tai nghe để micro không thu cả tiếng mẫu. Mỗi bản thu tối đa {{ exercise.maxDurationSeconds }} giây.</p>
-        <div class="segments mb-3" aria-label="Đoạn luyện">@for (item of exercise.segments; track item.id) {
-            <button type="button" class="btn btn-outline-primary" [class.segment-active]="segment.id === item.id" [attr.aria-pressed]="segment.id === item.id" [disabled]="busy || starting || recorder.recording || recorder.processing || (!!pending && !saved)" (click)="select(item)">Đoạn {{ item.position }}</button>
-        }</div>
-        @if (showText) { <p class="segment-text" lang="en">{{ segment.text }}</p> }
-        @if (segment.focusNote) { <p class="muted">Chú ý: {{ segment.focusNote }}</p> }
-        <fieldset [disabled]="disabled || busy || starting || recorder.recording || recorder.processing || (!!pending && !saved)">
-            <div class="d-flex flex-wrap gap-3 mb-3">
-                <label>Chế độ <select class="form-select" [(ngModel)]="mode"><option value="LISTEN_REPEAT">Nghe rồi nhắc lại</option><option value="SHADOWING">Nói bám theo mẫu</option></select></label>
-                <label>Tốc độ <select class="form-select" [(ngModel)]="rate"><option [ngValue]="0.75">0.75×</option><option [ngValue]="0.9">0.9×</option><option [ngValue]="1">1×</option></select></label>
-                <label><input type="checkbox" [(ngModel)]="showText"> Hiện lời đọc</label><label><input type="checkbox" [(ngModel)]="repeat"> Lặp đoạn khi nghe</label>
-            </div>
-        </fieldset>
-        <audio #sample [src]="modelUrl" preload="auto" (timeupdate)="timeUpdate()" (ended)="stop()" (error)="error = 'Không tải được âm thanh mẫu. Hãy tải lại bài.'"></audio>
-        <div class="actions mb-3">
-            <button type="button" class="btn btn-outline-primary" [disabled]="starting || recorder.recording || recorder.processing || (!!pending && !saved)" (click)="playAll()">Nghe toàn bài</button>
-            <button type="button" class="btn btn-outline-primary" [disabled]="starting || recorder.recording || recorder.processing" (click)="play()">Nghe đoạn mẫu</button>
-            <button type="button" class="btn btn-primary" [disabled]="disabled || busy || starting || recorder.recording || recorder.processing || (!!pending && !saved)" (click)="record()">{{ starting ? 'Chuẩn bị thu…' : recordingUrl ? 'Thu lại' : 'Ghi âm' }}</button>
-            @if (starting) { <button type="button" class="btn btn-link" (click)="cancelStart()">Hủy mở mic</button> }
-            <button type="button" class="btn btn-outline-danger" [disabled]="!recorder.recording" (click)="stop()">Dừng thu</button>
-        </div>
-        @if (countdown) { <p class="segment-text" role="status">Bắt đầu sau {{ countdown }}…</p> }
-        @if (recorder.recording) { <p role="status">Đang thu, {{ recorder.elapsed | number:'1.0-0' }} giây</p><meter class="mic-meter" min="0" max="1" [value]="recorder.level" aria-label="Mức âm micro"></meter> }
-        @if (recorder.processing) { <p role="status">Đang xử lý bản thu…</p> }
-        @if (recordingUrl) {
-            <p>Nghe hết bản thu trước khi lưu:</p><app-audio-player [src]="recordingUrl" label="bản thu của bạn" (ended)="listened = true" />
-            <p class="muted">Bản thu được lưu trong tài khoản của bạn {{ exercise.retentionDays }} ngày. Bạn xóa lúc nào cũng được.</p>
-            <div class="actions"><button type="button" class="btn btn-primary" [disabled]="!listened || saved || busy" (click)="save()">{{ busy ? 'Đang lưu…' : saved ? 'Đã lưu' : 'Lưu bản thu' }}</button>
-            <button type="button" class="btn btn-link" [disabled]="busy" (click)="discard()">Bỏ bản thu này</button></div>
-        }
-        @if (!exercise.assessmentEnabled) { <p class="muted mt-3">Hiện chưa chấm phát âm tự động được. Bạn vẫn lưu và tự so sánh với mẫu.</p> }
-        <div class="actions mt-4">
-            <button type="button" class="btn btn-primary" [disabled]="disabled || busy || starting || recorder.recording || recorder.processing || (!saved && !hasSavedTake)" (click)="complete('COMPLETED')">{{ retryPending ? 'Gửi lại' : 'Hoàn thành hoạt động' }}</button>
-            <button type="button" class="btn btn-link" [disabled]="disabled || busy || starting || recorder.recording || recorder.processing" (click)="complete('SKIPPED')">Bỏ qua hoạt động</button>
-        </div>
-        <p class="muted">Phần này không tính điểm. Nguồn âm thanh: {{ exercise.sourceCredit }}</p>
-        <h3 class="mt-4">Các bản thu đã lưu</h3><app-recording-list [takes]="takes" [assessmentEnabled]="exercise.assessmentEnabled" (changed)="refreshTakes()" />
-    }
-    <a routerLink="/profile/recordings" class="text-link">Bản thu của tôi</a>
+  <h2 class="activity-title">Nghe mẫu rồi nói theo</h2>
+  <app-page-state [loading]="loading" [error]="error" [retryable]="!exercise" (retry)="load()" />
+  @if (exercise; as value) {
+    @if (sentences.length > 1) { <app-sentence-steps [sentences]="sentences" [current]="current" [row]="true" (pick)="go($event)" /> }
+    <app-voice-practice [sentence]="sentences[current]" [limits]="value" [label]="'Câu ' + (current + 1) + ' trên ' + sentences.length" [hasNext]="current < sentences.length - 1" [disabled]="disabled" (practised)="$event.practised = true" (step)="go(current + $event)" />
+    <div class="activity-end">
+      <div class="actions">
+        <button type="button" class="btn" [class.btn-primary]="recorded && current === sentences.length - 1" [class.btn-outline-primary]="!recorded || current < sentences.length - 1" [disabled]="disabled || !recorded" (click)="complete('COMPLETED')">{{ retryPending ? 'Gửi lại' : 'Hoàn thành phần này' }}</button>
+        <button type="button" class="btn btn-quiet" [disabled]="disabled" (click)="complete('SKIPPED')">Bỏ qua</button>
+      </div>
+      <p class="muted">{{ recorded ? 'Phần này không tính điểm.' : 'Thu ít nhất một câu để hoàn thành. Phần này không tính điểm.' }} Nguồn âm thanh: {{ value.sourceCredit }}</p>
+    </div>
+  }
 </section>

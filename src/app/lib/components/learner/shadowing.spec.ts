@@ -1,17 +1,25 @@
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { NgZone } from '@angular/core';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
+import { LearnerSession } from '../../../core/auth/learner-session.service';
+import { SpeechPermissionService } from '../../../core/speech/speech-permission.service';
+import { SpeechCapabilities } from '../../../common/models/listening.model';
+import { ListeningManagement } from '../../../data/management/listening-management';
 import { AppConfig } from '../../../core/config/app.config';
 import { ShadowingManagement } from '../../../data/management/shadowing-management';
 import { ApiFailure } from '../../../data/services/learner/api-client.service';
-import { RecordingUpload, ShadowingExercise, ShadowingTake } from '../../../common/models/shadowing.model';
+import { ShadowingExercise, ShadowingTake } from '../../../common/models/shadowing.model';
 import { AudioRecorder, encodePcmWav } from './audio-recorder.service';
 import { ShadowingActivityComponent } from './shadowing-activity.component';
 import { RecordingListComponent } from './recording-list.component';
+import { SpeechConsentComponent } from './speech-consent.component';
+import { VoicePracticeComponent, VoiceSentence } from './voice-practice.component';
 
 const segment = { id: '11111111-1111-4111-8111-111111111111', position: 1, startMs: 0, endMs: 1000, text: 'Good morning.', focusNote: null };
 const exercise: ShadowingExercise = { questionVersionId: 'version', text: 'Good morning.', locale: 'en-US', audioUrl: '/api/shadowing/exercises/11111111-1111-4111-8111-111111111111/audio', sourceCredit: 'Test', segments: [segment], assessmentEnabled: false, maxDurationSeconds: 30, maxBytes: 2097152, retentionDays: 7 };
-const take: ShadowingTake = { id: '22222222-2222-4222-8222-222222222222', attemptId: 1, questionPosition: 1, questionVersionId: 'version', segmentId: segment.id, referenceText: segment.text, mode: 'SHADOWING', playbackRate: 1, durationMs: 1000, createdAt: '2030-01-01T00:00:00Z', expiresAt: '2030-01-08T00:00:00Z', available: true, assessment: null };
+const take: ShadowingTake = { id: '22222222-2222-4222-8222-222222222222', attemptId: 1, questionPosition: 1, questionVersionId: 'version', segmentId: segment.id, listeningSentenceId: null, referenceText: segment.text, mode: 'SHADOWING', playbackRate: 1, durationMs: 1000, createdAt: '2030-01-01T00:00:00Z', expiresAt: '2030-01-08T00:00:00Z', available: true, assessment: null };
 
 describe('Shadowing audio encoding and transport', () => {
     beforeEach(() => TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), { provide: AppConfig, useValue: { getDomain: () => 'https://api.example.test' } }] }));
@@ -34,52 +42,98 @@ describe('Shadowing audio encoding and transport', () => {
     });
 });
 
-describe('Shadowing lifecycle and replay integrity', () => {
-    let api: jasmine.SpyObj<ShadowingManagement>; let recorder: AudioRecorder; let component: ShadowingActivityComponent;
+describe('Voice practice', () => {
+    let api: jasmine.SpyObj<ShadowingManagement>, listening: jasmine.SpyObj<ListeningManagement>, permission: SpeechPermissionService, fixture: ComponentFixture<VoicePracticeComponent>, component: VoicePracticeComponent;
+    const wav = () => encodePcmWav(new Float32Array(16000).map((_, index) => Math.sin(index / 8) * 0.4));
+    const sentence = (id = segment.id): VoiceSentence => ({ id, text: 'Good morning.', note: null, locale: 'en-US', practised: false, progress: null, source: { kind: 'file', url: 'blob:model', startMs: 0, endMs: 1000 }, owner: { segmentId: id } });
+    /** Recording ends as soon as it starts, with this sound. */
+    const recordOnce = async (sound = wav()) => { spyOn(component.recorder, 'start').and.callFake(async (_, complete) => complete(sound)); await component.record(); fixture.detectChanges(); };
     beforeEach(() => {
-        api = jasmine.createSpyObj('ShadowingManagement', ['exercise', 'takes', 'audio', 'upload']); recorder = new AudioRecorder();
-        component = new ShadowingActivityComponent(api, recorder); component.attemptId = '1'; component.position = 1;
-        component.exercise = exercise; component.segment = segment;
+        api = jasmine.createSpyObj('ShadowingManagement', ['upload', 'takes']); listening = jasmine.createSpyObj('ListeningManagement', ['practise', 'capabilities', 'agree']);
+        TestBed.configureTestingModule({ imports: [VoicePracticeComponent], providers: [provideRouter([]), { provide: ShadowingManagement, useValue: api }, { provide: ListeningManagement, useValue: listening }, { provide: LearnerSession, useValue: { account: { id: 'spec' } } }] });
+        permission = TestBed.inject(SpeechPermissionService); permission.set('word-check', undefined);
+        fixture = TestBed.createComponent(VoicePracticeComponent); component = fixture.componentInstance;
+        fixture.componentRef.setInput('sentence', sentence()); fixture.componentRef.setInput('limits', exercise); fixture.componentRef.setInput('hasNext', true); fixture.detectChanges();
     });
-    afterEach(() => component.ngOnDestroy());
-    it('keeps identical audio/context/request ID when an upload response is lost', async () => {
-        const value: RecordingUpload = { attemptId: '1', position: 1, segmentId: segment.id, requestId: 'original', mode: 'SHADOWING', playbackRate: 1, audio: new Blob(['audio']) };
-        component.pending = value; component.listened = true;
-        api.upload.and.rejectWith(new ApiFailure(0, {})); await component.save();
-        expect(component.pending).toBe(value); expect(component.saved).toBeFalse();
+    afterEach(() => permission.set('word-check', undefined));
+    it('compares a recording without saving it and uploads the same request again after a lost answer', async () => {
+        const practised = spyOn(component.practised, 'emit'); await recordOnce();
+        expect(practised).toHaveBeenCalled(); expect(api.upload).not.toHaveBeenCalled(); expect(component.unsaved).toBeTrue();
+        api.upload.and.rejectWith(new ApiFailure(0, {})); await component.save(); expect(component.unsaved).toBeTrue();
         api.upload.and.resolveTo(take); await component.save();
-        expect(api.upload.calls.argsFor(0)[0]).toBe(value); expect(api.upload.calls.argsFor(1)[0]).toBe(value); expect(component.saved).toBeTrue();
+        expect(api.upload.calls.argsFor(0)[0]).toBe(api.upload.calls.argsFor(1)[0]); expect(component.unsaved).toBeFalse();
     });
-    it('does not silently discard an unsaved take when changing segments or skipping', () => {
-        component.pending = { attemptId: '1', position: 1, segmentId: segment.id, requestId: 'id', mode: 'SHADOWING', playbackRate: 1, audio: new Blob(['audio']) };
-        spyOn(component.answerSubmit, 'emit'); component.select({ ...segment, id: 'other' }); component.complete('SKIPPED');
-        expect(component.segment?.id).toBe(segment.id); expect(component.answerSubmit.emit).not.toHaveBeenCalled();
+    it('keeps the recording of a sentence while the learner visits another one', async () => {
+        await recordOnce(); const mine = component.recording;
+        fixture.componentRef.setInput('sentence', sentence('other')); fixture.detectChanges(); expect(component.recording).toBeUndefined(); expect(component.unsaved).toBeTrue();
+        fixture.componentRef.setInput('sentence', sentence()); fixture.detectChanges(); expect(component.recording).toBe(mine);
     });
-    it('does not reload or lose a pending upload when parent busy/disabled inputs change', () => {
-        spyOn(component, 'load'); const value = {} as RecordingUpload; component.pending = value; component.disabled = true;
-        component.ngOnChanges({ disabled: { previousValue: false, currentValue: true, firstChange: false, isFirstChange: () => false } });
-        expect(component.load).not.toHaveBeenCalled(); expect(component.pending).toBe(value);
+    it('drops a recording that ends after the learner moved to another sentence', async () => {
+        let complete!: (blob: Blob) => void; spyOn(component.recorder, 'start').and.callFake(async (_, done) => { complete = done; });
+        await component.record(); fixture.componentRef.setInput('sentence', sentence('other')); fixture.detectChanges(); complete(wav());
+        expect(component.recording).toBeUndefined(); expect(component.unsaved).toBeFalse();
     });
-    it('cancels the countdown without requesting microphone access after navigation', fakeAsync(() => {
-        spyOn(recorder, 'start').and.resolveTo(); const recording = component.record();
-        expect(component.countdown).toBe(3); tick(1000); expect(component.countdown).toBe(2);
-        component.ngOnDestroy(); tick(4000); expect(recorder.start).not.toHaveBeenCalled();
-        void recording;
-    }));
-    it('plays the whole reference without stopping at the first segment boundary', async () => {
-        const audio = { currentTime: 0, playbackRate: 1, play: jasmine.createSpy('play').and.resolveTo(), pause: jasmine.createSpy('pause') };
-        component.sample = { nativeElement: audio } as unknown as NonNullable<ShadowingActivityComponent['sample']>;
-        await component.playAll(); audio.currentTime = 1.1; component.timeUpdate();
-        expect(audio.pause).not.toHaveBeenCalled(); expect(component.playingAll).toBeTrue();
+    it('explains a refused microphone and leaves listening usable', async () => {
+        spyOn(component.recorder, 'start').and.rejectWith(new Error('denied')); await component.record(); fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toContain('micro'); expect(component.busy).toBeFalse();
+        expect(fixture.nativeElement.querySelector('.voice-main button').disabled).toBeFalse();
     });
+    it('does not let the browser listen before the learner agrees', async () => {
+        await recordOnce(); const check = spyOn(component.checker, 'check').and.resolveTo(['good morning']);
+        const ask = spyOn(component.consent!, 'ask').and.resolveTo(false); await component.checkWords(); fixture.detectChanges();
+        expect(ask).toHaveBeenCalledOnceWith('word-check'); expect(check).not.toHaveBeenCalled(); expect(component.refused).toBeTrue();
+        ask.and.resolveTo(true); await component.checkWords(); fixture.detectChanges();
+        expect(check).toHaveBeenCalledTimes(1); const text = fixture.nativeElement.querySelector('app-word-check-result').textContent;
+        expect(text).toContain('nghe rõ'); expect(text).not.toMatch(/\d|%/);
+        await component.checkWords(); expect(ask).toHaveBeenCalledTimes(2);
+    });
+    it('still checks words on this device after the learner refused to send the voice', async () => {
+        (component.checker as { way: string }).way = 'recording'; await recordOnce();
+        const button = () => [...fixture.nativeElement.querySelectorAll('button')].find((item: HTMLElement) => item.textContent!.includes('Kiểm tra từ'));
+        component.refused = true; component.local = false; fixture.detectChanges(); expect(button()).toBeUndefined();
+        component.local = true; fixture.detectChanges(); expect(button()).toBeDefined(); expect(fixture.nativeElement.textContent).toContain('Nghe ngay trên máy này');
+    });
+    it('hides the sentence while writing by ear and stores the result', async () => {
+        fixture.componentRef.setInput('dictation', true); fixture.detectChanges(); expect(fixture.nativeElement.textContent).not.toContain('Good morning.');
+        listening.practise.and.resolveTo(); await component.dictated({ dictationCorrect: 1, dictationTotal: 2 });
+        expect(listening.practise).toHaveBeenCalledOnceWith({ segmentId: segment.id }, { dictationCorrect: 1, dictationTotal: 2 });
+    });
+    it('uses the keys for listening, recording and moving, but not inside a text box', () => {
+        const listen = spyOn(component, 'listen'), record = spyOn(component, 'record'), step = spyOn(component.step, 'emit');
+        const press = (key: string, target: EventTarget = document.body) => target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+        press(' '); press('r'); press('ArrowRight'); expect(listen).toHaveBeenCalledTimes(1); expect(record).toHaveBeenCalledTimes(1); expect(step).toHaveBeenCalledOnceWith(1);
+        const box = document.body.appendChild(document.createElement('input')); press('r', box); press(' ', box); box.remove();
+        expect(listen).toHaveBeenCalledTimes(1); expect(record).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('Shadowing lesson activity', () => {
     it('does not create Blob URLs when loading finishes after navigation', async () => {
-        let resolve!: (value: ShadowingExercise) => void;
+        const api = jasmine.createSpyObj<ShadowingManagement>('ShadowingManagement', ['exercise', 'takes', 'audio']); let resolve!: (value: ShadowingExercise) => void;
         api.exercise.and.returnValue(new Promise(value => resolve = value)); api.audio.and.resolveTo(new Blob(['model'])); api.takes.and.resolveTo({ items: [], page: 0, size: 20, totalElements: 0 });
-        const create = spyOn(URL, 'createObjectURL').and.returnValue('blob:model'); const loading = component.load();
+        const component = new ShadowingActivityComponent(api); component.attemptId = '1'; component.position = 1;
+        const create = spyOn(URL, 'createObjectURL').and.returnValue('blob:model'), loading = component.load();
         component.ngOnDestroy(); resolve(exercise); await loading; expect(create).not.toHaveBeenCalled();
     });
+    it('can be finished after one recorded sentence, or skipped', async () => {
+        const api = jasmine.createSpyObj<ShadowingManagement>('ShadowingManagement', ['exercise', 'takes', 'audio']);
+        api.exercise.and.resolveTo(exercise); api.audio.and.resolveTo(new Blob(['model'])); api.takes.and.resolveTo({ items: [], page: 0, size: 20, totalElements: 0 });
+        const component = new ShadowingActivityComponent(api); component.attemptId = '1'; component.position = 1; await component.load();
+        const answer = spyOn(component.answerSubmit, 'emit'); component.complete('COMPLETED'); expect(answer).not.toHaveBeenCalled();
+        component.sentences[0].practised = true; component.complete('COMPLETED'); expect(answer).toHaveBeenCalledOnceWith({ activityStatus: 'COMPLETED' }); component.ngOnDestroy();
+    });
+    it('asks before finishing or skipping drops a recording that was not saved', async () => {
+        const api = jasmine.createSpyObj<ShadowingManagement>('ShadowingManagement', ['exercise', 'takes', 'audio']);
+        api.exercise.and.resolveTo(exercise); api.audio.and.resolveTo(new Blob(['model'])); api.takes.and.resolveTo({ items: [], page: 0, size: 20, totalElements: 0 });
+        const component = new ShadowingActivityComponent(api); component.attemptId = '1'; component.position = 1; await component.load(); component.sentences[0].practised = true;
+        const practice = { unsaved: true, busy: false, stopSound: () => undefined }; component.practice = practice as unknown as VoicePracticeComponent;
+        const answer = spyOn(component.answerSubmit, 'emit'), confirm = spyOn(window, 'confirm').and.returnValue(false);
+        component.complete('COMPLETED'); component.complete('SKIPPED'); expect(confirm).toHaveBeenCalledTimes(2); expect(answer).not.toHaveBeenCalled();
+        confirm.and.returnValue(true); component.complete('SKIPPED'); expect(answer).toHaveBeenCalledOnceWith({ activityStatus: 'SKIPPED' });
+        practice.unsaved = false; confirm.calls.reset(); component.complete('COMPLETED'); expect(confirm).not.toHaveBeenCalled(); expect(answer).toHaveBeenCalledTimes(2); component.ngOnDestroy();
+    });
     it('cleans up an already granted microphone if permission resolves after cancellation', async () => {
-        let resolve!: (value: MediaStream) => void; const stopped = jasmine.createSpy('stop');
+        const recorder = new AudioRecorder(new NgZone({})); let resolve!: (value: MediaStream) => void; const stopped = jasmine.createSpy('stop');
         spyOn(navigator.mediaDevices, 'getUserMedia').and.returnValue(new Promise(value => resolve = value));
         const start = recorder.start(30, () => undefined, () => undefined); recorder.cancel();
         resolve({ getTracks: () => [{ stop: stopped }] } as unknown as MediaStream); await start; expect(stopped).toHaveBeenCalled();
@@ -89,14 +143,28 @@ describe('Shadowing lifecycle and replay integrity', () => {
 describe('Private recording playback lifecycle', () => {
     it('does not create an audio URL after navigating away while downloading', async () => {
         const api = jasmine.createSpyObj<ShadowingManagement>('api', ['audio']); let resolve!: (blob: Blob) => void;
-        api.audio.and.returnValue(new Promise(value => resolve = value)); const component = new RecordingListComponent(api);
+        api.audio.and.returnValue(new Promise(value => resolve = value)); const component = new RecordingListComponent(api, jasmine.createSpyObj<ListeningManagement>('speech', ['capabilities', 'agree']));
         const create = spyOn(URL, 'createObjectURL'); const play = component.play(take); component.ngOnDestroy(); resolve(new Blob(['voice'])); await play;
         expect(create).not.toHaveBeenCalled();
     });
     it('polls pending assessment results and stops polling after destruction', fakeAsync(() => {
-        const api = jasmine.createSpyObj<ShadowingManagement>('api', ['assessment']); const component = new RecordingListComponent(api);
+        const api = jasmine.createSpyObj<ShadowingManagement>('api', ['assessment']); const component = new RecordingListComponent(api, jasmine.createSpyObj<ListeningManagement>('speech', ['capabilities', 'agree']));
         component.takes = [{ ...take, assessment: { id: 'job', takeId: take.id, status: 'QUEUED', errorCode: null, scores: null, updatedAt: take.createdAt } }];
         api.assessment.and.resolveTo({ ...component.takes[0].assessment!, status: 'SUCCEEDED' }); component.ngOnInit(); tick(2600);
         expect(component.takes[0].assessment?.status).toBe('SUCCEEDED'); component.ngOnDestroy(); tick(5000); expect(api.assessment).toHaveBeenCalledTimes(1);
     }));
+});
+
+describe('Sending a recording to be scored', () => {
+    const consentNeeded = () => new ApiFailure(403, { code: 'CONSENT_REQUIRED' });
+    it('asks once, names the region, and sends only after a yes', async () => {
+        const api = jasmine.createSpyObj<ShadowingManagement>('api', ['assess']), speech = jasmine.createSpyObj<ListeningManagement>('speech', ['capabilities', 'agree']);
+        speech.capabilities.and.resolveTo({ region: 'southeastasia', noticeVersion: 1 } as SpeechCapabilities); speech.agree.and.resolveTo();
+        const component = new RecordingListComponent(api, speech), ask = jasmine.createSpy('ask').and.resolveTo(false), item = { ...take };
+        component.consent = { ask } as unknown as SpeechConsentComponent; api.assess.and.rejectWith(consentNeeded());
+        await component.assess(item); expect(ask).toHaveBeenCalledOnceWith('assessment', 'southeastasia'); expect(speech.agree).not.toHaveBeenCalled(); expect(component.error).toBe('');
+        const job = { id: 'job', takeId: take.id, status: 'QUEUED' as const, errorCode: null, scores: null, updatedAt: take.createdAt };
+        api.assess.and.returnValues(Promise.reject(consentNeeded()), Promise.resolve(job)); ask.and.resolveTo(true);
+        await component.assess(item); expect(speech.agree).toHaveBeenCalledOnceWith(1); expect(item.assessment).toEqual(job);
+    });
 });
